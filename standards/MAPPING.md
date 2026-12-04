@@ -1,0 +1,143 @@
+# The common mapping — draft 0.1
+
+*What each input **means**, and how it is written on every interface. Part of
+[Standards For Assistive Devices](../README.md). Licence: CC BY-SA 4.0 with the
+[patent pledge](../PATENTS.md). Codes marked *(verify)* are still to be checked against
+their primary source.*
+
+**Companion documents:**
+
+* [INTERFACES.md](INTERFACES.md) says **how** devices connect: USB, switch jacks, XAC,
+  I2C and others.
+* This document says **what** travels over each of them. Every interface uses the same
+  meanings.
+
+## 1. Principles
+
+1. **USB HID is the baseline.** Every input has one canonical identity: its **USB HID
+   usage** (usage page and usage ID), from the HID Usage Tables published by the USB-IF.
+   USB HID is supported by nearly every computer, tablet, phone and console adapter. Most
+   assistive devices already speak it, and those that don't usually send something that
+   maps onto keyboard or HID events. Every other interface is listed **against** the HID
+   usage, so converting between any two interfaces goes through one table.
+   *We use the usage numbers (facts) and link the USB-IF documents; we do not copy them.
+   See [../docs/ip-notes.md](../docs/ip-notes.md).*
+2. **Meaning first.** The common core is eight **standard actions**:
+   * UP, DOWN, LEFT, RIGHT;
+   * SELECT, BACK, HOME, AUX.
+
+   A device turns the user's body (sip, puff, a head turn, a joystick, a switch) into
+   actions. A host turns actions into its own controls. Neither needs to know about the
+   other.
+3. **Gamepad buttons are named by position**: south, east, west, north. This follows the
+   Linux kernel and SDL3, because brand letters disagree. Nintendo's "A" is on the east,
+   Xbox's on the south.
+4. **Every mapping is included, even for closed systems.** Where an interface is
+   restricted, its mapping is still listed for reference, because a person or an adapter
+   may need it:
+   * licensed console protocols;
+   * platform APIs.
+
+   Implementing the restricted protocol itself is a separate matter (INTERFACES.md §8).
+5. **One input, many equivalents.** A host that receives *any* listed equivalent of an
+   action SHOULD treat it as that action. A device that sends over USB uses the keyboard
+   usage by default, because it is accepted most widely. It MAY be configured to send the
+   consumer, desktop or gamepad equivalent instead.
+
+## 2. The standard actions — canonical HID usages
+
+| # | action | meaning | **canonical: Keyboard page 0x07** | Consumer page 0x0C (menu) | Generic Desktop 0x01 | gamepad (Button page 0x09) |
+|---|---|---|---|---|---|---|
+| 0 | **UP** | move / scroll up, previous line | `0x52` Up Arrow | `0x42` Menu Up | `0x90` D-pad Up | d-pad up |
+| 1 | **DOWN** | move / scroll down, next line | `0x51` Down Arrow | `0x43` Menu Down | `0x91` D-pad Down | d-pad down |
+| 2 | **LEFT** | move left, previous | `0x50` Left Arrow | `0x44` Menu Left | `0x93` D-pad Left | d-pad left |
+| 3 | **RIGHT** | move right, next | `0x4F` Right Arrow | `0x45` Menu Right | `0x92` D-pad Right | d-pad right |
+| 4 | **SELECT** | activate, confirm, fire, jump | `0x28` Enter (alternative: `0x2C` Space) | `0x41` Menu Pick | `0x89` System Menu Select | **south** face |
+| 5 | **BACK** | cancel, close, go up a level | `0x29` Escape | `0x46` Menu Escape; `0x224` AC Back *(verify)* | `0x88` System Menu Exit *(verify)* | **east** face |
+| 6 | **HOME** | leave to the launcher / main menu | `0x4A` Home | `0x223` AC Home *(verify)* | `0x85` System Main Menu *(verify)* | centre / guide |
+| 7 | **AUX** | second action, pause, toggle | `0x2B` Tab | — | `0x84` System Context Menu *(verify)* | **west** face |
+
+The `#` column is the bit number in the OIR I2C report (OIR-I2C.md §4).
+
+**Direction conventions**, the same on every interface:
+
+* RIGHT is +X and DOWN is +Y, in screen coordinates.
+* For a head pointer: turning to the user's right is RIGHT, and tilting the chin down is
+  DOWN.
+* For a joystick: pushing it away from the user is UP.
+* Directions are 4-way unless the user chooses diagonals.
+
+**Confirm / cancel.** SELECT = south and BACK = east by default, as on Xbox, Android
+and current PlayStation. Some regions and older consoles confirm with east *(verify)*. A
+**host** MAY swap them; a device never does, because it reports meaning.
+
+## 3. Pointer and typed keys
+
+| input | canonical HID usage | notes |
+|---|---|---|
+| pointer X / Y | Generic Desktop `0x30` X, `0x31` Y | absolute or relative; +X right, +Y down. Gamepad: left stick |
+| wheel | Generic Desktop `0x38` Wheel | |
+| mouse buttons | Button page `0x01` primary, `0x02` secondary, `0x03` tertiary | primary = SELECT, secondary = BACK, tertiary = AUX |
+| typed keys | Keyboard page `0x04`–`0xE7`, with the 8-bit modifier byte | exactly as in a USB boot keyboard report; text devices (chord or scanning keyboards) send these |
+
+## 4. Crosswalk — keyboards and operating systems
+
+| action | HID kbd | Linux evdev key | Windows virtual key | Android `KeyEvent` | Tufty / Badgeware |
+|---|---|---|---|---|---|
+| UP | `0x52` | `KEY_UP` 103 | `VK_UP` 0x26 | `KEYCODE_DPAD_UP` 19 | UP |
+| DOWN | `0x51` | `KEY_DOWN` 108 | `VK_DOWN` 0x28 | `KEYCODE_DPAD_DOWN` 20 | DOWN |
+| LEFT | `0x50` | `KEY_LEFT` 105 | `VK_LEFT` 0x25 | `KEYCODE_DPAD_LEFT` 21 | A |
+| RIGHT | `0x4F` | `KEY_RIGHT` 106 | `VK_RIGHT` 0x27 | `KEYCODE_DPAD_RIGHT` 22 | C |
+| SELECT | `0x28` | `KEY_ENTER` 28 | `VK_RETURN` 0x0D | `KEYCODE_ENTER` 66 (or `DPAD_CENTER` 23) | B |
+| BACK | `0x29` | `KEY_ESC` 1 | `VK_ESCAPE` 0x1B | `KEYCODE_BACK` 4 (or `ESCAPE` 111) | — (host's choice) |
+| HOME | `0x4A` | `KEY_HOME` 102 | `VK_HOME` 0x24 | `KEYCODE_HOME` 3 (system) / `MOVE_HOME` 122 | HOME |
+| AUX | `0x2B` | `KEY_TAB` 15 | `VK_TAB` 0x09 | `KEYCODE_TAB` 61 | — (host's choice) |
+
+Platform switch access (Android Switch Access, Apple Switch Control) lets the user
+assign keyboard keys or switch-interface buttons to scanning actions. The defaults are
+*(verify)*. A device that sends the HID keyboard usages above can be assigned there
+without any special support.
+
+## 5. Crosswalk — gamepads, switches and consoles
+
+The open interfaces come first. The **restricted** ones are listed for reference (§1.4).
+
+| action | position | HID gamepad | Linux evdev | W3C standard gamepad *(verify)* | SDL3 | Android | XInput | **XAC jack** | Xbox label | PlayStation label | Nintendo label |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| UP | d-pad up | GD `0x90` or hat | `BTN_DPAD_UP` 0x220 | 12 | `DPAD_UP` | `DPAD_UP` 19 | `DPAD_UP` 0x0001 | D-pad up | ↑ | ↑ | ↑ |
+| DOWN | d-pad down | GD `0x91` or hat | `BTN_DPAD_DOWN` 0x221 | 13 | `DPAD_DOWN` | `DPAD_DOWN` 20 | `DPAD_DOWN` 0x0002 | D-pad down | ↓ | ↓ | ↓ |
+| LEFT | d-pad left | GD `0x93` or hat | `BTN_DPAD_LEFT` 0x222 | 14 | `DPAD_LEFT` | `DPAD_LEFT` 21 | `DPAD_LEFT` 0x0004 | D-pad left | ← | ← | ← |
+| RIGHT | d-pad right | GD `0x92` or hat | `BTN_DPAD_RIGHT` 0x223 | 15 | `DPAD_RIGHT` | `DPAD_RIGHT` 22 | `DPAD_RIGHT` 0x0008 | D-pad right | → | → | → |
+| SELECT | **south** | Button 1 | `BTN_SOUTH` 0x130 | 0 | `SOUTH` | `BUTTON_A` 96 | `A` 0x1000 | A | A | Cross | B |
+| BACK | **east** | Button 2 | `BTN_EAST` 0x131 | 1 | `EAST` | `BUTTON_B` 97 | `B` 0x2000 | B | B | Circle | A |
+| AUX | **west** | Button 3 | `BTN_WEST` 0x134 | 2 | `WEST` | `BUTTON_X` 99 | `X` 0x4000 | X | X | Square | Y |
+| HOME | centre / guide | *(verify; varies)* | `BTN_MODE` 0x13c | 16 | `GUIDE` | `BUTTON_MODE` 110 | — (not exposed by XInput) | — | guide | PS | Home |
+| *(spare)* | **north** | Button 4 | `BTN_NORTH` 0x133 | 3 | `NORTH` | `BUTTON_Y` 100 | `Y` 0x8000 | Y | Y | Triangle | X |
+
+**Pointer** = the left stick: Linux `ABS_X` / `ABS_Y`, W3C axes 0 / 1, XInput `sThumbLX`
+/ `sThumbLY`. The XAC thumbstick comes from its USB ports.
+
+**More gamepad controls** (shoulders, triggers, start, view / select, stick clicks) are
+not standard actions. They keep their positional names (`BTN_TL`, `BTN_TR`, `BTN_START`,
+`BTN_SELECT`, …) and MAY be offered as an extension later.
+
+**3.5 mm switches.** A switch carries **one action**, chosen in the device or host
+configuration. Recommended defaults:
+
+* one-switch setup: switch 1 = SELECT;
+* two-switch setup: switch 1 = SELECT, switch 2 = BACK. For scanning, switch 2 = RIGHT
+  (next) instead.
+
+**Real controllers on a host.** The community SDL GameControllerDB (zlib licence,
+*(verify upstream)*) maps hundreds of USB gamepads onto SDL's positional layout. A host
+can use it to read an arbitrary gamepad as standard actions. Reference it; do not copy
+it.
+
+## 6. Open points
+
+* Verify every *(verify)* code against the current HID Usage Tables (1.7), the W3C Gamepad
+  specification and the platform documentation.
+* Choose whether a device's default USB output for actions is keyboard (proposed), consumer
+  menu, or gamepad. Perhaps per device class: a switch interface could send keyboard, a
+  joystick gamepad.
+* Decide BACK and AUX for hosts without those buttons (the Tufty).

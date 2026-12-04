@@ -11,10 +11,12 @@ as long as you **give credit** ("Standards For Assistive Devices", with a link t
 repository) and **share your adaptations under the same licence**. We want these standards
 adopted and extended.
 
-Not yet decided (see `docs/gamepads-and-ip.md` §4):
+**Patents:** CC BY-SA 4.0 does not license patents. Every contributor therefore gives the
+royalty-free pledge in [PATENTS.md](PATENTS.md), which also notes the limits of what we
+can know about other countries' laws.
 
-* a royalty-free **patent pledge** from contributors (CC BY-SA 4.0 does not license
-  patents);
+Not yet decided (see `docs/ip-notes.md` §4):
+
 * the licence for **code** (reference drivers, the conformance tester), which Creative
   Commons advises should not use a CC licence.
 

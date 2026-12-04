@@ -1,0 +1,119 @@
+# The interfaces — draft 0.1
+
+*How assistive devices **connect**. Part of [Standards For Assistive Devices](../README.md).
+Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
+
+**Companion documents:**
+
+* [MAPPING.md](MAPPING.md) says **what** travels over every interface listed here:
+  * the eight standard actions;
+  * the pointer;
+  * typed keys.
+
+  It uses USB HID usages as the baseline. Each section below only says how that mapping
+  is carried.
+* [OIR-I2C.md](OIR-I2C.md) is the detailed wire format of the I2C interface (§5).
+
+## 1. Rules for every interface
+
+* **Same meaning everywhere.** Actions, directions and keys follow MAPPING.md. A device
+  that offers several interfaces sends the same action on each.
+* **The mapping lives on the device.** The device decides which body movement produces
+  which action, and the user can configure that on the device. The host only maps
+  actions to its own controls, once.
+* **Fail safe.** If the device is absent, unpowered or frozen, the host carries on with
+  its own controls. An unpowered device must not hold a bus or a line in a pressed state.
+* **No press lost, none invented.** A short press between two polls is still delivered
+  (latched). A device never repeats a press on its own unless the user configured
+  auto-repeat.
+* **Power isolation.** A device with its own supply never connects that supply to the
+  host's. Switch outputs are dry contacts: opto-isolated or open-drain.
+* **Latency.** From the user's action to the host seeing it: ≤ 50 ms recommended. Each
+  interface states its own budget.
+
+## 2. USB HID (wired)
+
+| | |
+|---|---|
+| connector | USB-C (preferred) or Micro-B on the device |
+| class | HID: keyboard (boot protocol), mouse, gamepad, consumer control; a composite device is fine |
+| mapping | MAPPING.md §2–§3, directly. Actions use the keyboard usages by default |
+| identity | a VID/PID. Open-source projects can use pid.codes (VID 0x1209). Borrowed dev-board IDs are for prototypes only |
+| status | **existing standard, adopted.** The SipNPuff mouse mode uses it |
+| restrictions | the USB-IF owns the specifications and logos. Patent licences for USB come with the USB Adopters Agreement (see docs/ip-notes.md) |
+
+## 3. Bluetooth HID (wireless)
+
+| | |
+|---|---|
+| profile | HID over GATT (BLE), or classic Bluetooth HID |
+| mapping | the same as USB HID |
+| status | **existing standard, to adopt** when a device goes wireless |
+| restrictions | selling a product that uses Bluetooth needs Bluetooth SIG qualification and membership *(verify current terms and fees)* |
+
+## 4. 3.5 mm switch jack (and the Xbox Adaptive Controller)
+
+| | |
+|---|---|
+| connector | 3.5 mm jack. Mono (TS): one switch, tip = switch, sleeve = common / ground. Stereo (TRS): two switches, tip and ring. Standard headphone splitters do not separate switches |
+| signal | a **dry contact**, normally open, closed while active. The host supplies the voltage; the XAC reads a pin at about 1.8 V. A device must never drive a voltage into the jack |
+| timing | a momentary closure of 30–100 ms for a press (SipNPuff default 50 ms); held for as long as a held action lasts |
+| mapping | **one action per switch**, chosen in configuration (MAPPING.md §5 defaults: switch 1 = SELECT, switch 2 = BACK or RIGHT). On the **XAC**, each jack is one gamepad input (A, B, X, Y, d-pad, …), so the jack follows the gamepad column of MAPPING.md §5 |
+| status | **existing de facto standard, adopted.** The SipNPuff has two opto outputs |
+
+## 5. I2C — the Open Input Report (OIR)
+
+| | |
+|---|---|
+| connector | Qwiic / STEMMA QT / Qw/ST (4-pin JST-SH: GND, 3V3, SDA, SCL) |
+| transport | the host is the I2C controller; the device is a target at 0x42 (alternates 0x43–0x45); 100 kHz |
+| mapping | the 8 action bits, X/Y and HID key events, exactly as MAPPING.md |
+| wire format | **[OIR-I2C.md](OIR-I2C.md)** |
+| status | **our draft.** The SipNPuff speaks report version 1 today |
+| why it exists | many affordable hosts (badges, microcontroller boards, toys) have a Qwiic port but no USB host |
+
+## 6. I2C — Adafruit Seesaw gamepad (compatibility candidate)
+
+| | |
+|---|---|
+| what | the Seesaw register protocol, as used by the Adafruit Mini I2C Gamepad (0x50: 2-axis stick + 6 buttons). Drivers exist for Arduino, CircuitPython and Linux |
+| mapping | stick = pointer. Buttons follow MAPPING.md §5 by position *(pin assignment to verify)* |
+| status | **candidate**: an OIR device could also answer as a Seesaw gamepad, so existing drivers work unmodified (issue #1) |
+
+## 7. Serial / UART (to define)
+
+| | |
+|---|---|
+| what | text or binary messages on a UART. Examples: the SipNPuff's serial command relay, and the UART speech interface of Esp32_p4_TTS (an *output* to an AAC voice) |
+| status | **to define** in draft 0.2, from the inventory of what our repositories already use (issue #2) |
+
+## 8. Restricted interfaces — mapping listed, protocol not ours to implement
+
+Some interfaces are closed:
+
+* **Console controller protocols.** Xbox and PlayStation use licensed authentication;
+  Xbox has blocked unlicensed USB accessories since late 2023.
+* **Platform-private APIs.**
+
+Their **mappings are still listed** in MAPPING.md §5 (labels, positions, XInput codes),
+because users, adapters and licensed products need them. These standards reach them
+through open routes:
+
+* the **XAC jacks** (§4), which are made for third-party switches;
+* **USB HID** on platforms that accept it;
+* or a **licensed** adapter.
+
+Re-implementing a closed protocol is outside these standards. Anyone who does so needs
+their own legal check (docs/ip-notes.md).
+
+## 9. Status summary
+
+| interface | standard | status |
+|---|---|---|
+| USB HID | USB-IF | adopted |
+| Bluetooth HID | Bluetooth SIG | to adopt |
+| 3.5 mm switch / XAC | de facto / Microsoft (host) | adopted |
+| I2C OIR | **ours** | draft 0.1 |
+| I2C Seesaw | Adafruit | candidate |
+| Serial / UART | — | to define |
+| Console protocols | closed | mapping only |

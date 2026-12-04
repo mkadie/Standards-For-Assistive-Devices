@@ -22,9 +22,12 @@ afternoon:
   LEFT, RIGHT, SELECT, BACK, HOME, AUX. It does not report what the user's body did
   (sip, puff, head turn). The device does its own mapping, so a host written once
   works with every OIR device.
-* **Keyboard equivalence.** Each action has one standard key: arrows, Enter, Escape,
-  Home, Tab. Devices that type send standard USB HID key codes, so any UI that a
-  keyboard can drive can be driven by OIR.
+* **Keyboard equivalence.** Each action is defined by its USB HID usage, and that
+  defines its key: arrows, Enter, Escape, Home, Tab (see [MAPPING.md](MAPPING.md)).
+  Devices that type send standard USB HID key codes. So any UI that a keyboard can drive
+  can be driven by OIR.
+* **One family.** OIR is the I2C member of a set of interfaces that all carry the same
+  mapping ([INTERFACES.md](INTERFACES.md)).
 
 The key words MUST, SHOULD and MAY are used as in RFC 2119.
 
@@ -68,7 +71,7 @@ first.
 | byte | content |
 |---|---|
 | 0 | high nibble: report version **2**. Low nibble: **counter**, +1 for every completed read |
-| 1 | actions **held** now (bitmask, §5) |
+| 1 | actions **held** now (bitmask, §5; meanings in MAPPING.md) |
 | 2 | actions **pressed** since the last completed read (latched, §5) |
 | 3–4 | **X**, int16 little-endian (§6); 0 when there is no pointer |
 | 5–6 | **Y**, int16 little-endian (§6); 0 when there is no pointer |
@@ -99,46 +102,26 @@ Flags (byte 7):
   it, and SHOULD NOT clock-stretch for more than 1 ms. *Lesson learned: a device that
   stretched 5–15 ms per read cut a game from about 40 to about 22 fps.*
 
-## 5. The standard actions — and the direction mapping
+## 5. The standard actions in the report
 
-These are the eight bits of bytes 1 and 2. **This table is the standard mapping.** A
-host maps each action to its own controls once, and every OIR device then works with
-it.
+Bytes 1 and 2 carry the eight standard actions, one bit each. **What each action means,
+and its equivalent on every other interface (USB HID keys, gamepads, switch jacks, the
+XAC, operating-system key codes), is defined once, in [MAPPING.md](MAPPING.md) §2.** This
+document only fixes the bits:
 
-| bit | action | meaning | keyboard (USB HID usage, page 0x07) | gamepad, by **position** (W3C index; full table in [gamepads-and-ip.md](../docs/gamepads-and-ip.md)) | mouse | Tufty / Badgeware |
-|---|---|---|---|---|---|---|
-| 0 | **UP** | move / scroll up | Up Arrow `0x52` | d-pad up (12) | wheel up | UP |
-| 1 | **DOWN** | move / scroll down | Down Arrow `0x51` | d-pad down (13) | wheel down | DOWN |
-| 2 | **LEFT** | move left, previous | Left Arrow `0x50` | d-pad left (14) | — | A |
-| 3 | **RIGHT** | move right, next | Right Arrow `0x4F` | d-pad right (15) | — | C |
-| 4 | **SELECT** | activate, confirm, fire, jump | Enter `0x28` (alt: Space `0x2C`) | face south (0) | left button | B |
-| 5 | **BACK** | cancel, close, go up a level | Escape `0x29` | face east (1) | right button | — (host's choice) |
-| 6 | **HOME** | leave to the launcher / main menu | Home `0x4A` | centre / guide (16) | — | HOME |
-| 7 | **AUX** | second action, pause, toggle | Tab `0x2B` | face west (2) | middle button | — (host's choice) |
+| bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| action | UP | DOWN | LEFT | RIGHT | SELECT | BACK | HOME | AUX |
 
-**Direction conventions.** These are the same for every device, so "right" always
-means right:
-
-* **RIGHT is +X and DOWN is +Y**, in screen coordinates.
-* For a head pointer: turning the head to the user's right is RIGHT. Tilting the chin
-  down is DOWN.
-* For a joystick: pushing it away from the user is UP.
-* Directions are **4-way** by default. A device MAY set UP and RIGHT together, for a
-  diagonal, only when the user has chosen diagonals.
-
-**Who turns a pointer into directions?** The device SHOULD do it itself, with
-hysteresis, so that Level 1 hosts get directions with no extra work. Recommended
-defaults: on past 12° (or 40 % of full scale), off below 7°. The host MAY instead
-derive its own directions from X/Y (§6) and ignore bits 0–3.
-
-**How the device maps the user's body to actions is the device's business.** It
-SHOULD be configurable on the device. The Sip-N-Puff's defaults would be:
-
-* sip → SELECT
-* puff → BACK
-* head turns → the four directions
-* double sip → recentre (handled inside the device, not reported)
-* long puff → HOME
+* Directions follow MAPPING.md §2: RIGHT = +X, DOWN = +Y; 4-way unless the user chooses
+  diagonals.
+* **The device turns a pointer into directions** itself, with hysteresis, so that
+  Level 1 hosts get directions with no extra work. Recommended defaults: on past 12° (or
+  40 % of full scale), off below 7°. A host MAY instead derive its own directions from
+  X/Y (§6) and ignore bits 0–3.
+* **How the device maps the user's body to actions is the device's business**, and SHOULD
+  be configurable on the device. The Sip-N-Puff's proposed defaults are in its
+  `docs/STANDARDS.md`.
 
 ## 6. Pointer (Level 2)
 
@@ -229,8 +212,9 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
      merges of every repository that adopts it;
    * the text under **CC BY-SA 4.0**.
 
-   Still open: a contributor patent pledge, and the licence for code
-   ([gamepads-and-ip.md](../docs/gamepads-and-ip.md) §4).
+   Decided later the same day: the contributor patent pledge ([PATENTS.md](../PATENTS.md)).
+   Still open: the licence for code
+   ([ip-notes.md](../docs/ip-notes.md) §4, [PATENTS.md](../PATENTS.md)).
 3. **Default address.** Keep 0x42 (no change for the current cap), or pick a block that
    does not clash with u-blox GNSS on Qwiic.
 4. **BACK and AUX on hosts without those buttons.** On the Tufty, should BACK be HOME,
@@ -242,7 +226,7 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
    [../docs/related-standards.md](../docs/related-standards.md), notably the Adafruit Seesaw
    gamepad profile, HID-over-I2C for hosts with an OS, and the XAC jack mapping. Gamepads:
    buttons are named by position (south / east / west / north), as Linux and SDL3 do;
-   brand letters appear only in plain-text compatibility tables.
+   brand letters appear only in plain-text compatibility tables (now in [MAPPING.md](MAPPING.md)).
 
 ## 12. To make it real
 

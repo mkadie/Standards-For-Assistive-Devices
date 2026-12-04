@@ -1,59 +1,41 @@
-# Gamepads and game controllers — the mapping, and what is (and isn't) free to use
+# IP notes — patents, copyright, trademarks, and the law we cannot see
 
-Two goals:
-
-1. Bring gamepads and game controllers into the standard, so that every OIR action has a
-   fixed gamepad equivalent.
-2. Find out whether any of those mappings sit behind a **patent**, **copyright** or
-   **trademark**. Does a standard that lists "compatible with X" count as using X?
+What the standards may use, and how. The gamepad mapping that started these notes now
+lives in [../standards/MAPPING.md](../standards/MAPPING.md) §5 (positional names, every
+system including the restricted ones). This file keeps the IP reasoning behind it.
 
 > **Not legal advice.** This is a maker's survey of public sources, written to find the
-> right questions. The questions in §4 should go to an IP lawyer before the repositories
-> go public. Facts marked *(verify)* still need their primary source checked.
+> right questions. The questions in §5 should go to an IP lawyer before the repositories
+> go public. Facts marked *(verify)* still need their primary source checked. See also
+> the note on external and international law in [../PATENTS.md](../PATENTS.md).
 
-## 1. Name buttons by position, not by letter
+## 1. Policy for this repository
 
-Game controllers disagree about letters. On an Xbox pad, **A** is the bottom face button.
-On a Nintendo pad, **A** is the right one. The Linux kernel solved this by naming the four
-face buttons by **position**: `BTN_SOUTH`, `BTN_EAST`, `BTN_WEST`, `BTN_NORTH`. Its
-Gamepad Specification says the buttons "are differently labeled on most devices". SDL3
-does the same (`SDL_GAMEPAD_BUTTON_SOUTH`, and so on).
+* **Mappings of every system are listed**, including closed or restricted ones (console
+  labels, XInput). A mapping is a list of facts that people need. Listing it is not
+  implementing the protocol.
+* **Tables are written in our own words**, with sources cited. Nothing is copied from
+  vendor documents: no prose, diagrams, artwork or logos.
+* **Brand names appear only as plain words** in compatibility columns. The standards' own
+  names are positional or functional (south, SELECT).
+* **Closed protocols are not re-implemented** by these standards (INTERFACES.md §8).
 
-**OIR adopts positional names.** The standard says "south button", never "A". Brand
-letters appear only in the informative compatibility table (§2), and only in plain text.
+## 2. USB HID as the baseline — is it open enough?
 
-Confirm / cancel convention:
-
-* **Default.** SELECT = **south** and BACK = **east**. This is the W3C "primary button
-  first" order, and Xbox, Android and current PlayStation follow it.
-* **Regional difference.** Some regions and older consoles confirm with **east**
-  *(verify which)*. A host MAY swap the two. A device never swaps them, because it
-  reports meaning (SELECT), not a button.
-
-## 2. The mapping: OIR action → gamepad
-
-| OIR action | position | Linux evdev | W3C standard gamepad index *(verify)* | Android `KeyEvent` | SDL3 gamepad button | USB HID | XAC jack |
-|---|---|---|---|---|---|---|---|
-| UP | d-pad up | `BTN_DPAD_UP` 0x220 | 12 | `KEYCODE_DPAD_UP` 19 | `DPAD_UP` | hat switch, or Button page | D-pad up |
-| DOWN | d-pad down | `BTN_DPAD_DOWN` 0x221 | 13 | `KEYCODE_DPAD_DOWN` 20 | `DPAD_DOWN` | hat switch, or Button page | D-pad down |
-| LEFT | d-pad left | `BTN_DPAD_LEFT` 0x222 | 14 | `KEYCODE_DPAD_LEFT` 21 | `DPAD_LEFT` | hat switch, or Button page | D-pad left |
-| RIGHT | d-pad right | `BTN_DPAD_RIGHT` 0x223 | 15 | `KEYCODE_DPAD_RIGHT` 22 | `DPAD_RIGHT` | hat switch, or Button page | D-pad right |
-| SELECT | face **south** | `BTN_SOUTH` 0x130 | 0 | `KEYCODE_BUTTON_A` 96 | `SOUTH` | Button 1 | the south face button (labelled A on Xbox) |
-| BACK | face **east** | `BTN_EAST` 0x131 | 1 | `KEYCODE_BUTTON_B` 97 | `EAST` | Button 2 | the east face button (B on Xbox) |
-| AUX | face **west** | `BTN_WEST` 0x134 | 2 | `KEYCODE_BUTTON_X` 99 | `WEST` | Button 3 | the west face button (X on Xbox) |
-| HOME | centre / guide | `BTN_MODE` 0x13c | 16 | `KEYCODE_BUTTON_MODE` 110 | `GUIDE` | Button 13 *(verify; varies)* | none (the guide button is on the controller itself) |
-| *(spare)* | face **north** | `BTN_NORTH` 0x133 | 3 | `KEYCODE_BUTTON_Y` 100 | `NORTH` | Button 4 | the north face button (Y on Xbox) |
-
-* **Pointer (OIR Level 2).** X/Y maps to the left stick: Linux `ABS_X` / `ABS_Y`, W3C
-  axes 0 / 1, the HID Generic Desktop X / Y. The sign convention is the same everywhere:
-  +X right, +Y down.
-* **More gamepad buttons.** Shoulders, triggers, start and view/select are **not**
-  standard actions. A device MAY offer them as an optional extension block later, under
-  the same positional names (`BTN_TL`, `BTN_TR`, `BTN_START`, `BTN_SELECT`).
-* **The SDL GameControllerDB** is a community database of mappings for hundreds of real
-  controllers, under the **zlib** licence *(verify upstream)*. It is how a host can read
-  an arbitrary USB gamepad as OIR actions. We reference it; we do not copy it. If entries
-  are ever copied, the zlib notice must go with them.
+* **The numbers are free to use; the documents are not free to copy.** The HID
+  specification and the HID Usage Tables (current version 1.7, with a JSON file of every
+  usage) can be downloaded from usb.org. They are copyright of the USB-IF. Older versions
+  allow reproduction "for internal use only". So the standards **cite usage numbers and
+  link the USB-IF documents**, as every operating system's source does (for example
+  FreeBSD's `usb_hid_usages` list).
+* **Patents.** The USB-IF's patent licences come through the **USB Adopters Agreement**: a
+  reciprocal, royalty-free licence for compliant products, for companies that sign it.
+  Makers usually build on chips and USB stacks from vendors who have signed. Whether a
+  small open-hardware maker needs to sign anything is a lawyer question (§5).
+* **Logos and certification** ("USB", "Certified USB") are trademarks and need the
+  USB-IF's programme. These standards make no logo claims.
+* **Verdict.** USB HID is not proprietary in any way that stops its use as the common
+  language for mapping. It is the most widely implemented input standard there is.
 
 ## 3. What the sources say about IP
 
@@ -122,25 +104,20 @@ Confirm / cancel convention:
 * Borrowing another company's IDs (for example a dev board's default CircuitPython IDs)
   is fine for prototypes, but not for released devices.
 
-## 4. Our own licence, and the patent gap
+## 4. Our own licence and the patent pledge
 
-* **Decided:** the standards text is **CC BY-SA 4.0** (share-alike). Anyone may use,
-  adapt and expand it, and adaptations stay under the same licence.
-* **The gap:** CC BY-SA 4.0 **does not license patents** (§2(b)(2): "Patent and
-  trademark rights are not licensed under this Public License"). So the licence alone
-  does not stop a contributor from patenting part of the standard and charging for it.
-  Standards bodies close this gap with a royalty-free patent commitment from
-  contributors, as the W3C patent policy and the Open Web Foundation Agreement do.
-* **Proposal:** add a short **royalty-free patent pledge** that every contributor
-  accepts: no patent claims asserted against anyone implementing the standard. *(Owner
-  decision.)*
-* **Code** (reference drivers, the conformance tester): Creative Commons advises against
-  CC licences for software. Share-alike options for code:
-  * **GPL-3.0**: strong share-alike.
-  * **LGPL-3.0 / MPL-2.0**: improvements to our files stay open, but makers can still
-    embed them in their own firmware. Better for adoption.
-
-  *(Owner decision.)*
+* **Decided:** the text is **CC BY-SA 4.0** (share-alike, [LICENSE.md](../LICENSE.md)).
+* **Decided:** every contributor gives a **royalty-free patent pledge**
+  ([PATENTS.md](../PATENTS.md)). CC BY-SA 4.0 does not license patents (§2(b)(2)), so this
+  closes the gap. The pledge is modelled on the royalty-free commitments of standards
+  bodies (the W3C patent policy, the Open Web Foundation Agreement), with defensive
+  termination. It carries a note that laws elsewhere, and rights we cannot see, may limit
+  it.
+* **Open:** the licence for **code**. Creative Commons advises against CC licences for
+  software. Share-alike options:
+  * **GPL-3.0**: strong;
+  * **LGPL-3.0 / MPL-2.0**: our files stay open, but makers can still embed them in their
+    firmware.
 
 ## 5. Questions for an IP lawyer (before going public)
 
@@ -151,12 +128,15 @@ Confirm / cancel convention:
 2. Do US 11,219,821 B2 or related patents cover *devices that plug into* the XAC's 3.5 mm
    jacks, or only the host side? Are there other patents we should search (switch
    interfaces, sip-and-puff, head pointers)?
-3. Does CC BY-SA 4.0 plus a contributor patent pledge give implementers enough
-   protection? Should we use a ready-made specification licence (Open Web Foundation
-   Agreement) for the patent part instead?
+3. Does CC BY-SA 4.0 plus our own patent pledge (PATENTS.md) give implementers enough
+   protection? Should the pledge be replaced by a ready-made specification licence (the
+   Open Web Foundation Agreement)?
 4. Is reading arbitrary gamepads through the SDL GameControllerDB, and listing its
    mappings, compatible with our share-alike licence (zlib → CC BY-SA)?
-
+5. Does an open-hardware maker who ships a USB HID device need the USB Adopters Agreement
+   for patent cover, or is a vendor's chip and stack enough?
+6. Bluetooth: what does a small maker need (SIG membership, qualification) before
+   selling a Bluetooth HID device?
 ## Sources
 
 * Linux kernel, [Gamepad Specification](https://docs.kernel.org/6.12/input/gamepad.html).
