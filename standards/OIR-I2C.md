@@ -1,7 +1,8 @@
 # Open Input Report (OIR) over I2C — draft 0.1
 
 *Working name and number: both are open (see §11). Status: **draft for review**, not
-yet implemented. Started 2026-12-04 in Badgeware_Tufty; lives here since.*
+yet implemented. Started 2026-12-04 in Badgeware_Tufty; lives here since.
+Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
 ## 1. Purpose
 
@@ -104,16 +105,16 @@ These are the eight bits of bytes 1 and 2. **This table is the standard mapping.
 host maps each action to its own controls once, and every OIR device then works with
 it.
 
-| bit | action | meaning | keyboard (USB HID usage, page 0x07) | gamepad (W3C standard gamepad, indices to verify against the current spec) | mouse | Tufty / Badgeware |
+| bit | action | meaning | keyboard (USB HID usage, page 0x07) | gamepad, by **position** (W3C index; full table in [gamepads-and-ip.md](../docs/gamepads-and-ip.md)) | mouse | Tufty / Badgeware |
 |---|---|---|---|---|---|---|
 | 0 | **UP** | move / scroll up | Up Arrow `0x52` | d-pad up (12) | wheel up | UP |
 | 1 | **DOWN** | move / scroll down | Down Arrow `0x51` | d-pad down (13) | wheel down | DOWN |
 | 2 | **LEFT** | move left, previous | Left Arrow `0x50` | d-pad left (14) | — | A |
 | 3 | **RIGHT** | move right, next | Right Arrow `0x4F` | d-pad right (15) | — | C |
-| 4 | **SELECT** | activate, confirm, fire, jump | Enter `0x28` (alt: Space `0x2C`) | button 0 (bottom face) | left button | B |
-| 5 | **BACK** | cancel, close, go up a level | Escape `0x29` | button 1 (right face) | right button | — (host's choice) |
-| 6 | **HOME** | leave to the launcher / main menu | Home `0x4A` | button 16 (centre) | — | HOME |
-| 7 | **AUX** | second action, pause, toggle | Tab `0x2B` | button 2 (left face) | middle button | — (host's choice) |
+| 4 | **SELECT** | activate, confirm, fire, jump | Enter `0x28` (alt: Space `0x2C`) | face south (0) | left button | B |
+| 5 | **BACK** | cancel, close, go up a level | Escape `0x29` | face east (1) | right button | — (host's choice) |
+| 6 | **HOME** | leave to the launcher / main menu | Home `0x4A` | centre / guide (16) | — | HOME |
+| 7 | **AUX** | second action, pause, toggle | Tab `0x2B` | face west (2) | middle button | — (host's choice) |
 
 **Direction conventions.** These are the same for every device, so "right" always
 means right:
@@ -223,9 +224,13 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 ## 11. Open decisions (owner)
 
 1. **Name and number.** "Open Input Report" and "draft 0.1" are placeholders.
-2. **Publishing and licence.** Decided: this repository (private until the owner makes
-   it public). Still open: the licence. Something permissive such as CC BY 4.0 for the
-   text and MIT for the code would help adoption.
+2. **Publishing and licence.** Decided:
+   * this repository, private until a quick review, then public together with the
+     merges of every repository that adopts it;
+   * the text under **CC BY-SA 4.0**.
+
+   Still open: a contributor patent pledge, and the licence for code
+   ([gamepads-and-ip.md](../docs/gamepads-and-ip.md) §4).
 3. **Default address.** Keep 0x42 (no change for the current cap), or pick a block that
    does not clash with u-blox GNSS on Qwiic.
 4. **BACK and AUX on hosts without those buttons.** On the Tufty, should BACK be HOME,
@@ -235,7 +240,9 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 
 6. **What to adopt from existing standards.** The candidates are in
    [../docs/related-standards.md](../docs/related-standards.md), notably the Adafruit Seesaw
-   gamepad profile, HID-over-I2C for hosts with an OS, and the XAC jack mapping.
+   gamepad profile, HID-over-I2C for hosts with an OS, and the XAC jack mapping. Gamepads:
+   buttons are named by position (south / east / west / north), as Linux and SDL3 do;
+   brand letters appear only in plain-text compatibility tables.
 
 ## 12. To make it real
 

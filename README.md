@@ -6,8 +6,9 @@ Examples of input devices: sip-and-puff, switches, head pointers, joysticks, cho
 keyboards. Examples of things to control: computers, phones, game controllers, badges,
 toys, communication (AAC) devices.
 
-**Status: draft, private.** Nothing here is final. The open decisions are listed in
-each standard and tracked as issues.
+**Status: draft, private.** Nothing here is final. It goes public after a quick review,
+together with the push / merge of every repository that adopts it. The open decisions
+are listed in each standard and tracked as issues.
 
 ## Why
 
@@ -29,7 +30,7 @@ device. The worked example and the full argument are in
 |---|---|---|---|
 | USB | USB HID (keyboard, mouse, gamepad) and the HID Usage Tables | adopted as-is; the action → key mapping is in OIR §5 | existing |
 | Switch | 3.5 mm switch jack (tip = switch, sleeve = ground, normally open) | adopted as-is; profile to write | existing, de facto |
-| Game | Xbox Adaptive Controller jacks | action → jack mapping to write | existing |
+| Game | Xbox Adaptive Controller (XAC) 3.5 mm jacks; gamepads by position (Linux / SDL / W3C / Android) | [docs/gamepads-and-ip.md](docs/gamepads-and-ip.md) §2 | existing; mapping drafted |
 | **I2C** | **Open Input Report (OIR)**: one 8-byte read, 8 standard actions, optional pointer and keys | [standards/OIR-I2C.md](standards/OIR-I2C.md) | **draft 0.1** |
 
 The common core is the **eight standard actions**: UP, DOWN, LEFT, RIGHT, SELECT, BACK,
@@ -42,6 +43,8 @@ actions. A host maps actions to its own controls. Neither needs to know about th
 * [standards/OIR-I2C.md](standards/OIR-I2C.md): the I2C standard (draft 0.1).
 * [docs/related-standards.md](docs/related-standards.md): existing standards, and what
   to adopt from each.
+* [docs/gamepads-and-ip.md](docs/gamepads-and-ip.md): the gamepad mapping (positional
+  names), and what patents, copyright and trademarks allow.
 
 ## Work plan (issues)
 
@@ -55,4 +58,6 @@ actions. A host maps actions to its own controls. Neither needs to know about th
 
 ## Licence
 
-To be decided (an open decision). Until then, all rights reserved.
+**CC BY-SA 4.0** (share-alike): adapt and expand it, and keep adaptations
+open. See [LICENSE.md](LICENSE.md). Still open: a contributor patent pledge, and the
+licence for code.
