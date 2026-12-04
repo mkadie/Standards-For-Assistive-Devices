@@ -54,7 +54,8 @@ missing pieces and tie every interface to one mapping. The worked example is in
   See [LICENSE.md](LICENSE.md).
 * **Patents: a royalty-free pledge** from every contributor, with a note on external and
   international law we cannot foresee. See [PATENTS.md](PATENTS.md).
-* **Code** (reference drivers, the tester): licence still to be chosen.
+* **Code: MPL-2.0** (share-alike per file, embeddable in any firmware). See
+  [LICENSE.md](LICENSE.md).
 * **Contributing** (an issue, a pull request, a comment taken into the text) means
   accepting both LICENSE.md and PATENTS.md for your contribution.
 

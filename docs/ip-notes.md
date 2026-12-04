@@ -113,11 +113,14 @@ system including the restricted ones). This file keeps the IP reasoning behind i
   bodies (the W3C patent policy, the Open Web Foundation Agreement), with defensive
   termination. It carries a note that laws elsewhere, and rights we cannot see, may limit
   it.
-* **Open:** the licence for **code**. Creative Commons advises against CC licences for
-  software. Share-alike options:
-  * **GPL-3.0**: strong;
-  * **LGPL-3.0 / MPL-2.0**: our files stay open, but makers can still embed them in their
-    firmware.
+* **Decided:** code is **MPL-2.0**. The owner chose embeddable share-alike, and MPL-2.0 was
+  picked over LGPL-3.0 for these reasons:
+  * it is copyleft per file, with no re-linking duty, which LGPL places on statically
+    linked microcontroller firmware;
+  * it has an explicit contributor patent grant;
+  * it is GPL-compatible.
+
+  Creative Commons advises against CC licences for software.
 
 ## 5. Questions for an IP lawyer (before going public)
 

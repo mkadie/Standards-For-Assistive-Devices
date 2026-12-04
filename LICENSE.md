@@ -15,10 +15,34 @@ adopted and extended.
 royalty-free pledge in [PATENTS.md](PATENTS.md), which also notes the limits of what we
 can know about other countries' laws.
 
-Not yet decided (see `docs/ip-notes.md` §4):
+## Code
 
-* the licence for **code** (reference drivers, the conformance tester), which Creative
-  Commons advises should not use a CC licence.
+**Code** in this repository is licensed under the **Mozilla Public License 2.0** (MPL-2.0).
+This covers reference drivers, device libraries, the conformance tester and code examples
+taken from the standards.
+
+<https://mozilla.org/MPL/2.0/>
+
+MPL-2.0 is share-alike **per file**:
+
+* changes to our files must stay open under MPL-2.0;
+* the files can be built into any firmware or product, open or closed, without changing
+  the licence of the maker's own files.
+
+That suits microcontroller firmware, which is linked into one image. MPL-2.0 also carries
+its own patent grant from contributors, in line with [PATENTS.md](PATENTS.md). It is
+compatible with the GPL.
+
+Each code file starts with this notice:
+
+```
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+```
+
+Short code snippets inside the standards text (for example the host example in OIR-I2C.md
+§9) may be used under **either** CC BY-SA 4.0 or MPL-2.0.
 
 Brand names that appear in informative compatibility tables belong to their owners. They
 are used only to say what a device works with, and imply no endorsement.

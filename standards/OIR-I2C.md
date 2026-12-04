@@ -213,8 +213,7 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
    * the text under **CC BY-SA 4.0**.
 
    Decided later the same day: the contributor patent pledge ([PATENTS.md](../PATENTS.md)).
-   Still open: the licence for code
-   ([ip-notes.md](../docs/ip-notes.md) §4, [PATENTS.md](../PATENTS.md)).
+   Code: **MPL-2.0** ([LICENSE.md](../LICENSE.md)).
 3. **Default address.** Keep 0x42 (no change for the current cap), or pick a block that
    does not clash with u-blox GNSS on Qwiic.
 4. **BACK and AUX on hosts without those buttons.** On the Tufty, should BACK be HOME,
