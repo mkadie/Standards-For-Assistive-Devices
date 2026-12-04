@@ -169,9 +169,10 @@ The host MAY write a command: one byte, except `A`. The device MUST ignore comma
 | `C` 0x43 | clear latched presses and queued keys (for example when the host changes screens) |
 | `Z` 0x5A | device-specific re-zero / calibrate |
 | `A` 0x41 | set the device's I2C address (6 bytes, with an unlock key and a CRC; [I2C-ADDRESSES.md](I2C-ADDRESSES.md) §5) |
+| `D` 0x44 | followed by an offset byte: the next read returns up to 32 bytes of the **full description** from that offset ([DESCRIPTOR.md](DESCRIPTOR.md) §2.2, §5) |
 | `U` 0x55 | *(reserved, optional)* the next read returns an 8-byte unique ID ([I2C-ADDRESSES.md](I2C-ADDRESSES.md) §6) |
 
-**Info block** (16 bytes, read once after `I`):
+**Info block** (16 bytes, read once after `I`). This is the **core description** of [DESCRIPTOR.md](DESCRIPTOR.md): a host can match any device from it alone (DESCRIPTOR.md §4).
 
 | byte | content |
 |---|---|

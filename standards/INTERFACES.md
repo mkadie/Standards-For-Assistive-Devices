@@ -28,6 +28,10 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
   auto-repeat.
 * **Power isolation.** A device with its own supply never connects that supply to the
   host's. Switch outputs are dry contacts: opto-isolated or open-drain.
+* **Describe yourself.** Every interface that can answer (I2C, USB / Bluetooth HID,
+  serial) carries the device description: the 16-byte core, and SHOULD carry the full
+  list of records. Hosts match devices by capability, never by name
+  ([DESCRIPTOR.md](DESCRIPTOR.md), proposed).
 * **Latency.** From the user's action to the host seeing it: ≤ 50 ms recommended. Each
   interface states its own budget.
 

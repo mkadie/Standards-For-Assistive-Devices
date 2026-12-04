@@ -1,0 +1,130 @@
+# The device description and capability matching — draft 0.1 (proposal)
+
+*Part of the [Open Input Electronic Signaling Standards](../README.md). Status:
+**proposal for owner review**, 2026-12-04. Licence: CC BY-SA 4.0 with the
+[patent pledge](../PATENTS.md).*
+
+**The goal:** any compliant host, or any compliant device that acts as a host (a hub, a
+bridge), can **ask a device what it is and what it can do**. From the answer alone it
+can match the device to its own controls, with no knowledge of that device. A new
+device then just works.
+
+## 1. What exists already, and what this adds
+
+| | already in the draft | added here |
+|---|---|---|
+| short name | 6 ASCII bytes in the OIR info block (OIR §8) | a longer UTF-8 name as well |
+| capabilities | levels (actions / pointer / keys), the actions the device can produce, pointer range, current draw | **capability profiles** (§3), input methods, gesture labels per action, pointer detail, feedback outputs, other interfaces offered, IDs |
+| interfaces | I2C only | **one description, the same bytes on every two-way interface** (§5) |
+| matching | not defined | **a matching rule every host follows** (§4) |
+
+The 16-byte OIR info block stays as it is. It is the **core description**: enough to
+match. The **full description** (§2.2) is optional, for showing help and for finer
+choices.
+
+## 2. The description
+
+### 2.1 Core description (MUST): the 16-byte info block
+
+Exactly as OIR §8 (spec version, levels, actions bitmask, pointer range, current,
+address source, 6-character name). Every other interface carries the same 16 bytes
+(§5). **A host can match a device from these 16 bytes alone.**
+
+### 2.2 Full description (SHOULD): a list of records
+
+A byte stream of at most 255 bytes:
+
+| bytes | content |
+|---|---|
+| 0 | total length of the stream, including this byte and the CRC |
+| 1 | description format version (1) |
+| 2 … n−2 | records: **type** (1 byte), **length** (1 byte), **value** |
+| n−1 | CRC-8 of bytes 0 … n−2 (polynomial 0x07, initial 0, as in I2C-ADDRESSES.md §5) |
+
+A host **MUST skip record types it does not know**, using the length. Then new record
+types never break old hosts.
+
+| type | record | value |
+|---|---|---|
+| 0x01 | **name** | UTF-8, up to 32 bytes, for example `Sip-N-Puff cap` |
+| 0x02 | **profiles** | 2 bytes: the capability profile bits of §3 (the host can also derive them; the device states them so a host need not) |
+| 0x03 | **input methods** | 2 bytes, bitmask of what the user does: 0 switch / button, 1 sip, 2 puff, 3 head motion, 4 joystick, 5 eye gaze, 6 touch, 7 voice, 8 muscle (EMG), 9 chord keyboard, 10 scanning (the device scans on its own), 11–15 reserved |
+| 0x04 | **gesture label** | 1 byte action bit (OIR §5), then a short UTF-8 label of what the user does for it: `sip`, `puff`, `turn left`, `long puff`. One record per action. Lets a host show "sip = select" without knowing the device |
+| 0x05 | **pointer** | byte 0: bit 0 absolute / relative, bit 1 head (angles), bit 2 stick; byte 1: range in degrees or 0; byte 2: suggested polling rate in Hz |
+| 0x06 | **keys** | the HID usage pages the device can send (2 bytes each), for Level 3 |
+| 0x07 | **feedback** | bitmask of outputs the host may drive later: 0 LED, 1 sound, 2 vibration, 3 display, 4 speech. Commands for them are future work |
+| 0x08 | **interfaces** | bitmask of everything this device offers: 0 USB HID, 1 Bluetooth HID, 2 3.5 mm outputs, 3 I2C OIR, 4 serial, 5 Qw/ST Pad emulation, 6 Seesaw emulation; then 1 byte, the number of 3.5 mm outputs |
+| 0x09 | **IDs** | USB vendor and product ID, 2 + 2 bytes LE (for example from pid.codes, VID 0x1209); then firmware version major, minor |
+| 0x0A | **unique ID** | 8 bytes (as I2C-ADDRESSES.md §6) |
+| 0x0B | **configuration hint** | UTF-8, up to 32 bytes: where the user changes the mapping, for example `Settings: hold sip 3 s` |
+| 0x0C–0x7F | reserved for this standard | |
+| 0x80–0xFE | vendor-specific | free; hosts that do not know the vendor skip them |
+| 0xFF | reserved | |
+
+## 3. Capability profiles
+
+A profile is a named set of actions and levels that a host can design for. Profile bits
+(record 0x02, and derivable from the core description):
+
+| bit | profile | needs | typical host use |
+|---|---|---|---|
+| 0 | **One switch** | SELECT | automatic scanning: the host steps through choices, SELECT picks |
+| 1 | **Two switch** | SELECT + one "next" (RIGHT or DOWN) | step scanning: "next" moves, SELECT picks |
+| 2 | **Four-way** | UP, DOWN, LEFT, RIGHT, SELECT | menus, grids, most games |
+| 3 | **Full actions** | Four-way + BACK + HOME | complete UI navigation |
+| 4 | **Pointer** | Level 2 | cursor, aiming |
+| 5 | **Keys** | Level 3 | text entry |
+| 6–15 | reserved | | |
+
+A device has a profile when it can produce everything that profile needs. Profiles
+nest: Four-way also satisfies Two switch and One switch.
+
+## 4. Matching: what a host does (no knowledge of the device)
+
+1. **Ask.** Read the core description. On I2C, this is the `I` command at each block
+   address. Read the full description if the host wants help text.
+2. **Choose a mode.** The host lists the profiles it supports, best first (for example
+   Four-way, then Two switch, then One switch). It uses **the best profile the device
+   has**.
+3. **Map once.** Within that profile, map actions to the host's controls by
+   [MAPPING.md](MAPPING.md). Ignore actions outside the profile.
+4. **Explain.** If the device sent gesture labels, show them, for example "sip = select,
+   puff = back".
+5. **Never depend on names or IDs.** A host MUST be usable with a device it has never
+   seen. Names are for display. IDs MAY only be used for known-quirk fixes, never to
+   refuse a device.
+6. **No match.** If the device has none of the host's profiles, the host says so on
+   screen and carries on with its own controls.
+
+A **device asking another device** (a hub that merges two switches, a bridge from OIR to
+USB) follows the same steps. It then describes **itself** with the combined
+capabilities.
+
+## 5. How each interface carries the description
+
+| interface | core description | full description |
+|---|---|---|
+| **I2C (OIR)** | command `I`, then read 16 bytes (OIR §8) | command `D` 0x44 + an offset byte, then read up to 32 bytes from that offset. Repeat with offset + 32 until the length in byte 0 is reached. Small hosts never need a buffer larger than 32 bytes |
+| **USB HID / Bluetooth HID** | a HID **feature report** on a vendor-defined usage page *(report ID and usage to fix)* carrying the 16 bytes | a second feature report carrying the stream. The ordinary HID report descriptor still describes the keys; this only adds what HID cannot say (profiles, gesture labels) |
+| **Serial / UART** | the line `?` gets back `OIES 16 <32 hex digits>` | `??` gets back `OIES D <hex of the stream>` *(to define with the serial interface)* |
+| **Qw/ST Pad, Seesaw emulation** | none: the host believes it is talking to that product | none |
+| **3.5 mm switch, XAC** | none: one switch carries one action. The host configures it | none |
+
+## 6. Precedents
+
+| precedent | what it does | taken |
+|---|---|---|
+| USB device and HID report descriptors | the device describes its usages; any host can use it | the idea, and HID usages for keys |
+| Linux input capability bits (evdev) and udev's device classification *(verify)* | a joystick or keyboard is recognised by which keys and axes it reports, not by name | match by capability, never by name |
+| MIPI I3C BCR / DCR | 2 bytes in the address assignment say what kind of device it is *(verify details)* | a small fixed core |
+| SMBus UDID | a 128-bit ID with capability and vendor fields | unique ID and IDs record |
+| Type-length-value encodings (BLE advertising, many others) | unknown fields can be skipped | the record format |
+| Adafruit Seesaw / SparkFun Qwiic ID registers | a fixed ID byte so drivers can check the chip | the `OIR` signature in the core |
+
+## 7. Open points
+
+* The HID feature report ID and usage page (§5).
+* Whether a few more profiles are worth naming (for example "Two switch with BACK").
+* Commands for the feedback outputs (record 0x07).
+* Conformance tests: the tester (issue #6) should read the descriptions and check the
+  lengths, the CRC and that the profiles match the actions.

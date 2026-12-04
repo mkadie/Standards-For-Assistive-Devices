@@ -28,6 +28,9 @@ own controls. Neither needs to know about the other.
 * [standards/OIR-I2C.md](standards/OIR-I2C.md): the **Open Input Report** over I2C
   (Qwiic). One plain 8-byte read; the action bits; an optional pointer and HID key
   events.
+* [standards/DESCRIPTOR.md](standards/DESCRIPTOR.md): how any device **describes itself**
+  (short name, capability profiles, gesture labels), the same on every interface, and
+  how a host matches a device it has never seen, so new devices just work (proposed).
 * [standards/I2C-ADDRESSES.md](standards/I2C-ADDRESSES.md): which I2C addresses assistive
   devices use (proposed block 0x64–0x67), how they are made adjustable and set by command,
   and room for automatic assignment later.
