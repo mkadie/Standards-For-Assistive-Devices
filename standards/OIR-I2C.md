@@ -1,6 +1,6 @@
 # Open Input Report (OIR) over I2C — draft 0.1
 
-*Working name and number: both are open (see §11). Status: **draft for review**, not
+*Part of the [Open Input Electronic Signaling Standards](../README.md). The draft number is open (see §11). Status: **draft for review**, not
 yet implemented. Started 2026-12-04 in Badgeware_Tufty; lives here since.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
@@ -218,13 +218,9 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 
 ## 11. Open decisions (owner)
 
-1. **Name and number.** "draft 0.1" is a placeholder. The owner's candidates for the
-   name of the whole family (2026-12-04):
-   * **Open Input Electronic Communication Standards**;
-   * **Open Input Electronic Signaling Standards**.
-
-   (A third candidate differed only in capitals.) "Open Input Report" would stay the name
-   of this I2C wire format inside the family.
+1. **Name and number.** Decided 2026-12-04: the family is the **Open Input Electronic Signaling Standards**
+   (chosen over "… Electronic Communication Standards"). "Open Input Report" stays the
+   name of this I2C wire format inside the family. "draft 0.1" is still a placeholder.
 2. **Publishing and licence.** Decided:
    * this repository, private until a quick review, then public together with the
      merges of every repository that adopts it;

@@ -1,6 +1,6 @@
 # The interfaces — draft 0.1
 
-*How assistive devices **connect**. Part of [Standards For Assistive Devices](../README.md).
+*How assistive devices **connect**. Part of the [Open Input Electronic Signaling Standards](../README.md).
 Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 
 **Companion documents:**

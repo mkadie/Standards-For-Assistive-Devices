@@ -1,4 +1,6 @@
-# Standards For Assistive Devices
+# Open Input Electronic Signaling Standards
+
+*Repository: Standards For Assistive Devices. Name chosen by the owner 2026-12-04.*
 
 Open, small communication standards so that **assistive input devices** work with the
 things people want to control, with the **least integration work** on both sides.

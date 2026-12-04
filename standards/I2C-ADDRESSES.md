@@ -1,6 +1,6 @@
 # I2C addresses — draft 0.1 (proposal)
 
-*Part of the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
+*Part of the [Open Input Electronic Signaling Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
 ([OIR-I2C.md](OIR-I2C.md)). Status: **proposal for owner review**, 2026-12-04.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
