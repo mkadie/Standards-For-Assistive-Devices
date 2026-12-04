@@ -59,9 +59,12 @@ Level 1 works with every device.
   a badge's supply must never meet.*
 * **Unpowered device.** It must not hold the bus down. Hosts MUST use a bus timeout and
   carry on without the device.
-* **Address.** The default is **0x42**, with alternates 0x43–0x45 selectable on the
-  device. This allows up to four OIR devices on one bus. *(Open: 0x42 is also the
-  default of u-blox GNSS modules, which are common on Qwiic. See §11.)*
+* **Address.** *Proposed:* the default is **0x64**, with **0x65–0x67** selectable on
+  the device, so up to four OIR devices share one bus. Any other legal address can be
+  stored by command. The device shows its address at power-up. Hosts look at all four.
+  The rules and the survey behind the choice are in [I2C-ADDRESSES.md](I2C-ADDRESSES.md).
+  *(The first draft used 0x42–0x45, which clashes with u-blox GNSS and with SHT4x
+  humidity sensors at 0x44. 0x42 stays only for the version 1 report, §10.)*
 
 ## 4. The core report (8 bytes, every device)
 
@@ -157,7 +160,7 @@ waiting. The host then reads **16 bytes**: the 8-byte core, then this block.
 
 ## 8. Commands and the info block (optional for the host)
 
-The host MAY write one byte. The device MUST ignore commands it does not know.
+The host MAY write a command: one byte, except `A`. The device MUST ignore commands it does not know.
 
 | byte | effect |
 |---|---|
@@ -165,6 +168,8 @@ The host MAY write one byte. The device MUST ignore commands it does not know.
 | `R` 0x52 | recentre the pointer: the current pose becomes 0, 0 |
 | `C` 0x43 | clear latched presses and queued keys (for example when the host changes screens) |
 | `Z` 0x5A | device-specific re-zero / calibrate |
+| `A` 0x41 | set the device's I2C address (6 bytes, with an unlock key and a CRC; [I2C-ADDRESSES.md](I2C-ADDRESSES.md) §5) |
+| `U` 0x55 | *(reserved, optional)* the next read returns an 8-byte unique ID ([I2C-ADDRESSES.md](I2C-ADDRESSES.md) §6) |
 
 **Info block** (16 bytes, read once after `I`):
 
@@ -176,13 +181,13 @@ The host MAY write one byte. The device MUST ignore commands it does not know.
 | 6 | the actions this device can produce (bitmask, §5) |
 | 7 | pointer range in degrees (head pointer), or 0 |
 | 8 | maximum current from the connector's 3V3, in units of 2 mA (0 = self-powered) |
-| 9 | spare |
+| 9 | address source: bits 0–1 = 0 default, 1 hardware, 2 stored by command, 3 automatic ([I2C-ADDRESSES.md](I2C-ADDRESSES.md) §5.3) |
 | 10–15 | short device name, ASCII, padded with 0 (for example `SNPUFF`) |
 
 ## 9. What a host has to do (the whole integration)
 
 ```python
-r = i2c.readfrom(0x42, 8)                 # 1. one plain read, 20-100 Hz, bus timeout set
+r = i2c.readfrom(0x64, 8)                 # 1. one plain read, 20-100 Hz, bus timeout set
 if r[0] >> 4 == 2:                        # 2. an OIR report
     for bit, button in ACTION_TO_MY_BUTTON:   # 3. map the 8 actions once (§5 table)
         if r[2] & (1 << bit): press(button)
@@ -194,9 +199,16 @@ operating system**, below the apps. Then every app, including ones written later
 works with every OIR device. On the Tufty today, this layer is
 `badge_apps/lib/capkit.py` in the Badgeware_Tufty repository, in user space.
 
+The host layer SHOULD give apps the **same queries the host's own buttons have**, per
+action and per frame. On Badgeware these are `pressed`, `released`, `held` and
+`changed`; byte 2 gives "pressed", byte 1 gives "held", and the other two follow from
+held across frames. Apps then need no new API: an OIR action looks exactly like a
+built-in button. (Taken from the Badgeware docs; see
+[../docs/related-standards.md](../docs/related-standards.md), "Badgeware".)
+
 ## 10. Compatibility with the current Sip-N-Puff report (version 1)
 
-Today's cap serves a version 1 report. It is the same 8-byte shape, but bytes 1 and 2
+Today's cap serves a version 1 report at 0x42. It is the same 8-byte shape, but bytes 1 and 2
 are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretches.
 
 * Hosts SHOULD accept version 1 and map SIP → SELECT and PUFF → SELECT, as `capkit`
@@ -206,7 +218,13 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 
 ## 11. Open decisions (owner)
 
-1. **Name and number.** "Open Input Report" and "draft 0.1" are placeholders.
+1. **Name and number.** "draft 0.1" is a placeholder. The owner's candidates for the
+   name of the whole family (2026-12-04):
+   * **Open Input Electronic Communication Standards**;
+   * **Open Input Electronic Signaling Standards**.
+
+   (A third candidate differed only in capitals.) "Open Input Report" would stay the name
+   of this I2C wire format inside the family.
 2. **Publishing and licence.** Decided:
    * this repository, private until a quick review, then public together with the
      merges of every repository that adopts it;
@@ -214,12 +232,14 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 
    Decided later the same day: the contributor patent pledge ([PATENTS.md](../PATENTS.md)).
    Code: **MPL-2.0** ([LICENSE.md](../LICENSE.md)).
-3. **Default address.** Keep 0x42 (no change for the current cap), or pick a block that
-   does not clash with u-blox GNSS on Qwiic.
+3. **Default address.** *Proposed (2026-12-04):* the block **0x64–0x67**, default 0x64,
+   adjustable by hardware and soft-coded by command, with automatic assignment reserved
+   for later ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)). Awaiting the owner's review.
 4. **BACK and AUX on hosts without those buttons.** On the Tufty, should BACK be HOME,
-   or nothing?
+   or nothing? *Research item, low priority (owner, 2026-12-04).* Badgeware's docs give
+   no answer; the Qw/ST Pad has + and − that could carry them (MAPPING.md §5.1).
 5. **Long puff = HOME.** Should the device own this gesture (as in §5), or the host (as
-   `capkit` does today)?
+   `capkit` does today)? *Research item, low priority (owner, 2026-12-04).*
 
 6. **What to adopt from existing standards.** The candidates are in
    [../docs/related-standards.md](../docs/related-standards.md), notably the Adafruit Seesaw

@@ -66,7 +66,7 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 | | |
 |---|---|
 | connector | Qwiic / STEMMA QT / Qw/ST (4-pin JST-SH: GND, 3V3, SDA, SCL) |
-| transport | the host is the I2C controller; the device is a target at 0x42 (alternates 0x43–0x45); 100 kHz |
+| transport | the host is the I2C controller; the device is a target in the block 0x64–0x67, default 0x64, also settable by command ([I2C-ADDRESSES.md](I2C-ADDRESSES.md), proposed); 100 kHz |
 | mapping | the 8 action bits, X/Y and HID key events, exactly as MAPPING.md |
 | wire format | **[OIR-I2C.md](OIR-I2C.md)** |
 | status | **our draft.** The SipNPuff speaks report version 1 today |
@@ -79,6 +79,14 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 | what | the Seesaw register protocol, as used by the Adafruit Mini I2C Gamepad (0x50: 2-axis stick + 6 buttons). Drivers exist for Arduino, CircuitPython and Linux |
 | mapping | stick = pointer. Buttons follow MAPPING.md §5 by position *(pin assignment to verify)* |
 | status | **candidate**: an OIR device could also answer as a Seesaw gamepad, so existing drivers work unmodified (issue #1) |
+
+## 6b. I2C — Pimoroni Qw/ST Pad (compatibility candidate)
+
+| | |
+|---|---|
+| what | the gamepad in Pimoroni's Badgeware STEM kit: a TCA9555 I/O expander at 0x21 / 0x23 / 0x25 / 0x27 with d-pad, A / B / X / Y and + / −. Badgeware's own docs teach games to read it, so it is the input device Badgeware apps already support |
+| mapping | U / D / L / R = UP / DOWN / LEFT / RIGHT; the action buttons follow MAPPING.md §5 by position *(positions to verify on a pad)*; + = HOME *(proposed)*, − = BACK *(proposed)* |
+| status | **candidate**: an OIR device MAY also answer as a Qw/ST Pad, by emulating the TCA9555 registers the driver uses (configuration, polarity, output; a 2-byte read of the input port). Then Badgeware games that support the pad work unmodified. The report is in [../docs/related-standards.md](../docs/related-standards.md), "Badgeware" |
 
 ## 7. Serial / UART (to define)
 
@@ -115,5 +123,6 @@ their own legal check (docs/ip-notes.md).
 | 3.5 mm switch / XAC | de facto / Microsoft (host) | adopted |
 | I2C OIR | **ours** | draft 0.1 |
 | I2C Seesaw | Adafruit | candidate |
+| I2C Qw/ST Pad (TCA9555) | Pimoroni | candidate |
 | Serial / UART | — | to define |
 | Console protocols | closed | mapping only |

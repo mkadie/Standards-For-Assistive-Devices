@@ -14,7 +14,7 @@ tracked as issues.
 
 | document | question it answers | contents |
 |---|---|---|
-| **[standards/INTERFACES.md](standards/INTERFACES.md)** | **How** do devices connect? | USB HID, Bluetooth HID, 3.5 mm switch jacks and the Xbox Adaptive Controller (XAC), I2C (OIR), Seesaw, serial; the rules every interface follows; the restricted interfaces |
+| **[standards/INTERFACES.md](standards/INTERFACES.md)** | **How** do devices connect? | USB HID, Bluetooth HID, 3.5 mm switch jacks and the Xbox Adaptive Controller (XAC), I2C (OIR), Seesaw and Pimoroni Qw/ST Pad compatibility, serial; the rules every interface follows; the restricted interfaces |
 | **[standards/MAPPING.md](standards/MAPPING.md)** | **What** does each input mean, on every interface? | the eight standard actions, pointer and typed keys, defined by **USB HID usages** (the baseline). Crosswalks to keyboards and operating systems (Linux, Windows, Android), gamepads by position (Linux, W3C, SDL3, XInput), the XAC jacks, and console labels |
 
 Every interface carries the same mapping. A device turns the user's body into
@@ -26,6 +26,9 @@ own controls. Neither needs to know about the other.
 * [standards/OIR-I2C.md](standards/OIR-I2C.md): the **Open Input Report** over I2C
   (Qwiic). One plain 8-byte read; the action bits; an optional pointer and HID key
   events.
+* [standards/I2C-ADDRESSES.md](standards/I2C-ADDRESSES.md): which I2C addresses assistive
+  devices use (proposed block 0x64–0x67), how they are made adjustable and set by command,
+  and room for automatic assignment later.
 
 ## Why
 
@@ -71,3 +74,5 @@ missing pieces and tie every interface to one mapping. The worked example is in
 5. Owner decisions.
 6. Reference drivers, device libraries and a conformance tester.
 7. Gamepad mappings and the IP check before going public.
+8. Research items (low priority): BACK / AUX on hosts without those buttons, and who owns
+   long-puff HOME.

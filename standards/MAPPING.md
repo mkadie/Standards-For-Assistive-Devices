@@ -133,6 +133,23 @@ configuration. Recommended defaults:
 can use it to read an arbitrary gamepad as standard actions. Reference it; do not copy
 it.
 
+### 5.1 Badgeware hosts (Tufty 2350, Badger, Blinky)
+
+Badgeware gives its buttons no fixed meanings. The common convention (the launcher and the
+snake example; `capkit` follows it) and the Qw/ST Pad give this mapping. Source:
+[../docs/related-standards.md](../docs/related-standards.md), "Badgeware".
+
+| action | badge button | Qw/ST Pad |
+|---|---|---|
+| UP | `BUTTON_UP` | U |
+| DOWN | `BUTTON_DOWN` | D |
+| LEFT | `BUTTON_A` | L |
+| RIGHT | `BUTTON_C` | R |
+| SELECT | `BUTTON_B` | the south button *(verify which letter)* |
+| BACK | — *(open; issue #5)* | − *(proposed)* |
+| HOME | `BUTTON_HOME` (resets to the launcher) | + *(proposed)* |
+| AUX | — *(open; issue #5)* | the west button *(verify)* |
+
 ## 6. Open points
 
 * Verify every *(verify)* code against the current HID Usage Tables (1.7), the W3C Gamepad
