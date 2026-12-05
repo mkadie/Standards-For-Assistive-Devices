@@ -70,7 +70,7 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 | | |
 |---|---|
 | connector | Qwiic / STEMMA QT / Qw/ST (4-pin JST-SH: GND, 3V3, SDA, SCL) |
-| transport | the host is the I2C controller; the device is a target in the block 0x64–0x67, default 0x64, also settable by command ([I2C-ADDRESSES.md](I2C-ADDRESSES.md), proposed); 100 kHz |
+| transport | the host is the I2C controller; the device is a target in the block 0x64–0x67, default 0x64, also settable by command ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)); 100 kHz |
 | mapping | the 8 action bits, X/Y and HID key events, exactly as MAPPING.md |
 | wire format | **[OIR-I2C.md](OIR-I2C.md)** |
 | status | **our draft.** The SipNPuff speaks report version 1 today |

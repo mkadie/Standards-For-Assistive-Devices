@@ -1,12 +1,12 @@
-# I2C addresses — draft 0.1 (proposal)
+# I2C addresses — draft 0.1
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
-([OIR-I2C.md](OIR-I2C.md)). Status: **proposal for owner review**, 2026-12-04.
+([OIR-I2C.md](OIR-I2C.md)). Status: the **block 0x64–0x67, default 0x64, is decided** (owner, 2026-12-04); the details of the set-address command (§5) and automatic assignment (§6) are still draft for review.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
-## 1. Summary of the proposal
+## 1. Summary
 
-* **Standard block: 0x64, 0x65, 0x66, 0x67.** Default **0x64**. It is the quietest group
+* **Standard block: 0x64, 0x65, 0x66, 0x67.** Default **0x64**. *Decided by the owner, 2026-12-04.* It is the quietest group
   of addresses on hobby I2C buses: there are no defaults there from Pimoroni, SparkFun,
   Arduino Modulino or Seeed, and it holds no SMBus or I3C reservation (§3).
 * **Adjustable, so devices do not collide.** Up to four devices on one bus can pick

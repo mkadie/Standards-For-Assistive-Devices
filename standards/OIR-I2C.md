@@ -59,7 +59,7 @@ Level 1 works with every device.
   a badge's supply must never meet.*
 * **Unpowered device.** It must not hold the bus down. Hosts MUST use a bus timeout and
   carry on without the device.
-* **Address.** *Proposed:* the default is **0x64**, with **0x65–0x67** selectable on
+* **Address.** The default is **0x64** *(decided 2026-12-04)*, with **0x65–0x67** selectable on
   the device, so up to four OIR devices share one bus. Any other legal address can be
   stored by command. The device shows its address at power-up. Hosts look at all four.
   The rules and the survey behind the choice are in [I2C-ADDRESSES.md](I2C-ADDRESSES.md).
@@ -229,9 +229,9 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 
    Decided later the same day: the contributor patent pledge ([PATENTS.md](../PATENTS.md)).
    Code: **MPL-2.0** ([LICENSE.md](../LICENSE.md)).
-3. **Default address.** *Proposed (2026-12-04):* the block **0x64–0x67**, default 0x64,
+3. **Default address.** Decided 2026-12-04: the block **0x64–0x67**, default 0x64,
    adjustable by hardware and soft-coded by command, with automatic assignment reserved
-   for later ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)). Awaiting the owner's review.
+   for later ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)). The command details are still draft.
 4. **BACK and AUX on hosts without those buttons.** On the Tufty, should BACK be HOME,
    or nothing? *Research item, low priority (owner, 2026-12-04).* Badgeware's docs give
    no answer; the Qw/ST Pad has + and − that could carry them (MAPPING.md §5.1).

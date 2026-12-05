@@ -32,7 +32,7 @@ own controls. Neither needs to know about the other.
   (short name, capability profiles, gesture labels), the same on every interface, and
   how a host matches a device it has never seen, so new devices just work (proposed).
 * [standards/I2C-ADDRESSES.md](standards/I2C-ADDRESSES.md): which I2C addresses assistive
-  devices use (proposed block 0x64–0x67), how they are made adjustable and set by command,
+  devices use (the block 0x64–0x67, default 0x64), how they are made adjustable and set by command,
   and room for automatic assignment later.
 
 ## Why
