@@ -52,6 +52,8 @@ missing pieces and tie every interface to one mapping. The worked example is in
 
 * [docs/related-standards.md](docs/related-standards.md): the existing standards and what
   we take from each.
+* [docs/communication-standards-review.md](docs/communication-standards-review.md): the review
+  behind these standards, with its notes and decisions in a History section.
 * [docs/ip-notes.md](docs/ip-notes.md): patents, copyright and trademarks. Why USB HID is
   open enough to be the baseline, why restricted systems' mappings are still listed, and
   questions for a lawyer.

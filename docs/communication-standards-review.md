@@ -212,6 +212,19 @@ These are hardware or host problems. The standard notes them; it does not solve 
 - [ ] Define the SPI, UART and CAN framing
 - [ ] Export one Talker phrase set as .obz and test-import it in an OBF app
 
+## History
+
+Each round of notes and decisions, oldest first. The same rounds are the commits of docs/communication-standards-review.md in the repository.
+
+- **Dec 4, 2026:** the I2C address block 0x64 to 0x67, default 0x64, decided by the owner (I2C-ADDRESSES.md).
+- **Dec 6, 2026, draft 1:** survey of device-to-host, accessory-bus and formal standards; a register sketch at 0x42 (ID, Events and Analog pages) generalised from the Sip-N-Puff target protocol.
+- **Dec 9, 2026:** moved to Google Docs and opened for comments.
+- **Dec 11, 2026, review of draft 1:** corrections: IEEE 11073 does define a wire protocol (for health devices); OBF is de facto, not formal; every part of ISO/IEC 24752 is withdrawn; microcontrollers lack a ready-made HID-over-I2C host stack rather than being unable to read it; the eye and head tracker page 0x12 is confirmed.
+- **Dec 11, 2026, draft 2:** one umbrella over USB, Bluetooth LE, I2C, SPI, UART and CAN; the IEEE 11073-20601 configuration pattern adopted; three roles (assistive device, host, tester); every core input is N logical switches plus analog integers; phrases are keystrokes, and the Talker and Chordasaurus are hosts; little-endian locked; CRC-8 on every record; a mandatory 64-bit unique ID; the decided block 0x64 to 0x67 replaces 0x42; contact closures carry no identity; assistive keyboards follow the standard; the Braille page becomes an optional upstream profile.
+- **Dec 11, 2026, decisions round 2:** a standardized configuration packet, little-endian, length to be decided, aiming at one 32-byte I2C transfer; pull-ups installed as-is and easy to remove, ten devices per bus; set-and-forget automatic I2C assignment by unique ID proposed; I2C targets are not arbitrated, so the host detects collisions by CRC.
+- **Dec 11, 2026, decisions round 3:** dynamic I2C IDs pending approval, with the serial-number timing methods deferred until then; one-at-a-time setup added as the alternative; CAN and I2C share the address problem and one scheme.
+- **Dec 11, 2026:** this document and its revision history added to the Standards-For-Assistive-Devices repository (docs/communication-standards-review.md).
+
 ## Sources
 
 Pages opened Dec 6 and Dec 11, 2026, plus the Standards-For-Assistive-Devices repository (OIR-I2C.md, I2C-ADDRESSES.md, DESCRIPTOR.md, INTERFACES.md, MAPPING.md) and the Badgeware_Tufty bench notes.
