@@ -97,13 +97,15 @@ The bundle is the DESCRIPTOR.md record list (type, length, value; unknown types 
 - **CRC-8:** polynomial 0x07, initial value 0 (the SMBus PEC), already used by OIR and DESCRIPTOR.md. Check value: the CRC of the ASCII string 123456789 is 0xF4. Proposed: start the CRC with the page or command byte the host asked for, so a reply from the wrong page fails the check.
 - **CAN exception:** a classic CAN frame's 8 data bytes are full, so CAN's own CRC stands in for CRC-8 there.
 - **Integers only:** no floating point on the wire.
+- **Configuration packet:** one standardized packet on every protocol, little-endian, length still to be fixed. Plan: keep the primary configuration within one 32-byte I2C transfer (the classic Arduino AVR Wire buffer and the SMBus 2.0 block limit), so no protocol has to split it; anything longer goes in the optional records. Classic CAN (8-byte frames) and Bluetooth LE before MTU negotiation (20-byte payloads) still have to split it.
 
 ## Addressing: the unique ID is the identity, the address is a mailbox
 
 As in J1939, a device is known by its 64-bit ID and its address may change. A host keeps a table from unique ID to address and refers to assistive devices by ID.
 
 - **I2C:** block 0x64 to 0x67, default 0x64 (owner decision, Dec 4, 2026, in I2C-ADDRESSES.md). Up to four devices by hardware jumpers, or any legal address set by the host with the A command (unlock key, inverse, CRC-8; armed for 10 s after power-up or while the user holds an input). The device shows its address at power-up.
-- **Automatic assignment on I2C:** J1939-style claiming needs every node to see the others. CAN gives that; I2C targets cannot see each other, and SMBus-ARP-style read arbitration needs target hardware that detects lost arbitration, which CircuitPython's I2CTarget does not expose (to verify). So I2C stays host-assigned, using identify-by-pressing to tell identical devices apart.
+- **Automatic assignment on I2C (set and forget):** proposed. An unassigned device answers at the default address 0x64 with its 64-bit unique ID and a CRC-8. The host sends the new address in a command that repeats that ID, so only the device with that ID takes it. The device stores the address in non-volatile memory and keeps it from then on, and the host keeps a lookup table from ID to address. This is the J1939 commanded-address idea carried over to I2C.
+- **Collisions:** I2C arbitration is defined only between controllers. Targets that answer the same read at the same time are not arbitrated: the open-drain bus delivers the bitwise AND of their bytes, and no target notices. So the host detects it. The CRC-8 fails on about 255 of 256 collisions; when it passes, the ID read is either one device's real ID (assigned correctly) or matches no device (the command is ignored and the host retries). After a failed assignment, each unassigned device switches its target off for a delay derived from its unique ID before answering again, so the devices separate. The timing method comes from T-Rex's earlier CAN work and is still to be written up. SMBus ARP instead has each target watch SDA while it sends and drop out when it loses a bit, which needs hardware support that CircuitPython's I2CTarget does not expose (to verify).
 - **CAN:** J1939-81 style address claim with the unique ID as the NAME; the lower NAME keeps the address.
 - **USB:** the host's enumeration assigns the address. The serial-number string is the unique ID, so two Sip-N-Puffs on one hub for the Rubber Chicken Challenge stay apart (udev rules by serial number).
 - **SPI and UART:** chip select is the mailbox on SPI; UART is point to point.
@@ -113,8 +115,8 @@ As in J1939, a device is known by its 64-bit ID and its address may change. A ho
 Follow the existing Qwiic and STEMMA QT practice from Adafruit and SparkFun rather than invent a rule.
 
 - **Connector and speed:** JST-SH 4-pin (GND, 3.3 V, SDA, SCL), 3.3 V logic, 100 kHz default.
-- **Pull-ups:** each board carries its own pull-ups (Adafruit typically 10 kΩ) with a cut jumper; SparkFun's guides tell users to keep only one set enabled when many boards share a bus. Limit: at 3.3 V the combined pull-up must stay above about 970 Ω, the I2C specification's 3 mA sink current at 0.4 V, so ten 10 kΩ boards is the most. For 100 kHz rise time the combined value must stay below about 5.9 kΩ at 200 pF of bus capacitance, or 2.95 kΩ at 400 pF.
-- **Conflict to resolve:** OIR-I2C.md section 3 says a device should add no pull-ups. This draft follows Adafruit and SparkFun practice instead.
+- **Pull-ups:** every assistive device installs its pull-ups as-is (Adafruit typically uses 10 kΩ), on a cut jumper or solder bridge so they are easy to remove if needed. At 3.3 V the combined pull-up must stay above about 970 Ω (the I2C specification's 3 mA sink current at 0.4 V), so ten 10 kΩ boards on one bus is the limit, and ten assistive devices on one bus is plenty. For 100 kHz rise time the combined value must also stay below about 11.8 kΩ at 100 pF of bus capacitance, 5.9 kΩ at 200 pF, or 2.95 kΩ at 400 pF, so one 10 kΩ board alone suits only short cables.
+- **Decision:** OIR-I2C.md section 3 (a device adds no pull-ups) changes to match: install as-is, removable.
 
 ## Host side
 
@@ -161,7 +163,7 @@ These are hardware or host problems. The standard notes them; it does not solve 
 - **Closures:** sources that are logically equivalent can be physically very different. An opto-MOSFET is isolated and works either way round; an open-drain output needs a shared ground and the right polarity.
 - **Pull-up stacking:** see I2C bus electrical.
 - **UNO Q USB:** the UNO Q has one USB-C port, so a camera plus an assistive device needs a hub.
-- **CircuitPython I2CTarget:** after changing the address, hard-reset the device (bench, Dec 4: after soft reloads the cap answered at 0x66). Repeated-start reads hit an RP2 I2CTarget bug (adafruit/circuitpython issue 9232, not re-checked).
+- **CircuitPython I2CTarget:** after changing the address, hard-reset the device (bench, Dec 4: after soft reloads the cap answered at 0x66). Repeated-start reads hit an RP2 I2CTarget bug (adafruit/circuitpython issue 9232, not re-checked). Automatic assignment moves a device without a reset, so it must re-create the I2CTarget cleanly (deinit, then a new object) and be tested on hardware.
 - **Classic CAN:** no room for CRC-8 in an 8-byte page.
 - **Keyboard layout:** a layout mismatch on any host garbles typed text.
 
@@ -180,15 +182,17 @@ These are hardware or host problems. The standard notes them; it does not solve 
 2. **STOP gap:** confirm that it is a host rule (one controller per bus) and adopt the page-seeded CRC-8.
 3. **Commands:** R, Z and C, and also I, A, D and U, need their meaning, acknowledgement and scope (common or device) evaluated.
 4. **Page letters:** proposal: keep ASCII letters, upper case for common pages, lower case for device pages, and write them as characters in the spec. Draft 1 used A for an analog page, which clashes with OIR's A (set address), so analog values move to V. That I is 0x49 (the Seesaw address) and A is 0x41 (the Braille page) is only a coincidence.
-5. **Bit numbering:** the "1 to 8 bit configuration" is read here as least-significant-bit-first numbering with locked little-endian integers. Confirm.
-6. **Pull-ups:** reconcile OIR-I2C.md section 3 with Adafruit and SparkFun practice.
+5. **Configuration packet:** one standardized configuration packet, locked to little-endian, length still to be decided. Reserve the largest single I2C message we can count on (proposed 32 bytes) and fit the primary configuration in it, on every protocol.
+6. **Pull-ups:** decided: pull-ups installed as-is and easy to remove; ten devices per bus is the limit. OIR-I2C.md section 3 still to be changed to match.
 7. **Switches beyond the eight actions:** how many, and where in the OIR report (bytes 13 and 14 hold device diagnostics today).
 8. **Configuration ID and unique ID:** as records, or inside the 16-byte core.
 9. **CRC on CAN.**
 10. **Assistive Control usage (0x10):** read its HUT 1.7 definition.
 11. **Braille:** test a keys-only HID braille descriptor on VoiceOver; check NVDA and BRLTTY.
 12. **Framing:** SPI and UART details; CAN identifiers.
-13. **Draft 1 against the repository:** draft 1's register sketch (pages I, E and A at 0x42) is replaced by OIR draft 0.1 (0x64, core report). The decisions here still need to go into the repository as draft 0.2.
+13. **Address pool:** the decided block has four addresses (0x64 to 0x67), but up to ten devices may share a bus. With 0x64 kept for unassigned devices, the host needs a fixed list of further addresses to hand out, because I2C-ADDRESSES.md section 4 forbids hosts probing outside the block.
+14. **I2C assignment timing:** write up the back-off delays (from T-Rex's CAN work) and the assign command's format (unlock key, unique ID, new address, CRC-8).
+15. **Draft 1 against the repository:** draft 1's register sketch (pages I, E and A at 0x42) is replaced by OIR draft 0.1 (0x64, core report). The decisions here still need to go into the repository as draft 0.2.
 
 ## Orphan concepts left for later review
 
