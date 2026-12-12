@@ -1,3 +1,5 @@
+> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+
 # Existing standards and what to take from them
 
 A first survey, made 2026-12-04, for issue "Survey related standards".

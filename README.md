@@ -1,3 +1,5 @@
+> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+
 # Open Input Electronic Signaling Standards
 
 *Repository: Standards For Assistive Devices. Name chosen by the owner 2026-12-04.*

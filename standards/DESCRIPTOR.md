@@ -1,3 +1,5 @@
+> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+
 # The device description and capability matching — draft 0.1 (proposal)
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md). Status:
