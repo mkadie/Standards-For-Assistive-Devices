@@ -1,3 +1,5 @@
+> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+
 # The common mapping — draft 0.1
 
 *What each input **means**, and how it is written on every interface. Part of

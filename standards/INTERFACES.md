@@ -1,3 +1,5 @@
+> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+
 # The interfaces — draft 0.1
 
 *How assistive devices **connect**. Part of the [Open Input Electronic Signaling Standards](../README.md).

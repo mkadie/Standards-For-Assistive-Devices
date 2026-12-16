@@ -1,3 +1,5 @@
+> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+
 # Open Input Report (OIR) over I2C — draft 0.1
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md). The draft number is open (see §11). Status: **draft for review**, not
