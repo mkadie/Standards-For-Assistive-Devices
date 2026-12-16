@@ -30,6 +30,9 @@ own controls. Neither needs to know about the other.
 * [standards/OIR-I2C.md](standards/OIR-I2C.md): the **Open Input Report** over I2C
   (Qwiic). One plain 8-byte read; the action bits; an optional pointer and HID key
   events.
+* [standards/HID-BASIS.md](standards/HID-BASIS.md): **HID as the basis of every interface**
+  (draft 0.2, Dec 15): the HID report descriptor is a device's main description, and every
+  interface carries the same descriptor and reports. It supersedes the Dec 11 review.
 * [standards/DESCRIPTOR.md](standards/DESCRIPTOR.md): how any device **describes itself**
   (short name, capability profiles, gesture labels), the same on every interface, and
   how a host matches a device it has never seen, so new devices just work (proposed).

@@ -1,6 +1,6 @@
 > **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
 
-# The device description and capability matching — draft 0.1 (proposal)
+# The device description and capability matching — draft 0.2 (proposal)
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md). Status:
 **proposal for owner review**, 2026-12-04. Licence: CC BY-SA 4.0 with the
@@ -57,9 +57,11 @@ types never break old hosts.
 | 0x07 | **feedback** | bitmask of outputs the host may drive later: 0 LED, 1 sound, 2 vibration, 3 display, 4 speech. Commands for them are future work |
 | 0x08 | **interfaces** | bitmask of everything this device offers: 0 USB HID, 1 Bluetooth HID, 2 3.5 mm outputs, 3 I2C OIR, 4 serial, 5 Qw/ST Pad emulation, 6 Seesaw emulation; then 1 byte, the number of 3.5 mm outputs |
 | 0x09 | **IDs** | USB vendor and product ID, 2 + 2 bytes LE (for example from pid.codes, VID 0x1209); then firmware version major, minor |
-| 0x0A | **unique ID** | 8 bytes (as I2C-ADDRESSES.md §6) |
+| 0x0A | **unique ID** | 8 bytes (as I2C-ADDRESSES.md §6). **Mandatory from draft 0.2**; the same value is the USB serial-number string (HID-BASIS.md §3) |
 | 0x0B | **configuration hint** | UTF-8, up to 32 bytes: where the user changes the mapping, for example `Settings: hold sip 3 s` |
-| 0x0C–0x7F | reserved for this standard | |
+| 0x0C | **configuration ID** | 2 bytes LE: 0x0001–0x3FFF a standard profile, 0x4000–0x7FFF device-specific; changes whenever the HID descriptor or this description changes. Hosts cache by unique ID + configuration ID (HID-BASIS.md §3, draft 0.2) |
+| 0x0D | **keyboard layout** | layout and key labels of an assistive keyboard *(format to define; HID-BASIS.md §4)* |
+| 0x0E–0x7F | reserved for this standard | |
 | 0x80–0xFE | vendor-specific | free; hosts that do not know the vendor skip them |
 | 0xFF | reserved | |
 
@@ -106,9 +108,9 @@ capabilities.
 
 | interface | core description | full description |
 |---|---|---|
-| **I2C (OIR)** | command `I`, then read 16 bytes (OIR §8) | command `D` 0x44 + an offset byte, then read up to 32 bytes from that offset. Repeat with offset + 32 until the length in byte 0 is reached. Small hosts never need a buffer larger than 32 bytes |
-| **USB HID / Bluetooth HID** | a HID **feature report** on a vendor-defined usage page *(report ID and usage to fix)* carrying the 16 bytes | a second feature report carrying the stream. The ordinary HID report descriptor still describes the keys; this only adds what HID cannot say (profiles, gesture labels) |
-| **Serial / UART** | the line `?` gets back `OIES 16 <32 hex digits>` | `??` gets back `OIES D <hex of the stream>` *(to define with the serial interface)* |
+| **I2C (OIR)** | command `I`, then read 16 bytes (OIR §8); the HID descriptor by command `H` | command `D` 0x44 + an offset byte, then read up to 32 bytes from that offset. Repeat with offset + 32 until the length in byte 0 is reached. Small hosts never need a buffer larger than 32 bytes |
+| **USB HID / Bluetooth HID** | a HID **feature report**, report ID 0x10, on a vendor-defined usage page *(page to fix; proposed)* carrying the 16 bytes | feature report 0x11 carrying the stream; 0x12 status *(proposed)*. The HID report descriptor is the main description (HID-BASIS.md); this only adds what HID cannot say (unique ID, configuration ID, profiles, gesture labels, layout) |
+| **Serial / UART** | the line `?` gets back `OIES 16 <32 hex digits>` | `??` gets back `OIES D <hex of the stream>`; `H?` gets the HID descriptor; `G <id>`, `O <id> <hex>` and unsolicited `R <id> <hex>` carry reports; each reply line ends with its CRC-8 (HID-BASIS.md §5) |
 | **Qw/ST Pad, Seesaw emulation** | none: the host believes it is talking to that product | none |
 | **3.5 mm switch, XAC** | none: one switch carries one action. The host configures it | none |
 
@@ -125,7 +127,7 @@ capabilities.
 
 ## 7. Open points
 
-* The HID feature report ID and usage page (§5).
+* The vendor usage page for the feature reports (§5; report IDs proposed in draft 0.2).
 * Whether a few more profiles are worth naming (for example "Two switch with BACK").
 * Commands for the feedback outputs (record 0x07).
 * Conformance tests: the tester (issue #6) should read the descriptions and check the

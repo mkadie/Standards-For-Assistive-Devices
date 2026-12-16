@@ -2,6 +2,54 @@
 
 Dec 11, 2026 · @T-Rex · draft 2 (draft 1: Dec 6)
 
+> **Unreviewed ADHD slop / Brain Dump post AI assistant pass** (label added 2026-12-15)
+
+> **Status, 2026-12-15: superseded in part.** The owner decided that the HID standard of
+> Dec 15, [../standards/HID-BASIS.md](../standards/HID-BASIS.md) (draft 0.2), supersedes this
+> review. The decisions below that add to it are carried into the standard. The rest are
+> listed under "Superseded by the Dec 15 HID standard". The review itself is kept as it was
+> on Dec 11, as the record behind the standard.
+
+## Carried into the standard (draft 0.2)
+
+| Dec 11 decision | where it is now |
+|---|---|
+| Tiers 0, 1, 2; Tier 0 silent, no identification burst | HID-BASIS §2 |
+| Three roles: assistive device, host, tester | HID-BASIS §2 |
+| Phrases are keystrokes; Talker and Chordasaurus are hosts; OBF export | HID-BASIS §2 |
+| Mandatory 64-bit unique ID; USB serial number = unique ID; hosts match by ID, never name | HID-BASIS §3; DESCRIPTOR.md record 0x0A |
+| IEEE 11073-20601 configuration ID pattern (0x0001–0x3FFF standard, 0x4000–0x7FFF device) and host caching | HID-BASIS §3; DESCRIPTOR.md record 0x0C (caching now covers the HID descriptor too) |
+| Little-endian locked | HID-BASIS §5 |
+| CRC-8 (0x07, SMBus PEC) on every record, seeded with the command byte; CAN uses its own CRC | HID-BASIS §5; OIR-I2C.md §8 (`H`, `G` replies) |
+| 32-byte single transfer for the primary configuration | HID-BASIS §5 (32-byte windows) |
+| Serial `?` and `??` lines | HID-BASIS §5; DESCRIPTOR.md §5 (now beside `H?`, `G`, `O`, `R`) |
+| SPI: same records as I2C, mode 0, 1 MHz; HID over SPI as reference | HID-BASIS §1 rule 4 (to define) |
+| CAN: 8-byte pages, 29-bit IDs, J1939-81 address claim with the unique ID as NAME | HID-BASIS §1 rule 4 (to define) |
+| Pull-ups installed as-is, removable; ten devices per bus; clock stretching ≤ 1 ms | HID-BASIS §6; OIR-I2C.md §3 |
+| I2C block 0x64–0x67; addressing by unique ID; automatic assignment deferred; one-at-a-time fallback; one scheme with CAN | unchanged in I2C-ADDRESSES.md; HID-BASIS §6 |
+| Assistive keyboards declare layout and key labels | HID-BASIS §4; DESCRIPTOR.md record 0x0D (to define) |
+| Braille: test a keys-only HID braille descriptor on VoiceOver; check NVDA and BRLTTY | HID-BASIS §4, open point 9 |
+| Assistive Control usage 0x10 as candidate top-level collection | HID-BASIS §4 |
+| Eye and head tracker page 0x12 confirmed | docs/device-inventory.md §1 |
+| Open points: events, STOP gap rule, configuration ID placement, framing | HID-BASIS §8 |
+
+## Superseded by the Dec 15 HID standard
+
+| Dec 11 decision | replaced by |
+|---|---|
+| The Tier 2 configuration bundle (TLV records) is the device's self-description | The HID report descriptor is the main description; the records carry only what HID cannot say (HID-BASIS §1 rule 5, §3) |
+| Switches record: up to 16 logical switches, each with a default HID usage and label | Buttons and usages in the HID descriptor; labels stay in the gesture label record (DESCRIPTOR.md 0x04) |
+| Analog channels record: kind (raw, relative, absolute), signed, minimum, maximum, rate | HID descriptor items: usage, logical minimum and maximum, relative or absolute flag; raw values with no usage are open point 10 |
+| Analog page letter V on OIR (moved from A) | HID input reports read with `G` carry analog values; no separate analog page |
+| Where to put switches beyond the eight actions in the OIR report (open point 7) | HID input reports read with `G`; the 8-byte core keeps the eight actions |
+| HID over I2C only for a device inside a PC or single-board computer; the UNO Q microcontroller reads OIR | HID over I2C offered to any OS host, including UNO Q hosts and the braille kit; small hosts still use OIR (HID-BASIS §1 rules 4, 7) |
+| Chordasaurus sends a HID keyboard by default, Braille page 0x41 only as an optional upstream profile | Boot keyboard plus a Braille-page braille-keyboard collection beside it (HID-BASIS §4); the VoiceOver test is carried |
+| UART: `??` returns the whole description as the way to learn a device | `H?` returns the HID descriptor; `??` returns only the records |
+
+Still open from this review and not yet placed: the COBS binary option for UART, the
+address pool beyond four addresses (open point 13), and the assign command's format (open
+point 14). These are listed in HID-BASIS §8 and I2C-ADDRESSES.md.
+
 ## Bottom line
 
 No existing standard lets an assistive device describe itself to a host it has never met, over every common interface. So we adopt the existing standards at each edge and define one umbrella, the **Open Input Electronic Signaling Standards** (repository: mkadie/Standards-For-Assistive-Devices), that carries the same meaning and the same self-description over USB, Bluetooth LE, I2C, SPI, UART and CAN.
@@ -224,6 +272,7 @@ Each round of notes and decisions, oldest first. The same rounds are the commits
 - **Dec 11, 2026, decisions round 2:** a standardized configuration packet, little-endian, length to be decided, aiming at one 32-byte I2C transfer; pull-ups installed as-is and easy to remove, ten devices per bus; set-and-forget automatic I2C assignment by unique ID proposed; I2C targets are not arbitrated, so the host detects collisions by CRC.
 - **Dec 11, 2026, decisions round 3:** dynamic I2C IDs pending approval, with the serial-number timing methods deferred until then; one-at-a-time setup added as the alternative; CAN and I2C share the address problem and one scheme.
 - **Dec 11, 2026:** this document and its revision history added to the Standards-For-Assistive-Devices repository (docs/communication-standards-review.md).
+- **Dec 15, 2026:** the owner's HID standard (standards/HID-BASIS.md) supersedes this review. Decisions that add to it are carried into draft 0.2; the rest are listed under "Superseded by the Dec 15 HID standard" at the top.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 > **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
 
-# Open Input Report (OIR) over I2C — draft 0.1
+# Open Input Report (OIR) over I2C — draft 0.2
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md). The draft number is open (see §11). Status: **draft for review**, not
 yet implemented. Started 2026-12-04 in Badgeware_Tufty; lives here since.
@@ -51,8 +51,11 @@ Level 1 works with every device.
 
 * **Connector.** The device SHOULD use Qwiic / STEMMA QT / Qw/ST: 4-pin JST-SH,
   pins GND, 3V3, SDA, SCL.
-* **Logic and pull-ups.** Logic is 3.3 V. The host provides the pull-ups. The device
-  MUST NOT add pull-ups stronger than 10 kΩ, and SHOULD add none.
+* **Logic and pull-ups.** Logic is 3.3 V. *Changed in draft 0.2 (Dec 11 review):* every
+  device installs its pull-ups as-is, as Qwiic and STEMMA QT boards do (typically
+  10 kΩ), on a cut jumper or solder bridge so they are easy to remove. At 3.3 V the
+  combined pull-up must stay above about 970 Ω, so ten 10 kΩ boards on one bus is the
+  limit. Long cables may need a stronger pull-up at the host.
 * **Speed.** The device MUST work at 100 kHz and MAY support 400 kHz. Hosts SHOULD use
   100 kHz with long cables, for example from a head-worn device.
 * **Power.** A device powered from the connector's 3V3 MUST state its maximum current.
@@ -91,7 +94,8 @@ Flags (byte 7):
 | 2 | X/Y are relative (deltas since the last read), not absolute |
 | 3 | keys waiting: read 16 bytes to get them (§7) |
 | 4 | the device is in a calibration / menu mode: ignore its actions |
-| 5–7 | reserved, sent as 0 |
+| 5 | HID input reports waiting: read them with `G` (draft 0.2) |
+| 6–7 | reserved, sent as 0 |
 
 **Rules.**
 
@@ -162,7 +166,7 @@ waiting. The host then reads **16 bytes**: the 8-byte core, then this block.
 
 ## 8. Commands and the info block (optional for the host)
 
-The host MAY write a command: one byte, except `A`. The device MUST ignore commands it does not know.
+The host MAY write a command: one byte, followed by the arguments listed for `A`, `D`, `H`, `G` and `O`. The device MUST ignore commands it does not know.
 
 | byte | effect |
 |---|---|
@@ -173,6 +177,9 @@ The host MAY write a command: one byte, except `A`. The device MUST ignore comma
 | `A` 0x41 | set the device's I2C address (6 bytes, with an unlock key and a CRC; [I2C-ADDRESSES.md](I2C-ADDRESSES.md) §5) |
 | `D` 0x44 | followed by an offset byte: the next read returns up to 32 bytes of the **full description** from that offset ([DESCRIPTOR.md](DESCRIPTOR.md) §2.2, §5) |
 | `U` 0x55 | *(reserved, optional)* the next read returns an 8-byte unique ID ([I2C-ADDRESSES.md](I2C-ADDRESSES.md) §6) |
+| `H` 0x48 | followed by a 2-byte offset (little-endian): the next read returns up to 32 bytes of the device's **HID report descriptor** from that offset, then a CRC-8 seeded with `H` ([HID-BASIS.md](HID-BASIS.md)) *(draft 0.2)* |
+| `G` 0x47 | followed by a report ID: the next read returns that HID input report, then a CRC-8 seeded with `G`. Presses stay latched until read (HID-BASIS.md §8, open point 2) *(draft 0.2)* |
+| `O` 0x4F | followed by a report ID and the report bytes: writes a HID output report (for example braille cells or LEDs) *(draft 0.2)* |
 
 **Info block** (16 bytes, read once after `I`). This is the **core description** of [DESCRIPTOR.md](DESCRIPTOR.md): a host can match any device from it alone (DESCRIPTOR.md §4).
 
@@ -180,7 +187,7 @@ The host MAY write a command: one byte, except `A`. The device MUST ignore comma
 |---|---|
 | 0–2 | `O` `I` `R` |
 | 3, 4 | spec major, minor |
-| 5 | levels: bit 0 Actions, bit 1 Pointer, bit 2 Keys |
+| 5 | levels: bit 0 Actions, bit 1 Pointer, bit 2 Keys; bit 3 has a HID descriptor (`H`, `G`, `O`; draft 0.2) |
 | 6 | the actions this device can produce (bitmask, §5) |
 | 7 | pointer range in degrees (head pointer), or 0 |
 | 8 | maximum current from the connector's 3V3, in units of 2 mA (0 = self-powered) |
