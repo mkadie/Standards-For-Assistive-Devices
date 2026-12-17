@@ -95,7 +95,8 @@ Flags (byte 7):
 | 3 | keys waiting: read 16 bytes to get them (§7) |
 | 4 | the device is in a calibration / menu mode: ignore its actions |
 | 5 | HID input reports waiting: read them with `G` (draft 0.2) |
-| 6–7 | reserved, sent as 0 |
+| 6 | output busy: a text terminal is still changing its cells after the last write (draft 0.2) |
+| 7 | reserved, sent as 0 |
 
 **Rules.**
 
@@ -180,6 +181,7 @@ The host MAY write a command: one byte, followed by the arguments listed for `A`
 | `H` 0x48 | followed by a 2-byte offset (little-endian): the next read returns up to 32 bytes of the device's **HID report descriptor** from that offset, then a CRC-8 seeded with `H` ([HID-BASIS.md](HID-BASIS.md)) *(draft 0.2)* |
 | `G` 0x47 | followed by a report ID: the next read returns that HID input report, then a CRC-8 seeded with `G`. Presses stay latched until read (HID-BASIS.md §8, open point 2) *(draft 0.2)* |
 | `O` 0x4F | followed by a report ID and the report bytes: writes a HID output report (for example braille cells or LEDs) *(draft 0.2)* |
+| `T` 0x54 | *(optional)* followed by a start cell, a length and UTF-8 text: a text terminal that translates text itself writes it (DESCRIPTOR.md record 0x0E flags bit 0; HID-BASIS.md §4) *(draft 0.2)* |
 
 **Info block** (16 bytes, read once after `I`). This is the **core description** of [DESCRIPTOR.md](DESCRIPTOR.md): a host can match any device from it alone (DESCRIPTOR.md §4).
 
@@ -187,7 +189,7 @@ The host MAY write a command: one byte, followed by the arguments listed for `A`
 |---|---|
 | 0–2 | `O` `I` `R` |
 | 3, 4 | spec major, minor |
-| 5 | levels: bit 0 Actions, bit 1 Pointer, bit 2 Keys; bit 3 has a HID descriptor (`H`, `G`, `O`; draft 0.2) |
+| 5 | levels: bit 0 Actions, bit 1 Pointer, bit 2 Keys; bit 3 has a HID descriptor (`H`, `G`, `O`; draft 0.2); bit 4 text output (a text terminal; draft 0.2) |
 | 6 | the actions this device can produce (bitmask, §5) |
 | 7 | pointer range in degrees (head pointer), or 0 |
 | 8 | maximum current from the connector's 3V3, in units of 2 mA (0 = self-powered) |

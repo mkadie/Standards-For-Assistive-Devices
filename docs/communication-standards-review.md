@@ -50,6 +50,26 @@ Still open from this review and not yet placed: the COBS binary option for UART,
 address pool beyond four addresses (open point 13), and the assign command's format (open
 point 14). These are listed in HID-BASIS §8 and I2C-ADDRESSES.md.
 
+## Added from the braille display work (Dec 15 to 17)
+
+The modular braille display (open_braille_display_pcb) was the first device designed under
+the HID standard, and the first output device. What it added to the standard:
+
+| Insight | Where it is now |
+|---|---|
+| HID is the basis of every interface: one descriptor, the same report bytes on USB, BLE, HID over I2C, OIR (`H`, `G`, `O`) and serial | HID-BASIS §1 rules 1, 4, 5 |
+| Black box: hosts see effects (cells, positions, actions, pointer), never mechanisms (segments, coils, encoders); mechanism detail is optional | HID-BASIS §1 rule 3 |
+| Optional parts are absent from the descriptor, not present and silent | HID-BASIS §1 rule 2 |
+| A stick or head pointer comes up as a mouse or a joystick, by a device setting; mouse proposed as default | HID-BASIS §1 rule 6; open point 13 |
+| Text terminal class: braille displays (Braille page 0x41: cells, routing keys, pan, rocker, joystick controls), character displays (Auxiliary Display page 0x14), speech units (serial and `T`) | HID-BASIS §4, Text terminals |
+| Navigation mode (screen reader attached) and input mode (arrows, Enter, mouse) for the same controls | HID-BASIS §4; open point 12 |
+| Profile bit 6 Text terminal; records 0x0E display and 0x0F positions (segments only as optional detail) | DESCRIPTOR.md §2.2, §3 |
+| OIR: core flag bit 6 output busy; info block byte 5 bit 4 text output; optional `T` | OIR-I2C.md §4, §8 |
+| Devices meant for events are wired first; BLE HID three-state, off by default | HID-BASIS §1 rule 8 |
+| HID over I2C needs an interrupt line, which STEMMA QT lacks; the braille kit puts it on its 2×5 host header | HID-BASIS open point 3 |
+| Inventory of our 16 repositories against existing HID standards, and the compliance pull requests to open after review | docs/device-inventory.md |
+| Report ID numbering across devices (1–9 class collections, 0x10–0x12 description) | HID-BASIS open point 14 |
+
 ## Bottom line
 
 No existing standard lets an assistive device describe itself to a host it has never met, over every common interface. So we adopt the existing standards at each edge and define one umbrella, the **Open Input Electronic Signaling Standards** (repository: mkadie/Standards-For-Assistive-Devices), that carries the same meaning and the same self-description over USB, Bluetooth LE, I2C, SPI, UART and CAN.
@@ -273,6 +293,7 @@ Each round of notes and decisions, oldest first. The same rounds are the commits
 - **Dec 11, 2026, decisions round 3:** dynamic I2C IDs pending approval, with the serial-number timing methods deferred until then; one-at-a-time setup added as the alternative; CAN and I2C share the address problem and one scheme.
 - **Dec 11, 2026:** this document and its revision history added to the Standards-For-Assistive-Devices repository (docs/communication-standards-review.md).
 - **Dec 15, 2026:** the owner's HID standard (standards/HID-BASIS.md) supersedes this review. Decisions that add to it are carried into draft 0.2; the rest are listed under "Superseded by the Dec 15 HID standard" at the top.
+- **Dec 17, 2026:** the braille display work merged in: text terminals, black box and optional parts, mouse or joystick, events wired first, records 0x0E and 0x0F, OIR flag bit 6 and `T`. Listed under "Added from the braille display work" at the top.
 
 ## Sources
 
@@ -308,3 +329,4 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 11, 2026 | Draft 2 and decision rounds 2 and 3; History section added; copied to the repository as docs/communication-standards-review.md | Owner review of draft 1 |
 | Dec 15, 2026 | Unreviewed label, superseded-in-part status note, the "Carried into the standard" and "Superseded by the Dec 15 HID standard" tables, the still-open note and the Dec 15 History entry (draft-0.2 branch) | Owner decided the HID standard (HID-BASIS.md) supersedes this review |
 | Dec 17, 2026 | Google Doc and Claude Doc copies brought up to date with the repository's draft-0.2 version of the review; this revision history added to every copy | Keep the shared copies current for commenters; owner asked for revisions to be tracked at the end of every document |
+| Dec 17, 2026 | "Added from the braille display work (Dec 15 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, DESCRIPTOR.md and OIR-I2C.md | Owner asked for the braille display chat's insights to be merged into the standards document and effort |

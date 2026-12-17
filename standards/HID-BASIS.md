@@ -55,6 +55,11 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
 7. **Small hosts keep working.** The OIR 8-byte core report, with the eight actions and
    the pointer, remains mandatory on I2C. A host that reads only OIR Level 1 (OIR-I2C.md §2)
    never needs HID.
+8. **Devices meant for events are wired first.** Hundreds of units in one hall contend for
+   the same radio spectrum, so nothing a device needs to work may depend on Wi-Fi or
+   Bluetooth. USB is the primary link; BLE HID is a three-state setting, off by default
+   (the rule chord_braille already follows, docs/device-inventory.md §3). *(braille display
+   work, Dec 15)*
 
 ## 2. Tiers and roles *(from the Dec 11 review)*
 
@@ -113,6 +118,41 @@ say *how much a host can learn*.
   top-level collection for the vendor description interface, so an operating system could
   recognise an assistive device. Its definition in HUT 1.7 still has to be read.
 
+### Text terminals (output devices) *(braille display work, Dec 15)*
+
+The standard so far described input devices. A **text terminal** is a device the host writes
+text or cells to: a refreshable braille display, a character display, a speech unit. It
+follows the same rules: one HID descriptor, black box, optional parts absent.
+
+* **What the host sees:** N cells it can write and a busy flag while they change; positions
+  pressed (routing keys, one per cell); navigation (pan, rocker, joystick); and, if fitted, a
+  pointer. Never segments, coils, drive timing or which encoder is fitted. A modular display
+  may state its segment count in the description as optional detail; no host may need it.
+* **Braille displays** use the Braille page (0x41): report ID 1 is the Braille Display
+  collection, with the cells as one output report (8-dot cells, one byte each, bits in
+  ISO/TR 11548-1 order, the same as Unicode U+2800 + byte), Router Set 1 with one Router Key
+  bit per cell, and Braille Top Controls for Pan Left / Right, Rocker Up / Down / Press and
+  Joystick Center / Up / Down / Left / Right. Report ID 2 is a boot-layout keyboard carrying
+  the eight actions as keys; report ID 3 a mouse or 4 a joystick, by the device's pointer
+  setting (rule 6), present only when a stick is fitted. Usage numbers are from Apple's
+  braille HID reference, to check against the HID Usage Tables (open point 11).
+* **Two modes.** With a screen reader attached, the device's controls go out as Braille-page
+  controls (navigation mode); otherwise as arrow keys, Enter and the mouse or joystick (input
+  mode). How the device knows: Apple's screen readers write the Screen Reader Identifier
+  feature (usage 0x07) on connect; NVDA and Narrator to check (open point 12).
+* **On OIR** a small host writes cells with `O 1 <cells>`, reads routing keys and controls
+  with `G 1` (presses latched until read), and still gets the encoder and joystick as the
+  eight actions and the pointer in the 8-byte core. Core flag bit 6 = output busy. Optional
+  `T` (start, length, UTF-8 text) lets a device that translates text itself take text.
+* **Character displays** use the Auxiliary Display page (0x14). **Speech units** have no HID
+  output usage: they take serial text lines and `T` (Esp32_p4_TTS is the first).
+* **Description:** profile bit 6 Text terminal; record 0x0E display (kind, cells, rows, dots,
+  segments, cells per segment, routing keys per cell, full refresh time, flags); record 0x0F
+  positions (DESCRIPTOR.md §2.2).
+* **First implementation:** the modular braille display kit
+  (open_braille_display_pcb, `fw/hid_descriptor.py`: about 256 bytes for 20 cells; reports
+  20 bytes out, 5 in for the braille collection, 8 keyboard, 4 mouse or 5 joystick).
+
 ## 5. Wire rules for our framings *(from the Dec 11 review)*
 
 * **Little-endian** for every multi-byte integer, locked, with no flag. Bit 0 is the least
@@ -151,6 +191,9 @@ CAN).
 * **MAPPING.md:** a column for the Braille page (0x41) controls, so that a braille device's
   navigation controls and the eight actions line up (Pan Left/Right ↔ LEFT/RIGHT,
   Rocker Press or Joystick Center ↔ SELECT). *Not done: to decide.*
+* **Text terminals (§4):** DESCRIPTOR.md profile bit 6 and records 0x0E display, 0x0F
+  positions; OIR-I2C.md core flag bit 6 output busy, info block byte 5 bit 4 text output,
+  command `T` *(braille display work, Dec 15)*.
 
 ## 8. Open points
 
@@ -168,3 +211,14 @@ CAN).
 9. Braille: the keys-only VoiceOver test; NVDA and BRLTTY.
 10. Raw analog values with no HID usage (for example breath pressure): a vendor usage or
     the Sensors page (0x20), to check.
+11. Braille display usages: check every page 0x41 number in the HID Usage Tables (Apple's
+    appendix calls 0xFA–0xFC "Rotor Set" in its enum and "Router Set" in its examples); cells
+    output item as Data (0x91 0x02) or Constant as in Apple's example (0x91 0x03), to test
+    with VoiceOver and NVDA.
+12. Navigation and input modes on text terminals: automatic (Screen Reader Identifier) or a
+    user setting; NVDA and Narrator behaviour.
+13. Pointer default when a device offers both: mouse (proposed; every host takes it with no
+    setup) or joystick.
+14. Report ID numbering across devices: proposed 1–9 for a device's class collections (1 its
+    main class, 2 keyboard, 3 mouse, 4 joystick), 0x10–0x12 for the description.
+15. Whether `T` (on-device text translation) belongs in the standard or stays device-specific.

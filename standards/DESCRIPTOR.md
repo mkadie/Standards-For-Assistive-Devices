@@ -61,7 +61,9 @@ types never break old hosts.
 | 0x0B | **configuration hint** | UTF-8, up to 32 bytes: where the user changes the mapping, for example `Settings: hold sip 3 s` |
 | 0x0C | **configuration ID** | 2 bytes LE: 0x0001–0x3FFF a standard profile, 0x4000–0x7FFF device-specific; changes whenever the HID descriptor or this description changes. Hosts cache by unique ID + configuration ID (HID-BASIS.md §3, draft 0.2) |
 | 0x0D | **keyboard layout** | layout and key labels of an assistive keyboard *(format to define; HID-BASIS.md §4)* |
-| 0x0E–0x7F | reserved for this standard | |
+| 0x0E | **display** | text terminals (HID-BASIS.md §4), 9 bytes: kind (1 refreshable braille, 2 character display, 3 speech), cells per row, rows, dots per cell (6 or 8; 0 if not braille), segments fitted (0 = not modular), cells per segment, routing keys per cell (0 or 1), full refresh time in 10 ms units, flags (bit 0 the device translates text, `T`; bit 1 cells can be written from an offset). Everything a host needs is also in the HID descriptor; this is the readable summary *(draft 0.2, braille display work)* |
+| 0x0F | **positions** | 3 bytes: number of position keys (uint16 LE), meaning (1 = cell routing, 2 = free positions) *(draft 0.2, braille display work)* |
+| 0x10–0x7F | reserved for this standard | |
 | 0x80–0xFE | vendor-specific | free; hosts that do not know the vendor skip them |
 | 0xFF | reserved | |
 
@@ -78,6 +80,7 @@ A profile is a named set of actions and levels that a host can design for. Profi
 | 3 | **Full actions** | Four-way + BACK + HOME | complete UI navigation |
 | 4 | **Pointer** | Level 2 | cursor, aiming |
 | 5 | **Keys** | Level 3 | text entry |
+| 6 | **Text terminal** | a display record (0x0E) and a way to write it (HID output report, OIR `O` or `T`, serial) | show text, menus or AAC output in braille, on a character display or as speech *(draft 0.2)* |
 | 6–15 | reserved | | |
 
 A device has a profile when it can produce everything that profile needs. Profiles
