@@ -70,6 +70,21 @@ the HID standard, and the first output device. What it added to the standard:
 | Inventory of our 16 repositories against existing HID standards, and the compliance pull requests to open after review | docs/device-inventory.md |
 | Report ID numbering across devices (1–9 class collections, 0x10–0x12 description) | HID-BASIS open point 14 |
 
+## Added from the slider input work (Dec 16 to 17)
+
+The slider input idea (Dec 16 and 17) adds a new kind of device: a position control, prototyped from a spare of the slider CAN simulator built for the Jay Leno 1914 Detroit Electric dash bring-up, paired with a big button, a rubber chicken or a Sip-N-Puff to replace a mouse or joystick. What it added to the standard:
+
+| Insight | Where it is now |
+|---|---|
+| Sliders and dials use Generic Desktop Slider 0x36 and Dial 0x37, absolute, in a joystick collection; two sliders as a pointer use X and Y | HID-BASIS §4 Sliders; MAPPING.md §3 |
+| A position device offers its axis, a mouse or joystick (by position or by rate), or actions only, by a device setting; a single slider defaults to the axis | HID-BASIS §1 rule 6, §4 Sliders; open point 13 |
+| A slider turns its position into actions itself, as a pointer does: zones with hysteresis step UP and DOWN, and a commit (dwell, release, end stop or input jack) is SELECT; on the OIR core it reports on X with Y = 0 | HID-BASIS §4 Sliders; OIR-I2C.md §5, §6 |
+| Calibration, filter, rate limit, zones and commit method are settings on the device and travel with the user; the host sees the calibrated result | HID-BASIS §4 Sliders; open point 16 |
+| Hosts compose one control from several devices (axis from a slider, click from a switch), matched by unique ID; a device can compose for itself with a 3.5 mm switch input jack | HID-BASIS §2; DESCRIPTOR.md record 0x08 bit 7 (proposed); open point 17 |
+| Input method bit 11, slider or dial | DESCRIPTOR.md record 0x03 (proposed) |
+| The tester sends synthetic input traces (tremor, jerk, drift) to test host filtering and commit logic | HID-BASIS §2; docs/device-inventory.md (Magic-HIL) |
+| The slider controller as the first one-axis device; its vehicle CAN messages are not this standard's CAN framing | docs/device-inventory.md §2 |
+
 ## Bottom line
 
 No existing standard lets an assistive device describe itself to a host it has never met, over every common interface. So we adopt the existing standards at each edge and define one umbrella, the **Open Input Electronic Signaling Standards** (repository: mkadie/Standards-For-Assistive-Devices), that carries the same meaning and the same self-description over USB, Bluetooth LE, I2C, SPI, UART and CAN.
@@ -294,6 +309,7 @@ Each round of notes and decisions, oldest first. The same rounds are the commits
 - **Dec 11, 2026:** this document and its revision history added to the Standards-For-Assistive-Devices repository (docs/communication-standards-review.md).
 - **Dec 15, 2026:** the owner's HID standard (standards/HID-BASIS.md) supersedes this review. Decisions that add to it are carried into draft 0.2; the rest are listed under "Superseded by the Dec 15 HID standard" at the top.
 - **Dec 17, 2026:** the braille display work merged in: text terminals, black box and optional parts, mouse or joystick, events wired first, records 0x0E and 0x0F, OIR flag bit 6 and `T`. Listed under "Added from the braille display work" at the top.
+- **Dec 17, 2026:** the slider input work merged in: Slider and Dial usages, three presentations by setting, actions from zones, calibration on the device, composition across devices and the 3.5 mm switch input, synthetic traces on the tester. Listed under "Added from the slider input work" at the top.
 
 ## Sources
 
@@ -330,3 +346,4 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 15, 2026 | Unreviewed label, superseded-in-part status note, the "Carried into the standard" and "Superseded by the Dec 15 HID standard" tables, the still-open note and the Dec 15 History entry (draft-0.2 branch) | Owner decided the HID standard (HID-BASIS.md) supersedes this review |
 | Dec 17, 2026 | Google Doc and Claude Doc copies brought up to date with the repository's draft-0.2 version of the review; this revision history added to every copy | Keep the shared copies current for commenters; owner asked for revisions to be tracked at the end of every document |
 | Dec 17, 2026 | "Added from the braille display work (Dec 15 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, DESCRIPTOR.md and OIR-I2C.md | Owner asked for the braille display chat's insights to be merged into the standards document and effort |
+| Dec 17, 2026 | "Added from the slider input work (Dec 16 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, MAPPING.md, DESCRIPTOR.md, OIR-I2C.md and docs/device-inventory.md | Owner asked for the slider chat's insights to be merged into the standards document and effort |

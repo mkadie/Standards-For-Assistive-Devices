@@ -129,6 +129,10 @@ document only fixes the bits:
   Level 1 hosts get directions with no extra work. Recommended defaults: on past 12° (or
   40 % of full scale), off below 7°. A host MAY instead derive its own directions from
   X/Y (§6) and ignore bits 0–3.
+* **A one-axis device (slider or dial) turns its position into actions** the same way:
+  zones with hysteresis step UP and DOWN (or LEFT and RIGHT), and its commit (dwell,
+  release, end stop or a switch on its input jack) is SELECT (HID-BASIS.md §4, Sliders;
+  *draft 0.2*).
 * **How the device maps the user's body to actions is the device's business**, and SHOULD
   be configurable on the device. The Sip-N-Puff's proposed defaults are in its
   `docs/STANDARDS.md`.
@@ -141,6 +145,7 @@ document only fixes the bits:
 * **Relative** (flag 2 set): X and Y are counts since the last completed read, like a
   mouse. They are cleared when byte 6 has been read.
 * The signs follow §5: +X is right, +Y is down.
+* A one-axis device (slider or dial) reports on X, absolute, with Y = 0 (*draft 0.2*).
 * Flag 0 is set only when this report carries a fresh sample.
 
 ## 7. Keys (Level 3) — typed text

@@ -79,6 +79,7 @@ and current PlayStation. Some regions and older consoles confirm with east *(ver
 |---|---|---|
 | pointer X / Y | Generic Desktop `0x30` X, `0x31` Y | absolute or relative; +X right, +Y down. Gamepad: left stick |
 | wheel | Generic Desktop `0x38` Wheel | |
+| slider / dial | Generic Desktop `0x36` Slider, `0x37` Dial | absolute, one axis, in a joystick or gamepad collection. A device MAY also send it as pointer X, or turn it into actions (HID-BASIS.md §4, Sliders) *(draft 0.2, proposed)* |
 | mouse buttons | Button page `0x01` primary, `0x02` secondary, `0x03` tertiary | primary = SELECT, secondary = BACK, tertiary = AUX |
 | typed keys | Keyboard page `0x04`–`0xE7`, with the 8-bit modifier byte | exactly as in a USB boot keyboard report; text devices (chord or scanning keyboards) send these |
 

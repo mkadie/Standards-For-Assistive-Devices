@@ -51,7 +51,9 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
 6. **Pointer devices offer mouse or joystick.** A device with a stick or head pointer
    exposes **Mouse** (Generic Desktop 0x02) or **Joystick** (0x04), chosen by a device
    setting, and changes its descriptor (USB re-enumeration, BLE Service Changed) when the
-   user changes it.
+   user changes it. *Slider work, Dec 17:* the same holds for any device whose effect is a
+   position, such as a slider or a pair of sliders (§4, Sliders): it offers its axis, and a
+   mouse or joystick, by the same setting.
 7. **Small hosts keep working.** The OIR 8-byte core report, with the eight actions and
    the pointer, remains mandatory on I2C. A host that reads only OIR Level 1 (OIR-I2C.md §2)
    never needs HID.
@@ -77,6 +79,17 @@ say *how much a host can learn*.
   switch interface would read it as presses. A device with both offers its closures as a
   legacy output beside a data port.
 * **Three roles:** assistive device, host, tester (the conformance tester on the HIL rig).
+  *Slider work, Dec 17:* the tester can also play an assistive device, sending synthetic
+  input traces (tremor at 4 to 6 Hz, a jerk to full travel, drift after release) so that a
+  host library's filtering and commit logic is tested the same way every time.
+* **Hosts compose controls from several devices** *(slider work, Dec 17)*. A host may build
+  one logical control from inputs on different devices: the axis from a slider, the click
+  from a big button on a 3.5 mm jack, a rubber chicken or a Sip-N-Puff. It matches the
+  parts by unique ID (§3), and when it passes input on it presents the result as one mouse
+  or joystick. Operating systems already merge every mouse and switch interface this way,
+  and the XAC does the same for its jacks. A device can also compose for itself by carrying
+  a 3.5 mm switch **input** jack (DESCRIPTOR.md record 0x08, bit 7, proposed), so that a
+  slider plus any switch is a complete pointer with no special host.
 * **Hosts that pass input on.** The Talker and Chordasaurus are hosts. A phrase is a series
   of keystrokes; they can send it up to another host as a HID keyboard. Talker phrase sets
   also export as Open Board Format (.obf, .obz), a de facto file format, not a wire
@@ -153,6 +166,33 @@ follows the same rules: one HID descriptor, black box, optional parts absent.
   (open_braille_display_pcb, `fw/hid_descriptor.py`: about 256 bytes for 20 cells; reports
   20 bytes out, 5 in for the braille collection, 8 keyboard, 4 mouse or 5 joystick).
 
+### Sliders and other one-axis inputs *(slider work, Dec 16 to 17)*
+
+A slider (linear) or dial (rotary) reports a position. Some users with gross arm movement
+but little finger isolation or force can move one when they cannot press a small switch.
+The first one is a reprogrammed spare of the slider CAN simulator built for Jay Leno's 1914
+Detroit Electric (docs/device-inventory.md).
+
+* **Usages (rule 1).** Generic Desktop Slider (0x36) for a linear control, Dial (0x37) for a
+  rotary one, inside a Joystick (0x04) or Gamepad (0x05) collection, absolute, with logical
+  minimum and maximum. Two sliders used together as a pointer report X (0x30) and Y (0x31).
+* **Three presentations, by device setting (rule 6):** the axis (default for a single
+  slider: a mouse needs two axes); a mouse or joystick pointer, either by position
+  (absolute) or by rate (a spring-centred slider whose deflection sets the speed, sent as
+  relative counts); or actions only.
+* **Actions for small hosts.** As a pointer device turns its stick into directions
+  (OIR-I2C.md §5), a slider turns its position into actions itself: zones with hysteresis
+  step UP and DOWN (or LEFT and RIGHT), and a commit (dwell in a zone, release of a
+  touch-sensing knob, a push into the end stop, or a switch on its input jack) is SELECT.
+  Level 1 hosts and switch-scanning menus then use it with no extra work. On the OIR core
+  a single slider reports on X, absolute, with Y = 0.
+* **Calibration stays on the device (rule 3).** The user's reachable range, the filter (a
+  1€ filter is suggested), the rate limit for spasticity, the number of zones and the commit
+  method are settings on the device, so they travel with the user from host to host. The
+  host sees the calibrated result, never raw counts. Changing a setting does not change the
+  descriptor, because the zones map onto the existing actions. How a host reads or writes
+  such settings is open point 16.
+
 ## 5. Wire rules for our framings *(from the Dec 11 review)*
 
 * **Little-endian** for every multi-byte integer, locked, with no flag. Bit 0 is the least
@@ -194,6 +234,9 @@ CAN).
 * **Text terminals (§4):** DESCRIPTOR.md profile bit 6 and records 0x0E display, 0x0F
   positions; OIR-I2C.md core flag bit 6 output busy, info block byte 5 bit 4 text output,
   command `T` *(braille display work, Dec 15)*.
+* **Sliders (§4):** MAPPING.md §3 row for Slider 0x36 and Dial 0x37; DESCRIPTOR.md record
+  0x03 bit 11 slider or dial and record 0x08 bit 7 3.5 mm switch inputs (both proposed);
+  OIR-I2C.md §5 and §6, one-axis devices *(slider work, Dec 17)*.
 
 ## 8. Open points
 
@@ -218,7 +261,14 @@ CAN).
 12. Navigation and input modes on text terminals: automatic (Screen Reader Identifier) or a
     user setting; NVDA and Narrator behaviour.
 13. Pointer default when a device offers both: mouse (proposed; every host takes it with no
-    setup) or joystick.
+    setup) or joystick. A single slider has one axis, so its default is the axis in a
+    joystick collection (§4, Sliders).
 14. Report ID numbering across devices: proposed 1–9 for a device's class collections (1 its
     main class, 2 keyboard, 3 mouse, 4 joystick), 0x10–0x12 for the description.
 15. Whether `T` (on-device text translation) belongs in the standard or stays device-specific.
+16. Per-user settings (calibrated range, filter, zones, commit method, dwell time; also the
+    Sip-N-Puff's thresholds): a feature report or OIR command to read and write them, or
+    settings only on the device. *(slider work, Dec 17)*
+17. Composition: whether the host library defines a standard way to bind parts from
+    several devices into one control, keyed by unique ID, and how the binding is shown to
+    the user. *(slider work, Dec 17)*

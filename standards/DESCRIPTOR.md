@@ -50,12 +50,12 @@ types never break old hosts.
 |---|---|---|
 | 0x01 | **name** | UTF-8, up to 32 bytes, for example `Sip-N-Puff cap` |
 | 0x02 | **profiles** | 2 bytes: the capability profile bits of §3 (the host can also derive them; the device states them so a host need not) |
-| 0x03 | **input methods** | 2 bytes, bitmask of what the user does: 0 switch / button, 1 sip, 2 puff, 3 head motion, 4 joystick, 5 eye gaze, 6 touch, 7 voice, 8 muscle (EMG), 9 chord keyboard, 10 scanning (the device scans on its own), 11–15 reserved |
+| 0x03 | **input methods** | 2 bytes, bitmask of what the user does: 0 switch / button, 1 sip, 2 puff, 3 head motion, 4 joystick, 5 eye gaze, 6 touch, 7 voice, 8 muscle (EMG), 9 chord keyboard, 10 scanning (the device scans on its own), 11 slider or dial *(proposed, draft 0.2)*, 12–15 reserved |
 | 0x04 | **gesture label** | 1 byte action bit (OIR §5), then a short UTF-8 label of what the user does for it: `sip`, `puff`, `turn left`, `long puff`. One record per action. Lets a host show "sip = select" without knowing the device |
 | 0x05 | **pointer** | byte 0: bit 0 absolute / relative, bit 1 head (angles), bit 2 stick; byte 1: range in degrees or 0; byte 2: suggested polling rate in Hz |
 | 0x06 | **keys** | the HID usage pages the device can send (2 bytes each), for Level 3 |
 | 0x07 | **feedback** | bitmask of outputs the host may drive later: 0 LED, 1 sound, 2 vibration, 3 display, 4 speech. Commands for them are future work |
-| 0x08 | **interfaces** | bitmask of everything this device offers: 0 USB HID, 1 Bluetooth HID, 2 3.5 mm outputs, 3 I2C OIR, 4 serial, 5 Qw/ST Pad emulation, 6 Seesaw emulation; then 1 byte, the number of 3.5 mm outputs |
+| 0x08 | **interfaces** | bitmask of everything this device offers: 0 USB HID, 1 Bluetooth HID, 2 3.5 mm outputs, 3 I2C OIR, 4 serial, 5 Qw/ST Pad emulation, 6 Seesaw emulation, 7 3.5 mm switch inputs (a jack the user plugs a switch into, to add SELECT or a click; *proposed, draft 0.2*); then 1 byte, the number of 3.5 mm outputs |
 | 0x09 | **IDs** | USB vendor and product ID, 2 + 2 bytes LE (for example from pid.codes, VID 0x1209); then firmware version major, minor |
 | 0x0A | **unique ID** | 8 bytes (as I2C-ADDRESSES.md §6). **Mandatory from draft 0.2**; the same value is the USB serial-number string (HID-BASIS.md §3) |
 | 0x0B | **configuration hint** | UTF-8, up to 32 bytes: where the user changes the mapping, for example `Settings: hold sip 3 s` |
