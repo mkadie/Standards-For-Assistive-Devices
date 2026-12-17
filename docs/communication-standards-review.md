@@ -296,3 +296,15 @@ Pages opened Dec 6 and Dec 11, 2026, plus the Standards-For-Assistive-Devices re
 - [Adafruit: Introducing STEMMA QT](https://learn.adafruit.com/introducing-adafruit-stemma-qt?view=all)
 - [Adafruit: Working with I2C devices](https://learn.adafruit.com/working-with-i2c-devices)
 - [CoughDrop: Unlocking AAC board files](https://blog.mycoughdrop.com/unlocking-board-files)
+
+## Revision history
+
+Each revision of this document, oldest first: what changed and why. Add a row with every change.
+
+| Date | What changed | Why |
+|---|---|---|
+| Dec 6, 2026 | Draft 1: survey of device-to-host, accessory-bus and formal standards, with a register sketch at 0x42 | First review of standards for the assistive device ecosystem |
+| Dec 9, 2026 | Moved to Google Docs and opened for comments | Outside review |
+| Dec 11, 2026 | Draft 2 and decision rounds 2 and 3; History section added; copied to the repository as docs/communication-standards-review.md | Owner review of draft 1 |
+| Dec 15, 2026 | Unreviewed label, superseded-in-part status note, the "Carried into the standard" and "Superseded by the Dec 15 HID standard" tables, the still-open note and the Dec 15 History entry (draft-0.2 branch) | Owner decided the HID standard (HID-BASIS.md) supersedes this review |
+| Dec 17, 2026 | Google Doc and Claude Doc copies brought up to date with the repository's draft-0.2 version of the review; this revision history added to every copy | Keep the shared copies current for commenters; owner asked for revisions to be tracked at the end of every document |
