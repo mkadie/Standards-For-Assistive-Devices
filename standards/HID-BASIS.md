@@ -237,7 +237,9 @@ Detroit Electric (docs/device-inventory.md).
 
 ## 5. Wire rules for our framings *(from the Dec 11 review)*
 
-* **Little-endian** for every multi-byte integer, locked, with no flag. Bit 0 is the least
+* **Little-endian** for every multi-byte integer, locked, with no flag, except messages
+  sent for compliance with IEEE 11073-20601, which use its MDER encoding and so are
+  big-endian *(owner, Dec 19)*. Bit 0 is the least
   significant bit; bitmaps start at bit 0 of the first byte. This matches USB HID.
 * **CRC-8** (polynomial 0x07, initial 0, the SMBus PEC; check value 0xF4 for `123456789`)
   on every description record stream and on every OIR or serial reply that carries a HID

@@ -19,7 +19,7 @@ Dec 11, 2026 · @T-Rex · draft 2 (draft 1: Dec 6)
 | Phrases are keystrokes; Talker and Chordasaurus are hosts; OBF export | HID-BASIS §2 |
 | Mandatory 64-bit unique ID; USB serial number = unique ID; hosts match by ID, never name | HID-BASIS §3; DESCRIPTOR.md record 0x0A |
 | IEEE 11073-20601 configuration ID pattern (0x0001–0x3FFF standard, 0x4000–0x7FFF device) and host caching | HID-BASIS §3; DESCRIPTOR.md record 0x0C (caching now covers the HID descriptor too). Ranges moved on Dec 19, after reading IEEE 11073-20601-2026: our standard profiles take 0x4000–0x40FF, device-specific IDs 0x4100–0x7FFF, because 11073 gives 0x0001–0x3FFF to its own device specializations |
-| Little-endian locked | HID-BASIS §5 |
+| Little-endian locked (except 11073 compliance messages) | HID-BASIS §5 |
 | CRC-8 (0x07, SMBus PEC) on every record, seeded with the command byte; CAN uses its own CRC | HID-BASIS §5; OIR-I2C.md §8 (`H`, `G` replies) |
 | 32-byte single transfer for the primary configuration | HID-BASIS §5 (32-byte windows) |
 | Serial `?` and `??` lines | HID-BASIS §5; DESCRIPTOR.md §5 (now beside `H?`, `G`, `O`, `R`) |
@@ -128,7 +128,7 @@ IEEE Std 11073-20601-2026 (the Optimized Exchange Protocol; approved Sep 25, 202
 - **What we take:** a 16-bit configuration ID, every value inside the 11073 extended range so a device that later needs 11073 conformance keeps it as it is. IDs 0x4000 to 0x40FF are standard profiles published here (one switch, two switch, four-way, pointer, keys). IDs 0x4100 to 0x7FFF are device-specific and change whenever the bundle changes. 0x0000 is reserved. The host caches each bundle under the device's unique ID and configuration ID, as 11073 lets a manager tell extended configurations apart by System-Id or by manufacturer, model and serial number.
 - **Configuration change (from the 2026 edition):** an agent whose configuration changes releases with the reason configuration-changed and associates again with its new ID; a manager that cannot use a configuration releases with configuration-rejected (new in 2026) and the agent may offer another. We take the same pattern for mode switches (HID-BASIS §3).
 - **Unique ID and System-Id:** the 11073 System-Id is 64 bits but must be an IEEE EUI-64 with an OUI from the IEEE Registration Authority. Our unique ID, taken from the microcontroller, is not one; a device that needs 11073 conformance carries a registered EUI-64 in the same field.
-- **Byte order:** the 11073 encoding (MDER) is big-endian only; our wire rules are little-endian (under review, Dec 19).
+- **Byte order:** the 11073 encoding (MDER) is big-endian only; little-endian stays locked for everything except messages for 11073 compliance (owner, Dec 19).
 - **What we leave out:** the MDER encoding, the object model and nomenclature codes, and the association state machine.
 - **Related:** ISO/IEEE 11073-10471:2024 (independent living activity hub) normalises binary sensors, including a personal emergency response button, for a manager. It is the nearest 11073 relative of a switch, but it is for monitoring, not input. Reference only.
 
@@ -179,7 +179,7 @@ The bundle is the DESCRIPTOR.md record list (type, length, value; unknown types 
 
 ## Wire rules for every interface
 
-- **Byte order:** little-endian for every multi-byte integer, locked, with no flag. Bit 0 is the least significant bit, and bitmaps start at bit 0 of the first byte. This matches USB HID, the OIR draft, J1939 data fields, and the RP2350, MSPM0 and STM32 microcontrollers.
+- **Byte order:** little-endian for every multi-byte integer, locked, with no flag, except messages sent for compliance with IEEE 11073-20601, which use its MDER encoding and so are big-endian. Bit 0 is the least significant bit, and bitmaps start at bit 0 of the first byte. This matches USB HID, the OIR draft, J1939 data fields, and the RP2350, MSPM0 and STM32 microcontrollers.
 - **CRC-8:** polynomial 0x07, initial value 0 (the SMBus PEC), already used by OIR and DESCRIPTOR.md. Check value: the CRC of the ASCII string 123456789 is 0xF4. Proposed: start the CRC with the page or command byte the host asked for, so a reply from the wrong page fails the check.
 - **CAN exception:** a classic CAN frame's 8 data bytes are full, so CAN's own CRC stands in for CRC-8 there.
 - **Integers only:** no floating point on the wire.
@@ -363,3 +363,4 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 19, 2026 | Discussion: two points, speech units and screen readers (the HID Braille page 0x41 as a model for a possible speech page; to be understood before committing) and what this proposal is (a lot of work; we know protocols, not all of USB; corrections welcome), in the Google Doc and Claude Doc copies; three sources; HID-BASIS.md open point 18 | Owner: speech units have no HID class; look at screen readers before committing; put these thoughts in the Discussion |
 | Dec 19, 2026 | Speech units, Google Doc and Claude Doc copies: the sentence in "Carrying it to other transports" cut to "Speech units have no HID class."; the serial text device proposal moved into the Discussion point on speech units and screen readers, with the braille-page usage IDs (0x06, 0x07) and a footnote of references; one source (Freedom Scientific) | Owner: keep only the no-HID-class statement there and discuss the serial text device in the Discussion with the references found |
 | Dec 19, 2026 | Discussion, "What this is" (Google Doc and Claude Doc copies): the closing sentence opened up to "Input is welcome from everyone, especially USB, HID and protocol experts." | Owner: welcome input from all, not only corrections from specialists |
+| Dec 19, 2026 | Byte order settled: little-endian locked for everything except messages for compliance with IEEE 11073-20601, which use MDER's big-endian order; "under review" removed; the Byte order point and the decisions table row say so; HID-BASIS.md §5 | Owner decided (option A): HID and our own records stay little-endian; 11073 compliance messages follow 11073 |
