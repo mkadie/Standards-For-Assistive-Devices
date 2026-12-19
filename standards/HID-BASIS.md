@@ -195,6 +195,12 @@ follows the same rules: one HID descriptor, black box, optional parts absent.
   `T` (start, length, UTF-8 text) lets a device that translates text itself take text.
 * **Character displays** use the Auxiliary Display page (0x14). **Speech units** have no HID
   output usage: they take serial text lines and `T` (Esp32_p4_TTS is the first).
+  *Proposed (owner, Dec 19):* a speech unit identifies itself as a **serial text device**.
+  Over USB it is a CDC-ACM serial port that speaks each UTF-8 line it receives; on a UART
+  the same text lines; on I2C the OIR `T` command. Its `?` and `??` replies and record 0x0E
+  (kind 3, speech) say that it is a speech unit, so a host knows what it is talking to
+  without a vendor driver. Open: the USB interface strings, and how it acknowledges
+  output (started, done, failed).
 * **Description:** profile bit 6 Text terminal; record 0x0E display (kind, cells, rows, dots,
   segments, cells per segment, routing keys per cell, full refresh time, flags); record 0x0F
   positions (DESCRIPTOR.md §2.2).
@@ -271,8 +277,9 @@ The ESLOV pinout is from Arduino's Nicla Sense ME datasheet (ABX00050, §6.6, J5
 is a 5 V rail and its pin order differs from Qwiic's, so a device takes power from either
 connector without feeding one into the other, and never joins the ESLOV 5 V to the Qwiic
 3V3. Logic stays 3.3 V; the ESLOV logic level is not stated in that datasheet (open point
-3). Our own devices move to the two-connector layout in their next revision (none is in
-mass production); a device that cannot is still usable over Qwiic by polling, or at Tier 0.
+3). This is a proposal and may be improved in review, so no boards are changed yet; once it is
+settled our own devices move to the two-connector layout in their next revision (none is in
+mass production). A device that cannot is still usable over Qwiic by polling, or at Tier 0.
 
 ## 7. What changes in the existing documents (done in draft 0.2 unless marked)
 
