@@ -1,4 +1,4 @@
-> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
 
 # The interfaces — draft 0.2
 

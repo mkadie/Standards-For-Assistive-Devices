@@ -1,6 +1,6 @@
 # Our devices and hosts vs existing HID standards — inventory and compliance plan
 
-**Unreviewed ADHD slop / Brain Dump post AI assistant pass** (2026-12-15)
+**Unreviewed ADHD Brain Dump post AI assistant pass** (2026-12-15)
 
 Work plan item 2 ("gather what our repositories already propose and use") for HID, and the
 list of pull requests to open **after the standard is reviewed** (work plan item 4).

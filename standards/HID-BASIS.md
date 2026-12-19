@@ -3,7 +3,7 @@
 *Part of the [Open Input Electronic Signaling Standards](../README.md). Status: **draft for
 owner review**, 2026-12-15. Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 
-**Unreviewed ADHD slop / Brain Dump post AI assistant pass** (2026-12-15)
+**Unreviewed ADHD Brain Dump post AI assistant pass** (2026-12-15)
 
 **What this is.** Today MAPPING.md uses USB HID *usages* as the meaning of every input. This
 goes one step further: a device's **USB HID report descriptor** becomes its main

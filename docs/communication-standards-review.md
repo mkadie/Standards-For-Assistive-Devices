@@ -2,7 +2,7 @@
 
 Dec 11, 2026 · @T-Rex · draft 2 (draft 1: Dec 6)
 
-> **Unreviewed ADHD slop / Brain Dump post AI assistant pass** (label added 2026-12-15)
+> **Unreviewed ADHD Brain Dump post AI assistant pass** (label added 2026-12-15)
 
 > **Status, 2026-12-15: superseded in part.** The owner decided that the HID standard of
 > Dec 15, [../standards/HID-BASIS.md](../standards/HID-BASIS.md) (draft 0.2), supersedes this
@@ -353,3 +353,4 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 17, 2026 | "Added from the braille display work (Dec 15 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, DESCRIPTOR.md and OIR-I2C.md | Owner asked for the braille display chat's insights to be merged into the standards document and effort |
 | Dec 17, 2026 | "Added from the slider input work (Dec 16 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, MAPPING.md, DESCRIPTOR.md, OIR-I2C.md and docs/device-inventory.md | Owner asked for the slider chat's insights to be merged into the standards document and effort |
 | Dec 19, 2026 | 11073 passages corrected against IEEE Std 11073-20601-2026: edition and source entry, standard-range allocation, configuration ID block 0x4000–0x40FF for our standard profiles, 0x0000 reserved, EUI-64 note, configuration change borrowed, byte-order note; History entry; matching changes in HID-BASIS.md §3 and open point 5, DESCRIPTOR.md records 0x0A and 0x0C | Owner bought the 2026 edition as the reference and asked for the review's findings to be applied |
+| Dec 19, 2026 | Review label renamed to "Unreviewed ADHD Brain Dump post AI assistant pass" in every labelled file of the repository, and in the Google Doc and Claude Doc copies | Owner: "ADHD slop" has an existing meaning that does not match the intent of the label |

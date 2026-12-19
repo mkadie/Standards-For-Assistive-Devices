@@ -1,4 +1,4 @@
-> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
 
 # IP notes — patents, copyright, trademarks, and the law we cannot see
 

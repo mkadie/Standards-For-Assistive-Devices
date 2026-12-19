@@ -1,4 +1,4 @@
-> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
 
 # The device description and capability matching — draft 0.2 (proposal)
 

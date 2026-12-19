@@ -1,4 +1,4 @@
-> **Unreviewed ADHD slop / Brain Dump post AI assistant pass**
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
 
 # Existing standards and what to take from them
 
