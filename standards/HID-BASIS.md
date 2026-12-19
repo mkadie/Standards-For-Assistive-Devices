@@ -75,7 +75,11 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
    numbers in effect), each identifying itself as what it is.
 10. **Configuration in human-readable text files** *(owner, Dec 19)*. A device's
     configuration lives in a human-readable text file. Some devices need external software
-    or an interface to reach and change it; a CircuitPython device shows up as a USB drive,
+    or an interface to reach and change it; a [CircuitPython](https://circuitpython.org/)
+    device shows up as a USB drive named CIRCUITPY
+    ([Adafruit](https://learn.adafruit.com/welcome-to-circuitpython/the-circuitpy-drive)) and
+    reads its settings from `settings.toml`, a UTF-8 text file at the root of that drive
+    ([CircuitPython documentation](https://docs.circuitpython.org/en/latest/docs/environment.html)),
     so the file opens in any text editor.
 
 ## 2. Tiers and roles *(from the Dec 11 review)*
