@@ -1,4 +1,6 @@
-# The interfaces — draft 0.1
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
+
+# The interfaces — draft 0.2
 
 *How assistive devices **connect**. Part of the [Open Input Electronic Signaling Standards](../README.md).
 Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
@@ -29,7 +31,8 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 * **Power isolation.** A device with its own supply never connects that supply to the
   host's. Switch outputs are dry contacts: opto-isolated or open-drain.
 * **Describe yourself.** Every interface that can answer (I2C, USB / Bluetooth HID,
-  serial) carries the device description: the 16-byte core, and SHOULD carry the full
+  serial) carries the device description: its HID report descriptor (the main
+  description, [HID-BASIS.md](HID-BASIS.md)), the 16-byte core, and SHOULD carry the full
   list of records. Hosts match devices by capability, never by name
   ([DESCRIPTOR.md](DESCRIPTOR.md), proposed).
 * **Latency.** From the user's action to the host seeing it: ≤ 50 ms recommended. Each
@@ -69,7 +72,7 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 
 | | |
 |---|---|
-| connector | Qwiic / STEMMA QT / Qw/ST (4-pin JST-SH: GND, 3V3, SDA, SCL) |
+| connector | Qwiic / STEMMA QT / Qw/ST (4-pin JST-SH: GND, 3V3, SDA, SCL) for polling, plus a 5-pin ESLOV JST-SH (5 V, INT, SCL, SDA, GND) with the interrupt *(draft 0.2, HID-BASIS.md §6)* |
 | transport | the host is the I2C controller; the device is a target in the block 0x64–0x67, default 0x64, also settable by command ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)); 100 kHz |
 | mapping | the 8 action bits, X/Y and HID key events, exactly as MAPPING.md |
 | wire format | **[OIR-I2C.md](OIR-I2C.md)** |
@@ -97,7 +100,25 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 | | |
 |---|---|
 | what | text or binary messages on a UART. Examples: the SipNPuff's serial command relay, and the UART speech interface of Esp32_p4_TTS (an *output* to an AAC voice) |
-| status | **to define** in draft 0.2, from the inventory of what our repositories already use (issue #2) |
+| lines (draft 0.2) | `?` core description, `??` description records, `H?` HID descriptor, `G <id>` input report, `O <id> <hex>` output report, unsolicited `R <id> <hex>`; every reply ends with its CRC-8 in hex ([HID-BASIS.md](HID-BASIS.md) §5) |
+| speech units | *proposed (owner, Dec 19):* a speech unit identifies as a serial text device (USB CDC-ACM or UART) that speaks each UTF-8 line it receives; `?` / `??` say it is a speech unit ([HID-BASIS.md](HID-BASIS.md) §4) |
+| status | **draft 0.2**; a binary option (COBS framing) is still open |
+
+## 7b. I2C — HID over I2C (hosts with an operating system)
+
+| | |
+|---|---|
+| what | Microsoft's HID over I2C 1.0 (Linux `i2c-hid`): the same HID descriptor and reports as USB, on I2C |
+| needs | an interrupt line, which Qwiic / STEMMA QT lacks; our devices carry it on their 5-pin ESLOV connector (HID-BASIS.md §6) |
+| status | **existing standard, option** for OS hosts (UNO Q Linux side, braille display kit). Small hosts use OIR (§5) |
+
+## 7c. SPI and CAN (to define)
+
+| | |
+|---|---|
+| SPI | the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts |
+| CAN | classic CAN, HID reports and the description in 8-byte pages, 29-bit identifiers; address claim as SAE J1939-81 with the unique ID as the NAME; the frame's own CRC stands in for CRC-8 |
+| status | **to define** (HID-BASIS.md §1 rule 4, from the Dec 11 review) |
 
 ## 8. Restricted interfaces — mapping listed, protocol not ours to implement
 
@@ -125,8 +146,10 @@ their own legal check (docs/ip-notes.md).
 | USB HID | USB-IF | adopted |
 | Bluetooth HID | Bluetooth SIG | to adopt |
 | 3.5 mm switch / XAC | de facto / Microsoft (host) | adopted |
-| I2C OIR | **ours** | draft 0.1 |
+| I2C OIR | **ours** | draft 0.2 |
+| I2C HID over I2C | Microsoft | option for OS hosts |
 | I2C Seesaw | Adafruit | candidate |
 | I2C Qw/ST Pad (TCA9555) | Pimoroni | candidate |
-| Serial / UART | — | to define |
+| Serial / UART | **ours** | draft 0.2 |
+| SPI, CAN | **ours** | to define |
 | Console protocols | closed | mapping only |

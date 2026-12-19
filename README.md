@@ -1,3 +1,5 @@
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
+
 # Open Input Electronic Signaling Standards
 
 *Repository: Standards For Assistive Devices. Name chosen by the owner 2026-12-04.*
@@ -28,6 +30,9 @@ own controls. Neither needs to know about the other.
 * [standards/OIR-I2C.md](standards/OIR-I2C.md): the **Open Input Report** over I2C
   (Qwiic). One plain 8-byte read; the action bits; an optional pointer and HID key
   events.
+* [standards/HID-BASIS.md](standards/HID-BASIS.md): **HID as the basis of every interface**
+  (draft 0.2, Dec 15): the HID report descriptor is a device's main description, and every
+  interface carries the same descriptor and reports. It supersedes the Dec 11 review.
 * [standards/DESCRIPTOR.md](standards/DESCRIPTOR.md): how any device **describes itself**
   (short name, capability profiles, gesture labels), the same on every interface, and
   how a host matches a device it has never seen, so new devices just work (proposed).
@@ -52,6 +57,8 @@ missing pieces and tie every interface to one mapping. The worked example is in
 
 * [docs/related-standards.md](docs/related-standards.md): the existing standards and what
   we take from each.
+* [docs/communication-standards-review.md](docs/communication-standards-review.md): the review
+  behind these standards, with its notes and decisions in a History section.
 * [docs/ip-notes.md](docs/ip-notes.md): patents, copyright and trademarks. Why USB HID is
   open enough to be the baseline, why restricted systems' mappings are still listed, and
   questions for a lawyer.

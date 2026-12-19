@@ -1,3 +1,5 @@
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
+
 # I2C addresses — draft 0.1
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report

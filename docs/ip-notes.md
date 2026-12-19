@@ -1,3 +1,5 @@
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
+
 # IP notes — patents, copyright, trademarks, and the law we cannot see
 
 What the standards may use, and how. The gamepad mapping that started these notes now

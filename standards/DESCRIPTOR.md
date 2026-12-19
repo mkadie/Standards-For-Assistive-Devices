@@ -1,4 +1,6 @@
-# The device description and capability matching — draft 0.1 (proposal)
+> **Unreviewed ADHD Brain Dump post AI assistant pass**
+
+# The device description and capability matching — draft 0.2 (proposal)
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md). Status:
 **proposal for owner review**, 2026-12-04. Licence: CC BY-SA 4.0 with the
@@ -48,16 +50,20 @@ types never break old hosts.
 |---|---|---|
 | 0x01 | **name** | UTF-8, up to 32 bytes, for example `Sip-N-Puff cap` |
 | 0x02 | **profiles** | 2 bytes: the capability profile bits of §3 (the host can also derive them; the device states them so a host need not) |
-| 0x03 | **input methods** | 2 bytes, bitmask of what the user does: 0 switch / button, 1 sip, 2 puff, 3 head motion, 4 joystick, 5 eye gaze, 6 touch, 7 voice, 8 muscle (EMG), 9 chord keyboard, 10 scanning (the device scans on its own), 11–15 reserved |
+| 0x03 | **input methods** | 2 bytes, bitmask of what the user does: 0 switch / button, 1 sip, 2 puff, 3 head motion, 4 joystick, 5 eye gaze, 6 touch, 7 voice, 8 muscle (EMG), 9 chord keyboard, 10 scanning (the device scans on its own), 11 slider or dial *(proposed, draft 0.2)*, 12–15 reserved |
 | 0x04 | **gesture label** | 1 byte action bit (OIR §5), then a short UTF-8 label of what the user does for it: `sip`, `puff`, `turn left`, `long puff`. One record per action. Lets a host show "sip = select" without knowing the device |
 | 0x05 | **pointer** | byte 0: bit 0 absolute / relative, bit 1 head (angles), bit 2 stick; byte 1: range in degrees or 0; byte 2: suggested polling rate in Hz |
 | 0x06 | **keys** | the HID usage pages the device can send (2 bytes each), for Level 3 |
 | 0x07 | **feedback** | bitmask of outputs the host may drive later: 0 LED, 1 sound, 2 vibration, 3 display, 4 speech. Commands for them are future work |
-| 0x08 | **interfaces** | bitmask of everything this device offers: 0 USB HID, 1 Bluetooth HID, 2 3.5 mm outputs, 3 I2C OIR, 4 serial, 5 Qw/ST Pad emulation, 6 Seesaw emulation; then 1 byte, the number of 3.5 mm outputs |
+| 0x08 | **interfaces** | bitmask of everything this device offers: 0 USB HID, 1 Bluetooth HID, 2 3.5 mm outputs, 3 I2C OIR, 4 serial, 5 Qw/ST Pad emulation, 6 Seesaw emulation, 7 3.5 mm switch inputs (a jack the user plugs a switch into, to add SELECT or a click; *proposed, draft 0.2*); then 1 byte, the number of 3.5 mm outputs |
 | 0x09 | **IDs** | USB vendor and product ID, 2 + 2 bytes LE (for example from pid.codes, VID 0x1209); then firmware version major, minor |
-| 0x0A | **unique ID** | 8 bytes (as I2C-ADDRESSES.md §6) |
+| 0x0A | **unique ID** | 8 bytes (as I2C-ADDRESSES.md §6). **Mandatory from draft 0.2**; the same value is the USB serial-number string (HID-BASIS.md §3). Not an IEEE EUI-64 unless the device carries a registered one for 11073 conformance (HID-BASIS.md §3) |
 | 0x0B | **configuration hint** | UTF-8, up to 32 bytes: where the user changes the mapping, for example `Settings: hold sip 3 s` |
-| 0x0C–0x7F | reserved for this standard | |
+| 0x0C | **configuration ID** | 2 bytes LE: 0x4000–0x40FF a standard profile, 0x4100–0x7FFF device-specific; changes whenever the HID descriptor or this description changes, and is never reused for a different one. 0x0000 reserved; 0x0001–0x3FFF and 0x8000–0xFFFF are not used (IEEE 11073-20601-2026 allocates them). Hosts cache by unique ID + configuration ID (HID-BASIS.md §3, draft 0.2) |
+| 0x0D | **keyboard layout** | layout and key labels of an assistive keyboard *(format to define; HID-BASIS.md §4)* |
+| 0x0E | **display** | text terminals (HID-BASIS.md §4), 9 bytes: kind (1 refreshable braille, 2 character display, 3 speech), cells per row, rows, dots per cell (6 or 8; 0 if not braille), segments fitted (0 = not modular), cells per segment, routing keys per cell (0 or 1), full refresh time in 10 ms units, flags (bit 0 the device translates text, `T`; bit 1 cells can be written from an offset). Everything a host needs is also in the HID descriptor; this is the readable summary *(draft 0.2, braille display work)* |
+| 0x0F | **positions** | 3 bytes: number of position keys (uint16 LE), meaning (1 = cell routing, 2 = free positions) *(draft 0.2, braille display work)* |
+| 0x10–0x7F | reserved for this standard | |
 | 0x80–0xFE | vendor-specific | free; hosts that do not know the vendor skip them |
 | 0xFF | reserved | |
 
@@ -74,6 +80,7 @@ A profile is a named set of actions and levels that a host can design for. Profi
 | 3 | **Full actions** | Four-way + BACK + HOME | complete UI navigation |
 | 4 | **Pointer** | Level 2 | cursor, aiming |
 | 5 | **Keys** | Level 3 | text entry |
+| 6 | **Text terminal** | a display record (0x0E) and a way to write it (HID output report, OIR `O` or `T`, serial) | show text, menus or AAC output in braille, on a character display or as speech *(draft 0.2)* |
 | 6–15 | reserved | | |
 
 A device has a profile when it can produce everything that profile needs. Profiles
@@ -104,9 +111,9 @@ capabilities.
 
 | interface | core description | full description |
 |---|---|---|
-| **I2C (OIR)** | command `I`, then read 16 bytes (OIR §8) | command `D` 0x44 + an offset byte, then read up to 32 bytes from that offset. Repeat with offset + 32 until the length in byte 0 is reached. Small hosts never need a buffer larger than 32 bytes |
-| **USB HID / Bluetooth HID** | a HID **feature report** on a vendor-defined usage page *(report ID and usage to fix)* carrying the 16 bytes | a second feature report carrying the stream. The ordinary HID report descriptor still describes the keys; this only adds what HID cannot say (profiles, gesture labels) |
-| **Serial / UART** | the line `?` gets back `OIES 16 <32 hex digits>` | `??` gets back `OIES D <hex of the stream>` *(to define with the serial interface)* |
+| **I2C (OIR)** | command `I`, then read 16 bytes (OIR §8); the HID descriptor by command `H` | command `D` 0x44 + an offset byte, then read up to 32 bytes from that offset. Repeat with offset + 32 until the length in byte 0 is reached. Small hosts never need a buffer larger than 32 bytes |
+| **USB HID / Bluetooth HID** | a HID **feature report**, report ID 0x10, on a vendor-defined usage page *(page to fix; proposed)* carrying the 16 bytes | feature report 0x11 carrying the stream; 0x12 status *(proposed)*. The HID report descriptor is the main description (HID-BASIS.md); this only adds what HID cannot say (unique ID, configuration ID, profiles, gesture labels, layout) |
+| **Serial / UART** | the line `?` gets back `OIES 16 <32 hex digits>` | `??` gets back `OIES D <hex of the stream>`; `H?` gets the HID descriptor; `G <id>`, `O <id> <hex>` and unsolicited `R <id> <hex>` carry reports; each reply line ends with its CRC-8 (HID-BASIS.md §5) |
 | **Qw/ST Pad, Seesaw emulation** | none: the host believes it is talking to that product | none |
 | **3.5 mm switch, XAC** | none: one switch carries one action. The host configures it | none |
 
@@ -123,7 +130,7 @@ capabilities.
 
 ## 7. Open points
 
-* The HID feature report ID and usage page (§5).
+* The vendor usage page for the feature reports (§5; report IDs proposed in draft 0.2).
 * Whether a few more profiles are worth naming (for example "Two switch with BACK").
 * Commands for the feedback outputs (record 0x07).
 * Conformance tests: the tester (issue #6) should read the descriptions and check the
