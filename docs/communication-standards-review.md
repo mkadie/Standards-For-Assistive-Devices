@@ -18,7 +18,7 @@ Dec 11, 2026 · @T-Rex · draft 2 (draft 1: Dec 6)
 | Three roles: assistive device, host, tester | HID-BASIS §2 |
 | Phrases are keystrokes; Talker and Chordasaurus are hosts; OBF export | HID-BASIS §2 |
 | Mandatory 64-bit unique ID; USB serial number = unique ID; hosts match by ID, never name | HID-BASIS §3; DESCRIPTOR.md record 0x0A |
-| IEEE 11073-20601 configuration ID pattern (0x0001–0x3FFF standard, 0x4000–0x7FFF device) and host caching | HID-BASIS §3; DESCRIPTOR.md record 0x0C (caching now covers the HID descriptor too) |
+| IEEE 11073-20601 configuration ID pattern (0x0001–0x3FFF standard, 0x4000–0x7FFF device) and host caching | HID-BASIS §3; DESCRIPTOR.md record 0x0C (caching now covers the HID descriptor too). Ranges moved on Dec 19, after reading IEEE 11073-20601-2026: our standard profiles take 0x4000–0x40FF, device-specific IDs 0x4100–0x7FFF, because 11073 gives 0x0001–0x3FFF to its own device specializations |
 | Little-endian locked | HID-BASIS §5 |
 | CRC-8 (0x07, SMBus PEC) on every record, seeded with the command byte; CAN uses its own CRC | HID-BASIS §5; OIR-I2C.md §8 (`H`, `G` replies) |
 | 32-byte single transfer for the primary configuration | HID-BASIS §5 (32-byte windows) |
@@ -121,15 +121,18 @@ We looked at sending an identification burst over the digital lines at power-up.
 
 ## How IEEE 11073 fits
 
-ISO/IEEE 11073-20601:2022 (edition 3, the Optimized Exchange Protocol) is the application profile for personal health devices. Its domain is health telemetry such as scales and glucose meters, and its ASN.1 encoding and object model are too heavy for a CircuitPython target. Its connection model solves our exact problem, so we adopt the pattern and cite the standard.
+IEEE Std 11073-20601-2026 (the Optimized Exchange Protocol; approved Sep 25, 2026, published Nov 13, 2026, a revision of the 2019 edition; our reference edition, purchased Dec 19, 2026) is the application profile for personal health devices. Its domain is health telemetry such as scales and glucose meters, and its ASN.1 encoding and object model are too heavy for a CircuitPython target. Its connection model solves our exact problem, so we adopt the pattern and cite the standard.
 
 - **Agent and manager** are our assistive device and host.
-- **Standard and extended configurations.** In 11073-20601 the agent names a configuration ID when it connects. A manager that recognises the ID starts at once; one that does not has the agent send its configuration report first, then keeps it. Standard configuration IDs are fixed by the standard; extended ones are chosen by the device.
-- **What we take:** a 16-bit configuration ID. IDs 0x0001 to 0x3FFF are standard profiles published here (one switch, two switch, four-way, pointer, keys). IDs 0x4000 to 0x7FFF are device-specific and change whenever the bundle changes. The host caches each bundle under the device's unique ID and configuration ID.
+- **Standard and extended configurations.** In 11073-20601 the agent names a configuration ID when it connects. A manager that recognises the ID starts at once; one that does not has the agent send its configuration report first, then keeps it. Standard configuration IDs (0x0001 to 0x3FFF) are fixed by the 11073-104zz device specializations, 100 IDs each, and the unused ones are reserved; extended ones (0x4000 to 0x7FFF) are chosen by the device and must never be reused for a different configuration. 0x0000 is the manager's response and 0x8000 to 0xFFFF are reserved (clauses 7.4.3.6 and A.8).
+- **What we take:** a 16-bit configuration ID, every value inside the 11073 extended range so a device that later needs 11073 conformance keeps it as it is. IDs 0x4000 to 0x40FF are standard profiles published here (one switch, two switch, four-way, pointer, keys). IDs 0x4100 to 0x7FFF are device-specific and change whenever the bundle changes. 0x0000 is reserved. The host caches each bundle under the device's unique ID and configuration ID, as 11073 lets a manager tell extended configurations apart by System-Id or by manufacturer, model and serial number.
+- **Configuration change (from the 2026 edition):** an agent whose configuration changes releases with the reason configuration-changed and associates again with its new ID; a manager that cannot use a configuration releases with configuration-rejected (new in 2026) and the agent may offer another. We take the same pattern for mode switches (HID-BASIS §3).
+- **Unique ID and System-Id:** the 11073 System-Id is 64 bits but must be an IEEE EUI-64 with an OUI from the IEEE Registration Authority. Our unique ID, taken from the microcontroller, is not one; a device that needs 11073 conformance carries a registered EUI-64 in the same field.
+- **Byte order:** the 11073 encoding (MDER) is big-endian only; our wire rules are little-endian (under review, Dec 19).
 - **What we leave out:** the MDER encoding, the object model and nomenclature codes, and the association state machine.
 - **Related:** ISO/IEEE 11073-10471:2024 (independent living activity hub) normalises binary sensors, including a personal emergency response button, for a manager. It is the nearest 11073 relative of a switch, but it is for monitoring, not input. Reference only.
 
-11073 documents are sold by ISO and IEEE. This standard cites them and copies none of their text.
+11073 documents are sold by ISO and IEEE. This standard cites them and copies none of their text. The owner holds a licensed copy of IEEE Std 11073-20601-2026 for due diligence; anyone claiming 11073 conformance needs their own copy.
 
 ## One meaning, every interface
 
@@ -167,7 +170,7 @@ The bundle is the DESCRIPTOR.md record list (type, length, value; unknown types 
 
 | Record | Size | Content |
 |---|---|---|
-| Configuration ID (new) | 2 bytes | 0x0001 to 0x3FFF standard profile, 0x4000 to 0x7FFF device-specific (IEEE 11073-20601 pattern) |
+| Configuration ID (new) | 2 bytes | 0x4000 to 0x40FF standard profile, 0x4100 to 0x7FFF device-specific, 0x0000 reserved (IEEE 11073-20601 pattern; ranges as moved on Dec 19) |
 | Unique ID (exists as 0x0A, becomes mandatory) | 8 bytes | 64-bit ID from the microcontroller's unique ID; the same value is the USB serial number |
 | Switches (new) | 1 + 5 bytes per switch | Count N; for each switch the default HID usage page and usage ID (2 + 2 bytes), then a 1-byte label index |
 | Analog channels (new) | 8 bytes per channel, 12 with screen size | Width (8 or 16), signed flag, kind (raw, relative, absolute screen), minimum, maximum, update rate; screen width and height for absolute |
@@ -230,7 +233,7 @@ The standards we checked, with their status on Dec 11, 2026.
 | HID over I2C 1.0 (Microsoft) | Current, Windows 8 and later | HID reports on I2C plus an interrupt line | Only for a device that sits inside a PC or single-board computer |
 | HID over SPI 1.0 (Microsoft) | Current, Windows 11 | HID on SPI; no CRC | Reference for our SPI framing |
 | HID over GATT 1.0 | Current | HID over Bluetooth LE | Wireless devices |
-| ISO/IEEE 11073-20601:2022 | Current, edition 3 | Personal health device exchange protocol | Configuration negotiation pattern adopted |
+| IEEE Std 11073-20601-2026 | Current (published Nov 13, 2026; revises the 2019 edition, which ISO/IEEE 11073-20601:2022 adopted) | Personal health device exchange protocol | Configuration negotiation pattern adopted; our reference edition |
 | ISO/IEEE 11073-10471:2024 | Current, edition 2 | Activity hub for binary sensors | Reference only |
 | SAE J1939-81 | Current | CAN network management: 64-bit NAME, address claim | CAN addressing model |
 | SMBus 3.1 ARP; MIPI I3C dynamic addressing | Current | Dynamic I2C address assignment | Model for later automatic assignment |
@@ -310,6 +313,7 @@ Each round of notes and decisions, oldest first. The same rounds are the commits
 - **Dec 15, 2026:** the owner's HID standard (standards/HID-BASIS.md) supersedes this review. Decisions that add to it are carried into draft 0.2; the rest are listed under "Superseded by the Dec 15 HID standard" at the top.
 - **Dec 17, 2026:** the braille display work merged in: text terminals, black box and optional parts, mouse or joystick, events wired first, records 0x0E and 0x0F, OIR flag bit 6 and `T`. Listed under "Added from the braille display work" at the top.
 - **Dec 17, 2026:** the slider input work merged in: Slider and Dial usages, three presentations by setting, actions from zones, calibration on the device, composition across devices and the 3.5 mm switch input, synthetic traces on the tester. Listed under "Added from the slider input work" at the top.
+- **Dec 19, 2026:** checked against IEEE Std 11073-20601-2026, now the reference edition. Configuration ID ranges confirmed; our standard profiles moved to 0x4000–0x40FF and device-specific IDs to 0x4100–0x7FFF, because 11073 gives 0x0001–0x3FFF to its device specializations; 0x0000 reserved; the unique ID is not an EUI-64 System-Id; the configuration-changed and configuration-rejected release pattern borrowed for mode switches. Byte order is under review.
 
 ## Sources
 
@@ -321,7 +325,8 @@ Pages opened Dec 6 and Dec 11, 2026, plus the Standards-For-Assistive-Devices re
 - [Microsoft: HID transports (HID over SPI, Windows 11)](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-transports)
 - [Microsoft: HID over SPI error handling (no CRC)](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/error-handling-for-spi)
 - [Bluetooth SIG: HID over GATT Profile 1.0](https://www.bluetooth.com/specifications/specs/hid-over-gatt-profile-1-0/)
-- [ISO/IEEE 11073-20601:2022](https://www.iso.org/standard/84781.html)
+- IEEE Std 11073-20601-2026, Health Informatics, Device Interoperability, Part 20601: Optimized Exchange Protocol (IEEE, Nov 13, 2026): licensed copy read Dec 19, 2026, clauses 1.3, 7.4.3, 8.7, 8.8, 8.10.3, Table 3, A.8, F.3 and Annex L
+- [ISO/IEEE 11073-20601:2022](https://www.iso.org/standard/84781.html): the ISO adoption of the 2019 IEEE edition
 - [ISO/IEEE 11073-10471:2024](https://www.iso.org/standard/88165.html)
 - [Vector: J1939 address claim and NAME arbitration](https://elearning.vector.com/mod/page/view.php?id=426)
 - [Linux kernel: J1939 documentation](https://www.kernel.org/doc/html/v6.11/networking/j1939.html)
@@ -347,3 +352,4 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 17, 2026 | Google Doc and Claude Doc copies brought up to date with the repository's draft-0.2 version of the review; this revision history added to every copy | Keep the shared copies current for commenters; owner asked for revisions to be tracked at the end of every document |
 | Dec 17, 2026 | "Added from the braille display work (Dec 15 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, DESCRIPTOR.md and OIR-I2C.md | Owner asked for the braille display chat's insights to be merged into the standards document and effort |
 | Dec 17, 2026 | "Added from the slider input work (Dec 16 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, MAPPING.md, DESCRIPTOR.md, OIR-I2C.md and docs/device-inventory.md | Owner asked for the slider chat's insights to be merged into the standards document and effort |
+| Dec 19, 2026 | 11073 passages corrected against IEEE Std 11073-20601-2026: edition and source entry, standard-range allocation, configuration ID block 0x4000–0x40FF for our standard profiles, 0x0000 reserved, EUI-64 note, configuration change borrowed, byte-order note; History entry; matching changes in HID-BASIS.md §3 and open point 5, DESCRIPTOR.md records 0x0A and 0x0C | Owner bought the 2026 edition as the reference and asked for the review's findings to be applied |

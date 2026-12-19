@@ -101,12 +101,29 @@ say *how much a host can learn*.
   record 0x0A, now MUST), taken from the microcontroller's unique ID. The same value is the
   USB serial-number string and the BLE Device Information serial number. Hosts tell
   devices apart by unique ID, never by product string or name. An address (I2C, CAN, USB)
-  is only a mailbox that can change.
-* **Configuration ID.** A 16-bit ID, after the configuration pattern of ISO/IEEE
-  11073-20601 (cited, not implemented): 0x0001 to 0x3FFF are standard profiles published
-  here (one switch, two switch, four-way, pointer, keys); 0x4000 to 0x7FFF are
-  device-specific and **change whenever the HID descriptor or the description changes**.
-  It is DESCRIPTOR.md record 0x0C.
+  is only a mailbox that can change. It is the size of the IEEE 11073-20601 System-Id but
+  not one: a System-Id must be an IEEE EUI-64, a 24-bit OUI assigned by the IEEE
+  Registration Authority followed by a 40-bit maker part, and a microcontroller's unique ID
+  has no OUI. A device that needs 11073 conformance carries a registered EUI-64 in this
+  field instead (IEEE 11073-20601-2026, Table 3).
+* **Configuration ID.** A 16-bit ID, after the configuration pattern of IEEE 11073-20601-2026
+  (our reference edition; cited, not implemented). Every ID this standard uses lies in the
+  11073 *extended* range, so a device that later needs 11073 conformance keeps its ID as it
+  is: **0x4000 to 0x40FF** are the standard profiles published here (one switch, two switch,
+  four-way, pointer, keys); **0x4100 to 0x7FFF** are device-specific and **change whenever
+  the HID descriptor or the description changes**. A device never reuses an ID for a
+  different descriptor or description (11073 makes the same rule mandatory). 0x0000 is
+  reserved (11073 uses it in the manager's response). This standard uses no other value:
+  11073 gives 0x0001 to 0x3FFF to its 11073-104zz device specializations, 100 IDs each, and
+  reserves 0x8000 to 0xFFFF. It is DESCRIPTOR.md record 0x0C.
+* **Configuration change** *(from IEEE 11073-20601-2026)*. A device whose descriptor or
+  description changes while in use, for example a mode switch between mouse and joystick
+  (rule 6), takes the matching configuration ID and tells the host, which reads the
+  descriptor again before using the new reports, as an 11073 agent releases with the reason
+  configuration-changed and associates again with its new configuration ID. A host that
+  cannot use the offered configuration says so and the device may offer another, as the
+  11073 manager's configuration-rejected reason (new in the 2026 edition). How the signal
+  travels on each transport is open point 5.
 * **Caching.** A host caches each device's HID descriptor and description under its unique
   ID and configuration ID. A host that knows the pair starts at once; one that does not
   reads the descriptor and description once and keeps them.
@@ -248,6 +265,10 @@ CAN).
    option, or polling-only OIR on Qwiic.
 4. Descriptor size limits: BLE Report Map 512 bytes; small hosts read in 32-byte windows.
 5. Whether a device may change its descriptor at run time other than by re-enumerating.
+   Proposed (Dec 19): it may, by taking a new configuration ID and signalling the change
+   (§3, Configuration change); the signal on each transport (USB re-enumeration, a BLE
+   Service Changed indication, an OIR flag bit, a serial line) is to define, as is how a
+   host rejects a configuration.
 6. Configuration ID: a record (as here) or inside the 16-byte core.
 7. Layout record 0x0D format.
 8. Serial binary option (COBS); SPI and CAN framing details.
