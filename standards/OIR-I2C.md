@@ -55,7 +55,9 @@ Level 1 works with every device.
   connector on the Arduino ESLOV pinout (5 V, INT, SCL, SDA, GND) and drives the INT pin
   whenever it has new input. A host MAY ignore INT and poll over Qwiic; that stays
   compliant ([HID-BASIS.md](HID-BASIS.md) §6).
-* **Logic and pull-ups.** Logic is 3.3 V. *Changed in draft 0.2 (Dec 11 review):* every
+* **Logic and pull-ups.** Logic is 3.3 V. *Proposed (owner, Dec 19):* a compliant device
+  MUST use 3.3 V logic and SHOULD be 5 V tolerant, for example with the AN10441 MOSFET
+  level shifter ([HID-BASIS.md](HID-BASIS.md) §6). *Changed in draft 0.2 (Dec 11 review):* every
   device installs its pull-ups as-is, as Qwiic and STEMMA QT boards do (typically
   10 kΩ), on a cut jumper or solder bridge so they are easy to remove. At 3.3 V the
   combined pull-up must stay above about 970 Ω, so ten 10 kΩ boards on one bus is the

@@ -315,8 +315,9 @@ mass production). A device that cannot is still usable over Qwiic by polling, or
    read into the report (proposed), or a separate pressed-bits field; and whether hosts
    ever get a pop-on-read event queue (Dec 11 open point 1).
 3. *Settled Dec 19 (§6):* every I2C device adds a 5-pin ESLOV connector with the interrupt
-   beside its Qwiic port; polling over Qwiic stays compliant. Still open: the ESLOV logic
-   level (5 V tolerant or 3.3 V), the interrupt's polarity and drive (proposed: active low,
+   beside its Qwiic port; polling over Qwiic stays compliant. Proposed for the logic
+   level: 3.3 V required, 5 V tolerance recommended (§6; the ESLOV datasheet states none).
+   Still open: the interrupt's polarity and drive (proposed: active low,
    open drain, so several devices can share one host pin), and what asserts and clears it
    (proposed: asserted while input reports are waiting, OIR core flags bit 5; cleared when
    they are read).
