@@ -276,8 +276,16 @@ same bus:
 The ESLOV pinout is from Arduino's Nicla Sense ME datasheet (ABX00050, §6.6, J5). Its pin 1
 is a 5 V rail and its pin order differs from Qwiic's, so a device takes power from either
 connector without feeding one into the other, and never joins the ESLOV 5 V to the Qwiic
-3V3. Logic stays 3.3 V; the ESLOV logic level is not stated in that datasheet (open point
-3). This is a proposal and may be improved in review, so no boards are changed yet; once it is
+3V3. **I2C logic is 3.3 V** *(proposed, owner Dec 19)*: a compliant device uses 3.3 V logic on
+I2C, because modern parts are 3.3 V and carrying 5 V logic costs more than it is worth. A
+device SHOULD be 5 V tolerant where it can be, so that a 5 V host cannot destroy it. The
+cheapest generally accepted circuit is the bidirectional MOSFET level shifter of NXP / Nexperia
+application note AN10441: one N-channel enhancement MOSFET per line (a BSS138 is the usual
+part), gate to the device's 3.3 V supply, source to the device's 3.3 V side, drain to the
+host's side, and pull-ups on each side to that side's own supply. It works in Standard and
+Fast mode (to 400 kbit/s) and also isolates a side that is powered down; the open-drain INT
+line can use a third MOSFET. Adafruit's 4-channel BSS138 level-shifter breakout (product
+757) is this circuit. This is a proposal and may be improved in review, so no boards are changed yet; once it is
 settled our own devices move to the two-connector layout in their next revision (none is in
 mass production). A device that cannot is still usable over Qwiic by polling, or at Tier 0.
 
