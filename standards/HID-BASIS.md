@@ -62,6 +62,21 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
    Bluetooth. USB is the primary link; BLE HID is a three-state setting, off by default
    (the rule chord_braille already follows, docs/device-inventory.md §3). *(braille display
    work, Dec 15)*
+9. **Expansion by configuration** *(owner, Dec 19)*. A device with more than one use
+   presents the class its configuration selects: the Sip-N-Puff configured to send keyboard
+   equivalents is a HID keyboard, and with its configuration file set to mouse mode it is a
+   HID mouse. When a device gains a function, especially one that changes how it presents,
+   the function is switched on by a configuration change, and the configuration decides how
+   the device identifies itself. Until the configuration changes the device keeps its
+   earlier identity, so a host that already worked with it keeps working: this is the
+   standard's backward-compatibility rule. A change that alters the descriptor takes a new
+   configuration ID and is signalled as in §3 (Configuration change) and rule 6. Where this
+   does not make sense for a device, its variants are separate devices (separate part
+   numbers in effect), each identifying itself as what it is.
+10. **Configuration in human-readable text files** *(owner, Dec 19)*. A device's
+    configuration lives in a human-readable text file. Some devices need external software
+    or an interface to reach and change it; a CircuitPython device shows up as a USB drive,
+    so the file opens in any text editor.
 
 ## 2. Tiers and roles *(from the Dec 11 review)*
 
