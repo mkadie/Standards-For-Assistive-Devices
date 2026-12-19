@@ -19,7 +19,8 @@ It does for I2C what USB HID does for USB, but it is small enough to implement i
 afternoon:
 
 * **One plain read.** The host reads 8 bytes from one address. There are no registers
-  to set up, no descriptors to parse and no interrupt line.
+  to set up, no descriptors to parse, and no interrupt line needed (a device also offers
+  one, which spares the host from polling; [HID-BASIS.md](HID-BASIS.md) §6).
 * **Meaning, not mechanics.** The device reports what the user *means*: UP, DOWN,
   LEFT, RIGHT, SELECT, BACK, HOME, AUX. It does not report what the user's body did
   (sip, puff, head turn). The device does its own mapping, so a host written once
@@ -50,7 +51,10 @@ Level 1 works with every device.
 ## 3. Electrical and bus
 
 * **Connector.** The device SHOULD use Qwiic / STEMMA QT / Qw/ST: 4-pin JST-SH,
-  pins GND, 3V3, SDA, SCL.
+  pins GND, 3V3, SDA, SCL. *Draft 0.2 (owner, Dec 19):* it also carries a 5-pin JST-SH
+  connector on the Arduino ESLOV pinout (5 V, INT, SCL, SDA, GND) and drives the INT pin
+  whenever it has new input. A host MAY ignore INT and poll over Qwiic; that stays
+  compliant ([HID-BASIS.md](HID-BASIS.md) §6).
 * **Logic and pull-ups.** Logic is 3.3 V. *Changed in draft 0.2 (Dec 11 review):* every
   device installs its pull-ups as-is, as Qwiic and STEMMA QT boards do (typically
   10 kΩ), on a cut jumper or solder bridge so they are easy to remove. At 3.3 V the

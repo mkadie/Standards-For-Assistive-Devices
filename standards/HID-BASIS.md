@@ -255,6 +255,25 @@ no more than 1 ms. Details in OIR-I2C.md §3. Addressing, collisions and automat
 assignment stay in I2C-ADDRESSES.md (automatic assignment deferred; one scheme shared with
 CAN).
 
+**Connectors and interrupt** *(owner, Dec 19)*. Every I2C device in this standard has an
+interrupt pin that it drives whenever it has new input, so a host need not poll every
+device on the bus. Using the interrupt is **not** required for compliance: the device also
+works by polling alone, so hosts that cannot follow this standard in full, such as a
+Pimoroni Tufty 2350 badge, still use it. A device therefore carries two connectors on the
+same bus:
+
+| connector | pins | role |
+|---|---|---|
+| Qwiic / STEMMA QT, 4-pin JST-SH, 1.0 mm | 1 GND, 2 3V3, 3 SDA, 4 SCL | polling; works with every Qwiic host |
+| Arduino ESLOV, 5-pin JST-SH, 1.0 mm (SM05B-SRSS-TB) | 1 5 V, 2 INT, 3 SCL, 4 SDA, 5 GND | interrupt, for hosts that use it |
+
+The ESLOV pinout is from Arduino's Nicla Sense ME datasheet (ABX00050, §6.6, J5). Its pin 1
+is a 5 V rail and its pin order differs from Qwiic's, so a device takes power from either
+connector without feeding one into the other, and never joins the ESLOV 5 V to the Qwiic
+3V3. Logic stays 3.3 V; the ESLOV logic level is not stated in that datasheet (open point
+3). Our own devices move to the two-connector layout in their next revision (none is in
+mass production); a device that cannot is still usable over Qwiic by polling, or at Tier 0.
+
 ## 7. What changes in the existing documents (done in draft 0.2 unless marked)
 
 * **OIR-I2C.md §8:** `H` 0x48 (+ offset: read the HID descriptor, 32-byte windows),
@@ -280,8 +299,12 @@ CAN).
 2. Events: latching on `G` for state-style HID input reports, OR presses since the last
    read into the report (proposed), or a separate pressed-bits field; and whether hosts
    ever get a pop-on-read event queue (Dec 11 open point 1).
-3. HID over I2C needs an interrupt pin, which STEMMA QT / Qwiic lacks: a 5-pin or header
-   option, or polling-only OIR on Qwiic.
+3. *Settled Dec 19 (§6):* every I2C device adds a 5-pin ESLOV connector with the interrupt
+   beside its Qwiic port; polling over Qwiic stays compliant. Still open: the ESLOV logic
+   level (5 V tolerant or 3.3 V), the interrupt's polarity and drive (proposed: active low,
+   open drain, so several devices can share one host pin), and what asserts and clears it
+   (proposed: asserted while input reports are waiting, OIR core flags bit 5; cleared when
+   they are read).
 4. Descriptor size limits: BLE Report Map 512 bytes; small hosts read in 32-byte windows.
 5. Whether a device may change its descriptor at run time other than by re-enumerating.
    Proposed (Dec 19): it may, by taking a new configuration ID and signalling the change
