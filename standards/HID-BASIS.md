@@ -200,7 +200,7 @@ follows the same rules: one HID descriptor, black box, optional parts absent.
   the same text lines; on I2C the OIR `T` command. Its `?` and `??` replies and record 0x0E
   (kind 3, speech) say that it is a speech unit, so a host knows what it is talking to
   without a vendor driver. Open: the USB interface strings, and how it acknowledges
-  output (started, done, failed).
+  output (started, done, failed); a possible HID route is open point 18.
 * **Description:** profile bit 6 Text terminal; record 0x0E display (kind, cells, rows, dots,
   segments, cells per segment, routing keys per cell, full refresh time, flags); record 0x0F
   positions (DESCRIPTOR.md §2.2).
@@ -351,3 +351,11 @@ mass production). A device that cannot is still usable over Qwiic by polling, or
 17. Composition: whether the host library defines a standard way to bind parts from
     several devices into one control, keyed by unique ID, and how the binding is shown to
     the user. *(slider work, Dec 17)*
+18. A HID identity for speech units *(owner, Dec 19)*. Speech units are serial text devices
+    for now (§4). A screen reader is host software, not a USB device, so it cannot be the
+    class a speech unit names; the model to study is the Braille Display page (0x41),
+    which NVDA, JAWS and Narrator use without a vendor driver and which carries Screen
+    Reader Control (0x06) and Screen Reader Identifier (0x07). A speech page modelled on it
+    would need a HID Usage Table review request to the USB-IF. To understand before
+    committing: how screen readers use the braille page and what they expect of a speech
+    synthesizer.
