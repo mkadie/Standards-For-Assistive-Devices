@@ -82,7 +82,7 @@ The slider input idea (Dec 16 and 17) adds a new kind of device: a position cont
 | Calibration, filter, rate limit, zones and commit method are settings on the device and travel with the user; the host sees the calibrated result | HID-BASIS §4 Sliders; open point 16 |
 | Hosts compose one control from several devices (axis from a slider, click from a switch), matched by unique ID; a device can compose for itself with a 3.5 mm switch input jack | HID-BASIS §2; DESCRIPTOR.md record 0x08 bit 7 (proposed); open point 17 |
 | Input method bit 11, slider or dial | DESCRIPTOR.md record 0x03 (proposed) |
-| The tester sends synthetic input traces (tremor, jerk, drift) to test host filtering and commit logic | HID-BASIS §2; docs/device-inventory.md (Magic-HIL) |
+| The tester sends synthetic input traces (tremor, jerk, drift) to test host filtering and commit logic | HID-BASIS §2; docs/device-inventory.md (Magic-Debugging-Device) |
 | The slider controller as the first one-axis device; its vehicle CAN messages are not this standard's CAN framing | docs/device-inventory.md §2 |
 
 ## Bottom line
@@ -365,3 +365,4 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 19, 2026 | Discussion, "What this is" (Google Doc and Claude Doc copies): the closing sentence opened up to "Input is welcome from everyone, especially USB, HID and protocol experts." | Owner: welcome input from all, not only corrections from specialists |
 | Dec 19, 2026 | Byte order settled: little-endian locked for everything except messages for compliance with IEEE 11073-20601, which use MDER's big-endian order; "under review" removed; the Byte order point and the decisions table row say so; HID-BASIS.md §5 | Owner decided (option A): HID and our own records stay little-endian; 11073 compliance messages follow 11073 |
 | Dec 19, 2026 | Google Doc and Claude Doc copies: footnotes on our own devices at their first mention (20 devices), each with a short description; the eight with public repositories (SipNPuff, T-Rex_Talker, Badgeware_Tufty, bunnyfeedingfrenzy, Chordasaurus, Uno-Q-Eye-Tracking, MSPM0_Seesaw, MakeGoodPowerChair) linked; a note above Sources that the others may become public later | Owner: readers need to know what our devices are; link the public repositories and say the unlisted ones may become public later (not finished, licensing restrictions) |
+| Dec 19, 2026 | The tester's repository reference changed from Magic-HIL to Magic-Debugging-Device; matching change in docs/device-inventory.md | Owner: the repository takes the device's name, Magic Debugging Device |
