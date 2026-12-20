@@ -519,7 +519,7 @@ feasible, implement USB; use I2C where it is not (open point 19).
     pepperoni", I would say "I want pepperoni, or mushroom, or veggie", and so would the
     host. Each side gives a list of the mappings it accepts or knows, in its order of
     preference, and the two settle on the highest-ranking one that both have. The lists are **weighted**, and by default **the
-    assistive device's weights are the greater**, because it is the key interface point of
+    assistive input device's weights are the greater**, because it is the key interface point of
     the user experience *(author, Dec 20; first ruled as "the assistive input device's
     order wins")*. Example: a host says it
     understands mouse, trackpad, gamepad, joystick and keyboard; a connected assistive

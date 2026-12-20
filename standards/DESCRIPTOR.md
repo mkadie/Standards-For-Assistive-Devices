@@ -96,7 +96,7 @@ nest: Four-way also satisfies Two switch and One switch.
 2. **Choose a mode.** The host lists the profiles it supports, best first (for example
    Four-way, then Two switch, then One switch). It uses **the best profile the device
    has**. *Revised (author, Dec 20):* the choice should come from **weighted lists**, the
-   host's and the device's, with the assistive device's weights the greater by default.
+   host's and the device's, with the assistive input device's weights the greater by default.
    Until a device can state weights (a record to define; HID-BASIS.md §8 point 29), the
    host's order decides. Profiles are capability sets, and they nest; which presentation a
    device takes (mouse, gamepad, keyboard) is the question of point 29.
@@ -153,7 +153,7 @@ Input Electronic Signaling, and it stays as it is, as `OIR` does *(author, Dec 2
 
 | date | what changed | why |
 |---|---|---|
-| 2026-12-20 | Reviewed by the author. Section 3: "7–15 reserved" (was "6–15", an error). Record 0x08, interfaces: the bitmask is 2 bytes at least, with bits 8 to 12 for HID over I2C, SPI, CAN, Ethernet and Wi-Fi; a 4-byte bitmask is for discussion. Section 4: the choice of profile should come from weighted lists, with the assistive device's weights the greater by default; the unique ID never decides whether a device is accepted. `OIES` kept as a fixed token. Levels and tiers told apart. Two unchecked items tagged | The author's rulings in the review |
+| 2026-12-20 | Reviewed by the author. Section 3: "7–15 reserved" (was "6–15", an error). Record 0x08, interfaces: the bitmask is 2 bytes at least, with bits 8 to 12 for HID over I2C, SPI, CAN, Ethernet and Wi-Fi; a 4-byte bitmask is for discussion. Section 4: the choice of profile should come from weighted lists, with the assistive input device's weights the greater by default; the unique ID never decides whether a device is accepted. `OIES` kept as a fixed token. Levels and tiers told apart. Two unchecked items tagged | The author's rulings in the review |
 | 2026-12-19 | Draft 0.2: unique ID mandatory; configuration ID in the IEEE 11073 ranges; records 0x0C to 0x0F; feature report IDs and serial lines | The author's review answers of Dec 19 |
 
 A review may or may not have been sufficient. Parts that may require further review are
