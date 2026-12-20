@@ -81,6 +81,17 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
     reads its settings from `settings.toml`, a UTF-8 text file at the root of that drive
     ([CircuitPython documentation](https://docs.circuitpython.org/en/latest/docs/environment.html)),
     so the file opens in any text editor.
+11. **Not for safety-critical control** *(owner, Dec 19)*. By default every device under
+    this standard is not for safety-critical control. The standard was first aimed at
+    open-source developers and makers, who do not have the resources to build such devices
+    reasonably. An extension for devices that are intended for safety-critical control is
+    proposed for later: it would require every part of the chain to meet FDA or other
+    regulatory requirements, and it is outside this document (open point 24).
+12. **Logs are opt-in or disclosed, and human-readable** *(proposed, owner Dec 19; open for
+    discussion)*. Where a device keeps logs, logging that relates to how the device is
+    used MUST be opt-in, or disclosed every time. Logs SHOULD be human-readable text,
+    probably CSV. A device without the onboard storage for that SHOULD add an EEPROM so
+    that its logs can be human-readable (open point 22).
 
 ## 2. Tiers and roles *(from the Dec 11 review)*
 
@@ -125,6 +136,10 @@ say *how much a host can learn*.
   Registration Authority followed by a 40-bit maker part, and a microcontroller's unique ID
   has no OUI. A device that needs 11073 conformance carries a registered EUI-64 in this
   field instead (IEEE 11073-20601-2026, Table 3).
+  *Privacy (owner, Dec 19; open for discussion):* the ID is the microcontroller's own,
+  unchanged. It is permanent and every host can read it, so it can be used to recognize a
+  device, and through it a person, from one host to the next. Implementers and users
+  should know this; a derived or resettable ID is open point 20.
 * **Configuration ID.** A 16-bit ID, after the configuration pattern of IEEE 11073-20601-2026
   (our reference edition; cited, not implemented). Every ID this standard uses lies in the
   11073 *extended* range, so a device that later needs 11073 conformance keeps its ID as it
@@ -263,12 +278,12 @@ no more than 1 ms. Details in OIR-I2C.md §3. Addressing, collisions and automat
 assignment stay in I2C-ADDRESSES.md (automatic assignment deferred; one scheme shared with
 CAN).
 
-**Connectors and interrupt** *(owner, Dec 19)*. Every I2C device in this standard has an
-interrupt pin that it drives whenever it has new input, so a host need not poll every
-device on the bus. Using the interrupt is **not** required for compliance: the device also
-works by polling alone, so hosts that cannot follow this standard in full, such as a
-Pimoroni Tufty 2350 badge, still use it. A device therefore carries two connectors on the
-same bus:
+**Connectors and interrupt** *(owner, Dec 19)*. An I2C device SHOULD have an interrupt
+pin that it drives whenever it has new input, so a host need not poll every device on the
+bus. The interrupt and its connector are **optional but encouraged**, proposed for full or
+future compliance: a Qwiic-only device complies, and so does a host that only polls, such
+as a Pimoroni Tufty 2350 badge. A device that has the interrupt carries two connectors on
+the same bus:
 
 | connector | pins | role |
 |---|---|---|
@@ -290,6 +305,27 @@ line can use a third MOSFET. Adafruit's 4-channel BSS138 level-shifter breakout 
 757) is this circuit. This is a proposal and may be improved in review, so no boards are changed yet; once it is
 settled our own devices move to the two-connector layout in their next revision (none is in
 mass production). A device that cannot is still usable over Qwiic by polling, or at Tier 0.
+
+**5 V power** *(proposed, owner Dec 19; open for discussion)*. 5 V tolerance is there to
+keep a device from being damaged, not to power other parts. A device that needs 5 V from
+its host may need a different connector, and for it USB is STRONGLY recommended. Anyone
+with a device that needs 5 V and cannot be attached by USB is invited to contact us
+(<https://tssfaa.com/contact.html>, main@tssfaa.com): we will devise a USB adapter that
+carries what this standard needs and talks to the existing device (open point 25).
+
+**Discovery and rescan** *(proposed, owner Dec 19)*. HID over I2C does not discover itself:
+an operating-system host has to be told a device's address, its HID descriptor register
+and its interrupt line, in a devicetree or an ACPI table, so HID over I2C suits devices
+built into a host. For the I2C devices in this standard a host therefore scans the address
+block (I2C-ADDRESSES.md §4), starts discovery on every device it finds (the info block,
+OIR-I2C.md §8), and SHOULD scan again on every wake from sleep and whenever a device drops
+off the bus. What happens when a device drops off, is added or comes back needs analysis
+and testing (open point 19).
+
+**USB where feasible** *(proposed, owner Dec 19; open for discussion)*. I2C may prove less
+robust than assistive devices need: it has no hot-plug signal of its own, and only 128
+seven-bit addresses, so address conflicts are common (I2C-ADDRESSES.md). Where USB is
+feasible, implement USB; use I2C where it is not (open point 19).
 
 ## 7. What changes in the existing documents (done in draft 0.2 unless marked)
 
@@ -316,8 +352,10 @@ mass production). A device that cannot is still usable over Qwiic by polling, or
 2. Events: latching on `G` for state-style HID input reports, OR presses since the last
    read into the report (proposed), or a separate pressed-bits field; and whether hosts
    ever get a pop-on-read event queue (Dec 11 open point 1).
-3. *Settled Dec 19 (§6):* every I2C device adds a 5-pin ESLOV connector with the interrupt
-   beside its Qwiic port; polling over Qwiic stays compliant. Proposed for the logic
+3. *Revised Dec 19 (§6):* a 5-pin ESLOV connector with the interrupt, beside the Qwiic
+   port, is optional but encouraged, proposed for full or future compliance; polling over
+   Qwiic is compliant. Also open: whether pin 1 of the 5-pin connector should carry 5 V as
+   ESLOV does, now that devices needing 5 V are steered to USB (point 25). Proposed for the logic
    level: 3.3 V required, 5 V tolerance recommended (§6; the ESLOV datasheet states none).
    Still open: the interrupt's polarity and drive (proposed: active low,
    open drain, so several devices can share one host pin), and what asserts and clears it
@@ -330,7 +368,11 @@ mass production). A device that cannot is still usable over Qwiic by polling, or
    Service Changed indication, an OIR flag bit, a serial line) is to define, as is how a
    host rejects a configuration.
 6. Configuration ID: a record (as here) or inside the 16-byte core.
-7. Layout record 0x0D format.
+7. Layout record 0x0D format. *(Dec 19)* HID already has extended keyboard attribute
+   usages on the Consumer page, among them Keyboard Physical Layout (0x2C3) and a language
+   tag index
+   ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/ntddkbd/ns-ntddkbd-keyboard_extended_attributes));
+   under rule 1, use them where they fit before defining a record. To check against HUT 1.7.
 8. Serial binary option (COBS); SPI and CAN framing details.
 9. Braille: the keys-only VoiceOver test; NVDA and BRLTTY.
 10. Raw analog values with no HID usage (for example breath pressure): a vendor usage or
@@ -356,8 +398,35 @@ mass production). A device that cannot is still usable over Qwiic by polling, or
 18. A HID identity for speech units *(owner, Dec 19)*. Speech units are serial text devices
     for now (§4). A screen reader is host software, not a USB device, so it cannot be the
     class a speech unit names; the model to study is the Braille Display page (0x41),
-    which NVDA, JAWS and Narrator use without a vendor driver and which carries Screen
-    Reader Control (0x06) and Screen Reader Identifier (0x07). A speech page modelled on it
+    which screen readers have been adopting one at a time (NVDA, Narrator and TalkBack
+    confirmed; JAWS announced) and which carries Screen Reader Control (0x06) and Screen
+    Reader Identifier (0x07). A speech page modeled on it
     would need a HID Usage Table review request to the USB-IF. To understand before
     committing: how screen readers use the braille page and what they expect of a speech
     synthesizer.
+19. I2C discovery and robustness *(owner, Dec 19)*. Proposed: the host scans the block,
+    starts discovery on every device it finds, and rescans on every wake from sleep and
+    whenever a device drops off (§6). To analyze and test: devices dropping off, being
+    added and coming back. I2C may not be robust enough for assistive devices; proposed:
+    USB where feasible. Needs discussion.
+20. Privacy of the unique ID *(owner, Dec 19)*. Proposed: the raw microcontroller ID, with
+    a privacy note (§3). Open: a derived or resettable ID.
+21. Locked-down systems *(owner, Dec 19)*. Schools, clinics and workplaces often block USB
+    drives and unknown devices. The choices are dedicated, isolated devices, or custom
+    devices that work with several configuration channels: for example an assistive-device
+    configuration device with USB, I2C, SPI, Ethernet and other ports that retrieves, backs
+    up and updates a device's configuration and downloads any logs within the standard.
+22. Log files *(owner, Dec 19)*. Rule 12 proposes opt-in or disclosed, human-readable
+    logs. To define: what is logged, the CSV columns, where the file lives and how it is
+    retrieved.
+23. Standard profiles *(owner, Dec 19)*. Configuration IDs 0x4000–0x40FF are reserved and
+    none is defined. To discuss before any device adopts one, so that devices are not
+    built to profiles that then change with each revision of the standard.
+24. Safety-critical extension *(owner, Dec 19)*. Rule 11 sets the default: not for
+    safety-critical control. An extension that requires every part of the chain to meet
+    FDA or other regulatory requirements, as a subset or superset of this standard, is to
+    be investigated when it becomes meaningful. A compliance-grade standards document is
+    to follow this one's review, as resources and priorities allow.
+25. Devices that need 5 V *(owner, Dec 19)*. USB is strongly recommended (§6). Open: a
+    different connector for 5 V-powered I2C devices, and a USB adapter that implements
+    this standard in front of an existing 5 V device.
