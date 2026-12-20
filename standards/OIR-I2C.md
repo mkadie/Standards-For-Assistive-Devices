@@ -51,10 +51,11 @@ Level 1 works with every device.
 ## 3. Electrical and bus
 
 * **Connector.** The device SHOULD use Qwiic / STEMMA QT / Qw/ST: 4-pin JST-SH,
-  pins GND, 3V3, SDA, SCL. *Draft 0.2 (owner, Dec 19):* it also carries a 5-pin JST-SH
-  connector on the Arduino ESLOV pinout (5 V, INT, SCL, SDA, GND) and drives the INT pin
-  whenever it has new input. A host MAY ignore INT and poll over Qwiic; that stays
-  compliant ([HID-BASIS.md](HID-BASIS.md) §6).
+  pins GND, 3V3, SDA, SCL. *Draft 0.2 (owner, Dec 19):* it SHOULD also carry a 5-pin
+  JST-SH connector on the Arduino ESLOV pinout (5 V, INT, SCL, SDA, GND) and drive the INT
+  pin whenever it has new input. The 5-pin connector is optional but encouraged, proposed
+  for full or future compliance: a Qwiic-only device complies, and a host MAY ignore INT
+  and poll over Qwiic ([HID-BASIS.md](HID-BASIS.md) §6).
 * **Logic and pull-ups.** Logic is 3.3 V. *Proposed (owner, Dec 19):* a compliant device
   MUST use 3.3 V logic and SHOULD be 5 V tolerant, for example with the AN10441 MOSFET
   level shifter ([HID-BASIS.md](HID-BASIS.md) §6). *Changed in draft 0.2 (Dec 11 review):* every
@@ -216,6 +217,11 @@ if r[0] >> 4 == 2:                        # 2. an OIR report
         if r[2] & (1 << bit): press(button)
         set_held(button, r[1] & (1 << bit))
 ```
+
+**Finding devices** *(proposed, owner Dec 19)*. A host scans the block 0x64–0x67, reads
+the info block (§8) of every device that answers, and SHOULD scan again on every wake from
+sleep and whenever a device stops answering ([HID-BASIS.md](HID-BASIS.md) §6, open point
+19).
 
 The host SHOULD merge OIR actions into its own controls **in firmware or the
 operating system**, below the apps. Then every app, including ones written later,

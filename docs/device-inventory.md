@@ -48,7 +48,7 @@ described. Nothing here has been run.
 | **Magic-Finger** | test tool | robotic key presser (plan only) | none | none | none |
 | **LowCostAirIsolator** | sub-component | breath-path isolator; Hall sensing read over I2C (Seesaw) in the prototype | none | via the Sip-N-Puff | none |
 | **SliderBoard** (public) | device | four slide potentiometers, an encoder and a screen on a Feather; built as the slider CAN simulator for the Jay Leno 1914 Detroit Electric dash bring-up, also a simple CAN simulator and a PC volume control. Working hardware, not yet reconfigured for special needs, useful for testing and learning as it is; today it sends vehicle CAN messages, which are not this standard's CAN framing | none yet | Slider 0x36 in a joystick collection; mouse or joystick by setting; actions from zones; OIR target at 0x64; a 3.5 mm switch input for a big button, rubber chicken or Sip-N-Puff click | first one-axis device built on HID-BASIS.md §4 (Sliders); test with bunnyfeedingfrenzy *(Dec 17)* |
-| **open_braille_display_pcb** (local, not on GitHub yet) | device | modular braille display kit | designed: Braille 0x41 + keyboard + mouse / joystick + description features (`fw/hid_descriptor.py`) | as designed | first device built on HID-BASIS.md |
+| **open_braille_display_pcb** (private) | device | modular braille display kit | designed: Braille 0x41 + keyboard + mouse / joystick + description features (`fw/hid_descriptor.py`) | as designed | first device built on HID-BASIS.md |
 
 Not surveyed: Smart-Neo-Pixel-Lamp-Ornament, AAC-Findability-Vocabulary-Research,
 mkadie.github.io, the circuitpython fork.

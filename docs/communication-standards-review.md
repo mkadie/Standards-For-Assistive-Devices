@@ -1,59 +1,180 @@
 # Assistive device communication standards: review and recommendation
 
-Dec 11, 2026 · @T-Rex · draft 2 (draft 1: Dec 6)
+*Generated from the author’s working document; this is the full record. The lean paper is [communication-standards-paper.md](communication-standards-paper.md). To propose a change, open an issue or use the contact given under Discussion.*
 
-> **Unreviewed ADHD Brain Dump post AI assistant pass** (label added 2026-12-15)
+Dec 19, 2026 · Michael “T-Rex” Kadie, TSSFAA (T-Rex Successful, Slightly Famous, Autistic Adult) · draft 4, Dec 19, 2026 (draft 3: Dec 17; draft 2: Dec 11; draft 1: Dec 6)
 
-> **Status, 2026-12-15: superseded in part.** The owner decided that the HID standard of
-> Dec 15, [../standards/HID-BASIS.md](../standards/HID-BASIS.md) (draft 0.2), supersedes this
-> review. The decisions below that add to it are carried into the standard. The rest are
-> listed under "Superseded by the Dec 15 HID standard". The review itself is kept as it was
-> on Dec 11, as the record behind the standard.
+**Under review.** Reviewed by the author on Dec 19, 2026. Significant changes made after that review, on the same day, are awaiting his review (Revision history). A review may or may not have been sufficient.
 
-## Carried into the standard (draft 0.2)
+**Status, Dec 19, 2026: a proposal, open for review.** This paper explains the proposal and the reasons behind it. The normative text is in the files under `standards/` of the [Standards-For-Assistive-Devices repository](https://github.com/mkadie/Standards-For-Assistive-Devices) (draft 0.2), with [standards/HID-BASIS.md](https://github.com/mkadie/Standards-For-Assistive-Devices/blob/main/standards/HID-BASIS.md) as the basis. Where this paper and those files differ, the files win, and the difference is an error to report. Appendix F is the review of Dec 11 with later corrections; where it differs from the main text or from the standards files, they win. The History and the Revision history record what changed and why. The repository carries this paper in two forms, generated from the same text: the full record (docs/communication-standards-review.md) and a lean copy without Appendices F to H and the revision log (docs/communication-standards-paper.md).
 
-| Dec 11 decision | where it is now |
+## Why this matters
+
+**An assistive device is only as durable as its connection to the things it controls.** More than 2.5 billion people need one or more assistive products, nearly one billion of them are denied access, and the need is projected to reach about 3.5 billion by 2050 ([WHO and UNICEF 2022](https://www.who.int/news/item/16-05-2022-almost-one-billion-children-and-adults-with-disabilities-and-older-persons-in-need-of-assistive-technology-denied-access--according-to-new-report)). Getting a device does not settle the matter. In a survey of 227 adults with physical disabilities, 507 of the 1,732 devices they had used (29.3%) were abandoned, and a change in the user’s needs or priorities was the strongest of four significant predictors ([Phillips and Zhao 1993](https://doi.org/10.1080/10400435.1993.10132205)). The most reported devices were wheelchairs, canes, bath chairs and walkers, and communication aids were too few to report on, so this is not a rate for input devices. When a device speaks only its maker’s protocol, every change in what the user needs, and every change at the maker, can end its use.
+
+**The people given sight by electronics are the hardest example.** More than 350 blind people received Second Sight’s Argus II retinal implant, which sold for around US $150,000 in the United States. In July 2019 the company told users it was phasing the product out, and in March 2020 it laid off most of its remaining staff. Users were left with no upgrades, a limited stock of replacement video processors and glasses, and implants that cannot be repaired or replaced. One user’s implant shut down in 2013 and never worked again. Another, whose video processor broke in November 2020, had a working system again in February 2021 only because another patient and a doctor supplied spare parts ([Strickland and Harris 2022](https://spectrum.ieee.org/bionic-eye-obsolete)). It was not the first time. By 2002 a recipient of William Dobelle’s cortical implant could drive a car; his later memoir describes seizures during testing, wound breakdown around the connector through the skin and, in the end, complete failure of the device. Dobelle died in October 2004, and the intellectual property passed to a university ([Lewis and Rosenfeld 2016](https://doi.org/10.1016/j.brainres.2015.08.038); [Deseret News 2004](https://www.deseret.com/2004/10/16/19856099/william-dobelle-62-dies/)).
+
+**It is not only vision, and not only implants.** When ATI collapsed in 2019, more than 700 people with its cluster-headache stimulator lost access to the proprietary software needed to recalibrate it. Nuvectra filed for bankruptcy the same year with its spinal-cord stimulator in at least 3,000 people. The Freehand implant restored hand and arm movement for about 250 to 350 people[^1]; its maker closed in 2001, and the university that developed it has kept units running from old component stock and grant money ([Drew 2022](https://doi.org/10.1038/d41586-022-03810-5)). A man who had walked 371,091 steps in more than ten years with a Lifeward Personal Exoskeleton was refused a repair when a battery wire failed, because the unit was more than five years old; the maker helped only after press coverage ([Sherwood 2024](https://pirg.org/articles/when-medical-device-companies-withdraw-support-from-patients/)). The problem is common enough to have a consensus definition: abandonment includes failing to give reasonable medical, technical or financial support before the end of a device’s labeled lifetime ([Okun et al. 2024](https://doi.org/10.1001/jamanetworkopen.2024.8654)).
+
+**What these cases share is a single point of dependency.** The part the user relies on reaches everything else through an interface that only one company can build, program or repair. A communication standard does not repair an implant, and the devices in this paper are input devices, not implants. But the implant field is reaching for the remedy this paper proposes for input devices: pacemaker makers have voluntarily kept their parts interchangeable across companies since the early 1990s, and in a 2021 survey 86% of surgeons who implant neurostimulators backed standard connectors ([Drew 2022](https://doi.org/10.1038/d41586-022-03810-5)). Assistive input already has two proofs that it works. One switch plug fits the nineteen 3.5 mm ports of the Xbox Adaptive Controller, the four of the PlayStation Access controller and the sixteen of the HORI Flex (Sources). And in 2018 Microsoft, working with Apple and others in the USB Implementers Forum, announced a HID standard for braille displays, “removing the need for braille devices to have custom software and drivers created for a particular operating system” ([Microsoft 2018](https://blogs.microsoft.com/on-the-issues/2018/05/31/technology-sector-collaborates-to-develop-hid-standard-for-braille-displays/)).
+
+**Our own bench shows the cost at small scale.** We build both ends, and a new pairing has still cost us engineering wherever no standard covered it. Our Sip-N-Puff[^2] turns breath pressure into rotary-encoder and button signals. Its switch outputs plug straight into an Xbox Adaptive Controller, because the controller takes 3.5 mm switch jacks. Over USB it presents as a HID keyboard, a mouse or both, set by a text file on the device, so a computer that knows nothing about assistive devices sees a keyboard or mouse it already understands. The T-Rex Talker[^3] has run with it over USB, tested at two events in 2026. I2C between the two has been tested only briefly, with a register protocol of our own. We plan to build an MVP hat with the Sip-N-Puff soon and to test it beyond “it worked on the test computer”, then to implement the proposed standard and run a full test under it. For a Pimoroni Tufty 2350 badge[^4], which we use to demonstrate our assistive devices and where standards can really help (it runs a port of our game Bunny Feeding Frenzy[^5]), the cap-mounted Sip-N-Puff unit needed new firmware to act as an I2C target and pass key presses to the badge. The pairings that ride an existing standard, the 3.5 mm switch jack and USB, needed no new protocol; the I2C ones were engineering. That is the cost inside one lab, where the same people control both ends. A user, a family, a clinic or a school cannot pay it, and once a maker is gone nobody can. Under the standard in this paper the Sip-N-Puff presents one HID description on every transport it has, and the badge, the Talker, an UNO Q or a PC reads it with the same host library (Implementation by transport). A device that describes itself in a standard every host already reads keeps working with hosts its maker never saw.
+
+## Goal
+
+We comply with existing standards wherever possible, so that our users can use assistive input devices transparently on normal tools: a PC, phone, tablet or console treats each device as one it already knows. For USB devices we adopt USB HID outright. Each device maps into it: Chordasaurus[^6] is a HID keyboard. A device with more than one use maps into the class its configuration selects: the Sip-N-Puff configured to send keyboard equivalents shows up as a HID keyboard, and with its configuration file changed to mouse mode it shows up as a HID mouse. HID is also the existing standard we learn from wherever a transport or a device type has none of its own.
+
+- **Basis:** the USB HID class and Usage Tables (HUT 1.7). The same descriptor and reports already travel over Bluetooth LE (HID over GATT), I2C (HID over I2C) and SPI (HID over SPI). Adopted in the owner’s HID standard of Dec 15, HID-BASIS.md (Appendices A and B).
+- **Why it is good:** no driver to write or maintain on any host; operating systems, screen readers and games already understand the classes; existing HID test tools work; the report descriptor is a self-description any host can parse.
+- **Why it helps our users:** a device works the first time it is plugged in, on someone else’s computer, in a school or a clinic, with nothing to install. Changing input method as needs change does not mean starting over (Appendix E). Our devices win on usability, not on lock-in.
+- **Black box:** each device resolves its own input and output internally and presents an easily integrated, ideally existing, standard device with announced inputs and outputs. Chord schemes, gestures, calibration, segments and coils stay inside (Appendices C and E).
+- **Expansion by configuration:** when a device gains a function, especially one that changes how it presents, as the Sip-N-Puff’s keyboard and mouse modes do, the new function is switched on by a configuration change, and the configuration decides how the device identifies itself to the world. Until its configuration is changed the device keeps its earlier identity, so a host that already worked with it keeps working: expansion by configuration keeps backward compatibility. A change that alters the descriptor also takes a new configuration ID, so a host reads the new description (HID-BASIS §1 rule 9, §3). Where this does not make sense for a device, its variants are separate devices, separate part numbers in effect, each identifying itself as what it is.
+- **Configuration in human-readable text files:** we strongly advocate that a device’s configuration lives in a human-readable text file. Some devices will need external software or an interface to reach and change it; most of our current devices run [CircuitPython](https://circuitpython.org/)[^7] and show up as a drive when plugged into a computer, so the file opens in any text editor (HID-BASIS §1 rule 10).
+
+## The standard in the USB realm
+
+A USB assistive device is a HID device. Its report descriptor announces every input and output: which standard collections it has, their usages, ranges and report IDs. The host reads it at enumeration and needs nothing else to use the device.
+
+- **Standard collections first:** each function appears as the standard collection a host already knows (see Standard HID devices we look like). A boot keyboard or boot mouse interface keeps it working in a BIOS or on a minimal host.
+- **Records only for what HID cannot say:** the unique ID (also the USB serial number), labels, keyboard layout (where HID’s own layout usages do not fit; see Discussion) and settings travel as feature reports, as in DESCRIPTOR.md (Appendix A).
+- **Optional parts are absent from the descriptor,** not present and silent (Appendix C).
+- **Settings live on the device** and travel with the user: calibration, timing thresholds, mouse or joystick presentation (Appendix D).
+- **Standard default, custom mapping as the fallback (proposed):** a device ships presenting the standard profile for its type. A user-editable mapping to other standard devices, such as the Sip-N-Puff’s text file of keyboard keys and mouse actions, stays as an enhancement for hosts that do not follow the standard (Appendix E).
+- **Contact closures stay Tier 0:** 3.5 mm jacks and digital lines carry no identity, so the Xbox Adaptive Controller and switch interfaces keep working (Appendix F, Tiers of conformance).
+
+## Carrying it to other transports
+
+Every other transport carries the same thing: the HID report descriptor, then input, output and feature reports with the same bytes. A receiver that parses HID from USB parses it from every transport; only the wrapper changes.
+
+- **Where a HID transport exists, use it:** HID over GATT on Bluetooth LE, HID over I2C (which uses an interrupt line, below), HID over SPI.
+- **I2C interrupt, optional but encouraged:** an I2C device should have an interrupt pin that it drives whenever it has new input, so the host does not have to poll every device on the bus. The pin sits on a second connector on the same bus: beside the 4-pin Qwiic connector, on which the device works by polling alone, it adds a 5-pin JST-SH connector, 1.0 mm pitch, with the interrupt, on the pinout of [Arduino’s ESLOV](https://blog.arduino.cc/2016/09/28/eslov-is-the-amazing-new-iot-invention-kit-from-arduino/) connector (5 V, INT, SCL, SDA, GND). A Qwiic-only device complies, and so does a host that only polls, such as our Tufty 2350 badge. The 5-pin connector is optional but encouraged, and is proposed for full or future compliance (HID-BASIS §6).
+- **I2C at 3.3 V (proposed):** a compliant device uses 3.3 V logic on I2C. Modern electronics is 3.3 V, and carrying 5 V logic costs more than it is worth. Where it can, a device should also be 5 V tolerant, so that a 5 V host cannot destroy it[^8] (HID-BASIS §6).
+- **I2C discovery (proposed):** HID over I2C does not discover itself. An operating-system host has to be told a device’s address, its descriptor register and its interrupt line, in a devicetree or an ACPI table, so it suits devices built into a host. For the I2C devices in this standard the host scans the address block, starts discovery on every device it finds, and scans again on every wake from sleep and whenever a device drops off the bus. What happens when a device drops off, is added or comes back needs analysis and testing (HID-BASIS §6, open point 19).
+- **I2C addresses are scarce:** I2C has only 128 seven-bit addresses, some of them reserved, and address conflicts between parts are common. That is part of why this standard brings in the J1939 idea of a unique ID with an address that can change (Appendix F; I2C-ADDRESSES.md).
+- **5 V power (proposed, open for discussion):** 5 V tolerance is there to keep a device from being damaged, not to power other parts. A device that needs 5 V from its host may need a different connector, and for it USB is strongly recommended. If you have a device that needs 5 V and cannot be attached by USB, contact us: we will devise a USB adapter that carries what this standard needs and talks to the existing device (HID-BASIS §6, open point 25).
+- **USB where feasible (open for discussion):** I2C may prove less robust than assistive devices need; it has no hot-plug signal of its own. So we propose USB wherever it is feasible, and I2C where it is not. This needs discussion (open point 19).
+- **Where none exists, or the host is small:** a byte stream (UART, TCP over Ethernet or Wi-Fi, CAN multi-frame) carries a framed stream: the device sends its descriptor when asked (H?), then each report as a frame with length, report ID and CRC-8. On I2C the OIR commands H, G and O already do this for hosts without a HID-over-I2C stack (Appendix C).
+- **Self-description in an arbitrary stream:** because the descriptor comes first, a receiver learns any device’s inputs and outputs from the stream itself, whatever carries it.
+- Per-transport details are under Implementation by transport.
+
+## Standard HID devices we look like
+
+Where a device can look like one of these, it does, and a device with several functions combines several collections (Appendices C and D).
+
+| Standard device | HID usage | Our devices that use it |
+|---|---|---|
+| Keyboard (boot) | Generic Desktop 0x01, Keyboard 0x06; Keyboard page 0x07 | Chordasaurus (chord and braille keys), Talker passing phrases up, sound input in keyboard mode, Sip-N-Puff by its key mapping |
+| Mouse (boot) | Generic Desktop 0x01, Mouse 0x02 | Eye and head trackers, the braille display’s joystick, Sip-N-Puff as a pointer, two sliders as a pointer |
+| Joystick or gamepad | Generic Desktop 0x01, Joystick 0x04 or Game Pad 0x05; Slider 0x36, Dial 0x37 | Sip-N-Puff for games, slider and dial controllers |
+| Braille display and braille keyboard | Braille page 0x41 | Chordasaurus (braille-keyboard collection beside its keyboard), the modular braille display[^9] (cells, routing keys, pan, rocker) |
+| Character display | Auxiliary Display page 0x14 | Small text screens as text terminals (Appendix C) |
+| Eye and head tracker | Eye and Head Trackers page 0x12 | UNO Q eye and head tracking[^10] |
+| Haptics | Haptics page 0x0E | Chordasaurus feedback (proposed, Appendix E) |
+| Battery | Generic Device Controls page 0x06, Battery Strength 0x20 | Battery devices (proposed, Appendix E) |
+| Assistive control | Generic Desktop 0x01, Assistive Control 0x10 | Candidate top-level collection. HUT 1.7 defines it as an application collection for a manual control or cursor device made of buttons or a pointing control (Appendix F) |
+
+Speech units have no HID class.
+
+## Discussion
+
+- **Identity and setup:** HID says what a device does, not who it is or how it is set up, so the unique ID, labels, layout and settings travel as records (Appendix A).
+- **Screen-reader support, as we found it (open for discussion, needs investigation):** Apple platforms read the Braille page from iOS 12 and macOS 10.14. NVDA reads it from 2021.3. Narrator supports HID braille displays over USB and Bluetooth, by Microsoft’s account of December 2026. Android’s TalkBack gained HID braille in 2025, first on the Galaxy S25 and then on Android 15 devices. The maker of JAWS has said it will support HID braille displays; we have not confirmed the version that does. BRLTTY has a generic HID braille driver in its source tree; the release that ships it is not confirmed. Eight years after the HID braille standard was announced, support still differs from platform to platform, which demonstrates the need for this standard and for testing against it. A keys-only braille descriptor still needs a test (Appendices A and H).
+- **No HID class yet:** speech output, emotion, overlay IDs and tactile arrays use records or the T command until a class fits (Appendices C and E).
+- **Small hosts:** small microcontroller hosts often have no general HID report-descriptor parser (our assessment, not surveyed); the fixed 8-byte OIR core gives them the eight standard actions without one (Appendix F).
+- **Many identical devices:** several units of one type on one host are told apart by unique ID and given roles by the host, not by a different key mapping in each unit. A user with many pneumatic switches is the test case, and the I2C block of four addresses is too small for it (Appendix E).
+- **The best standard first, then our own devices:** a standard should aim for the best design it can, and its authors then bring their own devices into line. For us that will be a new revision of devices that have not been mass-produced, each I2C device moving to the Qwiic and 5-pin interrupt pair, once this proposal has been through review; others may well improve it, so no boards are being changed yet. Where bringing an existing device into line is not feasible, the standard’s provisions for existing devices (polling over Qwiic, Tier 0) keep it usable, and the difference shows what the standard adds.
+- **Speech units and screen readers (open):** speech units have no HID class. Proposed for now: a speech unit identifies itself as a serial text device, over USB a CDC-ACM serial port and otherwise a UART, that speaks each UTF-8 line it receives, with the OIR T command on I2C. Its ? and ?? replies and its display record (kind 3, speech) say that it is a speech unit, so a host needs no vendor driver (HID-BASIS §4; Appendix C). A screen reader is host software, not a USB device, so it cannot itself be the class a speech unit names. A later HID route is worth studying, the one braille displays took: the USB-IF adopted a HID Braille Display page (0x41), developed by Microsoft, Apple and others, and screen readers have been adopting it one at a time (Screen-reader support, above). The page even carries Screen Reader Control (0x06) and Screen Reader Identifier (0x07) usages.[^11] A speech unit is the spoken counterpart of that braille display, so a speech page modeled on it, requested from the USB-IF, could one day make speech units plug and play in the same way. We need to understand how screen readers use the braille page, and what they expect of a speech synthesizer, more fully before committing to that; until then the serial text device is the proposal (HID-BASIS open point 18).
+- **What this is:** a proposal for a standard. A standard is a lot of work, and we do not know everything about USB; what we are good at is designing communication protocols. Input is welcome from everyone, especially USB, HID and protocol experts, through the [contact form on tssfaa.com](https://tssfaa.com/contact.html) or by email to [main@tssfaa.com](mailto:main@tssfaa.com).
+- **Safety scope:** by default, every device under this standard is not for safety-critical control. The standard was first aimed at open-source developers and makers, who do not have the resources to build such devices reasonably. We propose a later extension for devices that are intended for safety-critical control. It would require every part of the chain to meet FDA or other regulatory requirements, and its scope is beyond this paper. We are familiar with what that requires, and we will investigate a safety-critical subset or superset of this standard when it becomes meaningful. We also see the need for a compliance-grade standards document once this one has been reviewed, as resources and priorities allow (HID-BASIS §1 rule 11, open point 24).
+- **Privacy of the unique ID (open for discussion):** we propose that the unique ID is the microcontroller’s own ID, unchanged. It is permanent, and every host can read it, as the USB serial number among other places. So it can be used to recognize a device, and through it a person, from one host to the next. Implementers and users should know this. Whether to offer a derived or resettable ID is open (HID-BASIS §3, open point 20).
+- **Locked-down systems (open for discussion):** schools, clinics and workplaces often block USB drives and unknown devices, so a device cannot always be configured from the computer it is used with. The choices there are dedicated, isolated devices, or custom devices that work with several configuration channels. One example is an assistive-device configuration device with USB, I2C, SPI, Ethernet and other ports, used to retrieve, back up and update a device’s configuration and to download any logs this standard defines (open point 21).
+- **Log files (proposed, open for discussion):** the standard should define log files. Logs can be necessary for adjusting a device to its user and are useful for improving it. Logging that relates to how a device is used must be opt-in, or disclosed every time. The format should be human-readable, probably CSV, unless the device does not have the onboard storage for it; a device without enough room should add an EEPROM so that its logs can be human-readable (HID-BASIS §1 rule 12, open point 22).
+- **Standard profiles (open for discussion):** configuration IDs 0x4000 to 0x40FF are reserved for standard profiles, and none is defined yet. We do not want to build profiles into our current devices and then change them all as the standard is revised and amended, so the first profiles are up for discussion before any device adopts one (open point 23).
+- **Keyboard layout (open point):** HID already has usages for a keyboard’s physical layout and for a language tag, in the extended keyboard attributes on the Consumer page. We propose to use them where they fit before a layout record (0x0D) is defined; they are still to be checked against HUT 1.7 (HID-BASIS open point 7).
+
+## Related work
+
+Wherever possible this standard embraces existing standards instead of adding to them; what belongs on this list is open for discussion. ISO/IEC 13066 sets requirements for interoperability between information technology and assistive technology, centered on accessibility APIs, so it works at the level of software and the operating system, not of the wire. The closest precedent we have found is the General Input Device Emulating Interface (GIDEI) proposal from the Trace R&D Center: SerialKeys software followed it so that an AAC device could operate a computer through a serial port. Makers Making Change (Neil Squire Society) publishes open assistive input designs, among them the LipSync and the OpenAT joysticks, with USB HID and 3.5 mm outputs. Phone and tablet operating systems offer switch access (Android Switch Access, Apple Switch Control), which takes its switches as keyboard keys or switch-interface buttons (as we understand it; to verify). Each of these covers one link. None lets a device describe itself, on every interface it has, to a host that has never met it, which is the gap this proposal addresses (Appendix F, Formal and de facto standards; docs/related-standards.md in the repository).
+
+## Relation to ISO/IEEE 11073-20601
+
+This paper argues for standards in devices, so ignoring a standard that already exists in a neighboring field would be a disservice to that argument. IEEE 11073-20601 is that standard, and our reference is its 2026 edition, IEEE Std 11073-20601-2026. It carries measurements from personal health devices (agents such as scales, blood-pressure meters and glucose meters) to a manager, which passes them on to a health record ([Huang et al. 2020](https://doi.org/10.2196/22000)). It is not an input-device protocol, so this standard does not implement it and claims no conformance to it. It borrows one mechanism and keeps a few choices aligned, so that a device which later has to cross into 11073 conformance has nothing here to undo in its identifiers or in how hosts cache its description.
+
+- **Borrowed:** the device announces a 16-bit configuration ID. A host that already holds that device’s description starts at once; one that does not asks for it once and keeps it under the device’s unique ID and configuration ID (Appendix F). From the 2026 edition we also borrow the configuration change: a device that switches mode takes the matching configuration ID and tells the host, which reads the description again, as an 11073 agent releases with the reason configuration-changed and associates again with its new ID. A host that cannot use a configuration says so and the device may offer another, as the 11073 manager does with configuration-rejected, new in the 2026 edition (HID-BASIS §3).
+- **Kept aligned on purpose:** every configuration ID this standard uses lies in the 11073 extended range, 0x4000 to 0x7FFF, so a device keeps its ID when it crosses into 11073. Our standard profiles take 0x4000 to 0x40FF, device-specific IDs take 0x4100 to 0x7FFF, and 0x0000 is reserved. 11073 gives 0x0001 to 0x3FFF to its device specializations, 100 IDs each, and reserves 0x8000 to 0xFFFF, so we use neither (IEEE 11073-20601-2026, 7.4.3.6 and A.8). As 11073 requires, a device never reuses an ID for a different description. The unique ID is 64 bits, the size of the 11073 System-Id, but a System-Id must be an IEEE EUI-64 with an OUI from the IEEE Registration Authority (Table 3). A microcontroller’s unique ID is not one, so a device that needs 11073 conformance carries a registered EUI-64 in the same field.
+- **Not implemented:** the association procedure, the message encoding (MDER, which is big-endian; little-endian stays locked for everything except messages for 11073 compliance), the measurement object model, the nomenclature and the device specializations. A device that needs 11073 conformance adds these as a separate profile beside this standard.
+- **Where it is likely to matter:** a host that reports use or health observations into a health record, or a device that is also a health device (our assessment). That link sits upstream of the host, not between an input device and its host. 11073 names aging independently among its domains (1.3), which is where the Talker’s eldercare path would meet it.
+- **Our copy:** we bought IEEE Std 11073-20601-2026 (approved Sep 25, 2026, published Nov 13, 2026, a revision of the 2019 edition), because a paper about the need for standards should be checked against the one that already exists. It is our reference edition, licensed for our own use, and checking against it is our due diligence. This section was checked against it on Dec 19, 2026 (Appendix H).
+- **When you need your own copy:** to claim 11073 conformance, to build the health-record link above, or to check this section yourself. Nobody needs it to implement this standard.
+
+## Implementation by transport
+
+The core information is the same on every transport:
+
+1. The HID report descriptor: the announced inputs and outputs.
+2. Input reports: keys, buttons, axes, pointer.
+3. Output reports: braille cells, text, LEDs, haptics.
+4. Feature reports and records: unique ID, labels, layout, settings.
+5. An event signal (interrupt line or notification), so a device meant for events is not polled (Appendix C).
+
+How each transport wraps it:
+
+| Transport | Wrapper | Discovery and identity | Events | Status |
+|---|---|---|---|---|
+| USB | HID class | Enumeration; serial number = unique ID | Interrupt endpoint | Adopt |
+| Bluetooth LE | HID over GATT | Bonding; unique ID in the Device Information service | Notifications | Adopt; off by default (Appendix C) |
+| I2C | HID over I2C for operating-system hosts; OIR (H, G, O) for small hosts | The host scans the address block 0x64 to 0x67, and again on wake and when a device drops off (proposed); unique ID record | Optional interrupt pin on a 5-pin ESLOV connector beside the Qwiic port; polling over Qwiic is compliant | OIR draft; HID over I2C for built-in devices, since its host needs a devicetree or ACPI entry |
+| SPI | HID over SPI as the reference; the same records as I2C | Chip select | Interrupt line | To define |
+| UART or USB serial | Framed stream: H? for the descriptor, then reports with length, report ID and CRC-8; text ? and ?? lines | Point to point | The device sends unprompted | To define |
+| Ethernet and Wi-Fi | The same framed stream over TCP (proposed); USB/IP as a way to carry a USB HID device whole | Discovery by mDNS (proposed); unique ID in the stream | The device pushes reports | To define |
+| CAN | 8-byte frames, multi-frame for the descriptor | J1939-81 style address claim with the 64-bit unique ID in place of the NAME | Broadcast frames | To define |
+| 3.5 mm jack and digital lines | Contact closure or quadrature | None (Tier 0) | The line itself | Adopted |
+
+**One device, many transports.** A device such as Chordasaurus has USB, I2C, SPI, Ethernet, Bluetooth and Wi-Fi. Whichever interface is selected, it wraps the same descriptor and reports, and the receiving library hands the application the same objects, so the receiver works the same on every transport.
+
+**Test:** connect two devices, one acting as the host, and run the same session over each transport in turn. The descriptor the host reads and the reports it receives should match across transports. This becomes a conformance check on the HIL tester[^12] (Appendix D).
+
+## Appendix A: Carried into the standard (draft 0.2)
+
+| Dec 11 decision | Where it is now |
 |---|---|
 | Tiers 0, 1, 2; Tier 0 silent, no identification burst | HID-BASIS §2 |
 | Three roles: assistive device, host, tester | HID-BASIS §2 |
 | Phrases are keystrokes; Talker and Chordasaurus are hosts; OBF export | HID-BASIS §2 |
 | Mandatory 64-bit unique ID; USB serial number = unique ID; hosts match by ID, never name | HID-BASIS §3; DESCRIPTOR.md record 0x0A |
-| IEEE 11073-20601 configuration ID pattern (0x0001–0x3FFF standard, 0x4000–0x7FFF device) and host caching | HID-BASIS §3; DESCRIPTOR.md record 0x0C (caching now covers the HID descriptor too). Ranges moved on Dec 19, after reading IEEE 11073-20601-2026: our standard profiles take 0x4000–0x40FF, device-specific IDs 0x4100–0x7FFF, because 11073 gives 0x0001–0x3FFF to its own device specializations |
+| IEEE 11073-20601 configuration ID pattern (0x0001 to 0x3FFF standard, 0x4000 to 0x7FFF device) and host caching; ranges moved on Dec 19 to standard profiles 0x4000 to 0x40FF and device-specific 0x4100 to 0x7FFF | HID-BASIS §3; DESCRIPTOR.md record 0x0C (caching now covers the HID descriptor too) |
 | Little-endian locked (except 11073 compliance messages) | HID-BASIS §5 |
-| CRC-8 (0x07, SMBus PEC) on every record, seeded with the command byte; CAN uses its own CRC | HID-BASIS §5; OIR-I2C.md §8 (`H`, `G` replies) |
+| CRC-8 (0x07, SMBus PEC) on every record, seeded with the command byte; CAN uses its own CRC | HID-BASIS §5; OIR-I2C.md §8 (H, G replies) |
 | 32-byte single transfer for the primary configuration | HID-BASIS §5 (32-byte windows) |
-| Serial `?` and `??` lines | HID-BASIS §5; DESCRIPTOR.md §5 (now beside `H?`, `G`, `O`, `R`) |
+| Serial ? and ?? lines | HID-BASIS §5; DESCRIPTOR.md §5 (now beside H?, G, O, R) |
 | SPI: same records as I2C, mode 0, 1 MHz; HID over SPI as reference | HID-BASIS §1 rule 4 (to define) |
-| CAN: 8-byte pages, 29-bit IDs, J1939-81 address claim with the unique ID as NAME | HID-BASIS §1 rule 4 (to define) |
+| CAN: 8-byte pages, 29-bit IDs, J1939-81 style address claim with the 64-bit unique ID in place of the NAME | HID-BASIS §1 rule 4 (to define) |
 | Pull-ups installed as-is, removable; ten devices per bus; clock stretching ≤ 1 ms | HID-BASIS §6; OIR-I2C.md §3 |
-| I2C block 0x64–0x67; addressing by unique ID; automatic assignment deferred; one-at-a-time fallback; one scheme with CAN | unchanged in I2C-ADDRESSES.md; HID-BASIS §6 |
+| I2C block 0x64 to 0x67; addressing by unique ID; automatic assignment deferred; one-at-a-time fallback; one scheme with CAN | Unchanged in I2C-ADDRESSES.md; HID-BASIS §6 |
 | Assistive keyboards declare layout and key labels | HID-BASIS §4; DESCRIPTOR.md record 0x0D (to define) |
 | Braille: test a keys-only HID braille descriptor on VoiceOver; check NVDA and BRLTTY | HID-BASIS §4, open point 9 |
 | Assistive Control usage 0x10 as candidate top-level collection | HID-BASIS §4 |
 | Eye and head tracker page 0x12 confirmed | docs/device-inventory.md §1 |
 | Open points: events, STOP gap rule, configuration ID placement, framing | HID-BASIS §8 |
 
-## Superseded by the Dec 15 HID standard
+## Appendix B: Superseded by the Dec 15 HID standard
 
-| Dec 11 decision | replaced by |
+| Dec 11 decision | Replaced by |
 |---|---|
-| The Tier 2 configuration bundle (TLV records) is the device's self-description | The HID report descriptor is the main description; the records carry only what HID cannot say (HID-BASIS §1 rule 5, §3) |
+| The Tier 2 configuration bundle (TLV records) is the device’s self-description | The HID report descriptor is the main description; the records carry only what HID cannot say (HID-BASIS §1 rule 5, §3) |
 | Switches record: up to 16 logical switches, each with a default HID usage and label | Buttons and usages in the HID descriptor; labels stay in the gesture label record (DESCRIPTOR.md 0x04) |
 | Analog channels record: kind (raw, relative, absolute), signed, minimum, maximum, rate | HID descriptor items: usage, logical minimum and maximum, relative or absolute flag; raw values with no usage are open point 10 |
-| Analog page letter V on OIR (moved from A) | HID input reports read with `G` carry analog values; no separate analog page |
-| Where to put switches beyond the eight actions in the OIR report (open point 7) | HID input reports read with `G`; the 8-byte core keeps the eight actions |
+| Analog page letter V on OIR (moved from A) | HID input reports read with G carry analog values; no separate analog page |
+| Where to put switches beyond the eight actions in the OIR report (item 7 of the Dec 11 list) | HID input reports read with G; the 8-byte core keeps the eight actions |
 | HID over I2C only for a device inside a PC or single-board computer; the UNO Q microcontroller reads OIR | HID over I2C offered to any OS host, including UNO Q hosts and the braille kit; small hosts still use OIR (HID-BASIS §1 rules 4, 7) |
 | Chordasaurus sends a HID keyboard by default, Braille page 0x41 only as an optional upstream profile | Boot keyboard plus a Braille-page braille-keyboard collection beside it (HID-BASIS §4); the VoiceOver test is carried |
-| UART: `??` returns the whole description as the way to learn a device | `H?` returns the HID descriptor; `??` returns only the records |
+| UART: ?? returns the whole description as the way to learn a device | H? returns the HID descriptor; ?? returns only the records |
 
-Still open from this review and not yet placed: the COBS binary option for UART, the
-address pool beyond four addresses (open point 13), and the assign command's format (open
-point 14). These are listed in HID-BASIS §8 and I2C-ADDRESSES.md.
+Still open from this review and not yet placed: the COBS binary option for UART, the address pool beyond four addresses and the assign command’s format (items 13 and 14 of the Dec 11 list in Appendix F). COBS is HID-BASIS open point 8; the two address questions are in I2C-ADDRESSES.md §5 and §6.
 
-## Added from the braille display work (Dec 15 to 17)
+## Appendix C: Added from the braille display work (Dec 15 to 17)
 
-The modular braille display (open_braille_display_pcb) was the first device designed under
-the HID standard, and the first output device. What it added to the standard:
+The modular braille display (open_braille_display_pcb) was the first device designed under the HID standard, and the first output device. What it added to the standard:
 
 | Insight | Where it is now |
 |---|---|
@@ -64,15 +185,15 @@ the HID standard, and the first output device. What it added to the standard:
 | Text terminal class: braille displays (Braille page 0x41: cells, routing keys, pan, rocker, joystick controls), character displays (Auxiliary Display page 0x14), speech units (serial and `T`) | HID-BASIS §4, Text terminals |
 | Navigation mode (screen reader attached) and input mode (arrows, Enter, mouse) for the same controls | HID-BASIS §4; open point 12 |
 | Profile bit 6 Text terminal; records 0x0E display and 0x0F positions (segments only as optional detail) | DESCRIPTOR.md §2.2, §3 |
-| OIR: core flag bit 6 output busy; info block byte 5 bit 4 text output; optional `T` | OIR-I2C.md §4, §8 |
+| OIR: core flag bit 6 output busy; info block byte 5 bit 4 text output; optional `T` command | OIR-I2C.md §4, §8 |
 | Devices meant for events are wired first; BLE HID three-state, off by default | HID-BASIS §1 rule 8 |
-| HID over I2C needs an interrupt line, which STEMMA QT lacks; the braille kit puts it on its 2×5 host header | HID-BASIS open point 3 |
-| Inventory of our 16 repositories against existing HID standards, and the compliance pull requests to open after review | docs/device-inventory.md |
-| Report ID numbering across devices (1–9 class collections, 0x10–0x12 description) | HID-BASIS open point 14 |
+| HID over I2C needs an interrupt line, which STEMMA QT lacks; the braille kit puts it on its 2x5 host header (settled on Dec 19: every I2C device adds a 5-pin ESLOV connector with the interrupt beside its Qwiic port, HID-BASIS §6) | HID-BASIS open point 3 |
+| Inventory of our repositories (18 on Dec 19, 2026, and growing, on some days daily) against existing HID standards, and the compliance pull requests to open after review | docs/device-inventory.md |
+| Report ID numbering across devices (1 to 9 class collections, 0x10 to 0x12 description) | HID-BASIS open point 14 |
 
-## Added from the slider input work (Dec 16 to 17)
+## Appendix D: Added from the slider input work (Dec 16 to 17)
 
-The slider input idea (Dec 16 and 17) adds a new kind of device: a position control, prototyped from a spare of the slider CAN simulator built for the Jay Leno 1914 Detroit Electric dash bring-up, paired with a big button, a rubber chicken or a Sip-N-Puff to replace a mouse or joystick. What it added to the standard:
+The slider input idea (Dec 16 and 17) adds a new kind of device: a position control, prototyped from the Slider Board[^13], the slider CAN simulator built for the Jay Leno 1914 Detroit Electric dash bring-up, paired with a big button, a rubber chicken or a Sip-N-Puff to replace a mouse or joystick. What it added to the standard:
 
 | Insight | Where it is now |
 |---|---|
@@ -83,9 +204,41 @@ The slider input idea (Dec 16 and 17) adds a new kind of device: a position cont
 | Hosts compose one control from several devices (axis from a slider, click from a switch), matched by unique ID; a device can compose for itself with a 3.5 mm switch input jack | HID-BASIS §2; DESCRIPTOR.md record 0x08 bit 7 (proposed); open point 17 |
 | Input method bit 11, slider or dial | DESCRIPTOR.md record 0x03 (proposed) |
 | The tester sends synthetic input traces (tremor, jerk, drift) to test host filtering and commit logic | HID-BASIS §2; docs/device-inventory.md (Magic-Debugging-Device) |
-| The slider controller as the first one-axis device; its vehicle CAN messages are not this standard's CAN framing | docs/device-inventory.md §2 |
+| The Slider Board as the first one-axis device; its vehicle CAN messages are not this standard’s CAN framing | docs/device-inventory.md §2 |
 
-## Bottom line
+## Appendix E: Proposed from other projects (Dec 17 scan)
+
+A scan on Dec 17 of the saved notes from the other project chats (memory and project notes, not the chats themselves) for insights and examples the standard does not cover yet. None of these is in the repository; each is a proposal for review. The last three rows were added on Dec 18 from the owner’s notes on the Sip-N-Puff. Every row follows the black-box rule (HID-BASIS §1 rule 3): each device resolves its own input and output internally and presents an easily integrated, ideally existing, standard device with announced inputs and outputs. Where a row conflicts with the Dec 16 and later decisions above, those decisions win.
+
+| Insight | Proposed for |
+|---|---|
+| Chord schemes stay inside the device. Ordered Chords (key order, keys held while traversing), Perkins Chords and any hybrid are resolved by the device, which presents a standard keyboard, plus the Braille-page braille-keyboard collection, with announced keys. Chord order and hold state never reach the standard. (From: Chordasaurus chord-tree testing (Ordered and Perkins Chords).) | HID-BASIS §1 rule 3, black box; nothing added to open point 1 |
+| Single-switch timing gestures (press, double press, press-and-hold, release; T-Rex Talker: short press speaks, long press drills) are interpreted on the device, as the slider’s commit is, and leave it as standard actions or keys; the timing thresholds are device settings. Only a Tier 0 contact closure, which has no logic, leaves timing to the host. (From: Rubber Chicken Challenge[^14]; T-Rex Talker.) | HID-BASIS §1 rule 3; §4 device settings |
+| Standard profiles from real layouts: 4x2 buttons + encoder, 3x2 + encoder, encoder only, touch, touch + encoders, four corners + Back + Home + encoder. Candidates for the first standard configuration IDs (0x4000 to 0x40FF), and the basis of Categorically Obvious[^15]’s “try before you buy” button set. (From: T-Rex Talker control layouts; Categorically Obvious.) | HID-BASIS §3, standard profiles |
+| One device, two identities by mode. The sound input device is either a keyboard (matched patterns, such as a pitched whistle, become keys) or analog channels from its DSP (volume, pitch). This generalizes mouse-or-joystick: a device setting picks which class collection the descriptor carries. (From: audio_as_input[^16].) | HID-BASIS §1 rule 6; open point 13 |
+| Sound features as analog values: volume and dominant frequency need usages and units. The HUT 1.7 page list has no audio-analysis page; the nearest are the Sensors page (0x20) and the Consumer page volume controls, so pitch needs a vendor usage or a Sensors-page mapping (Sensors page not read in full). (From: audio_as_input.) | Open point 10, raw values |
+| Output acknowledgment. The Watch sends phrase IDs to the phone and needs a STARTED acknowledgment because a missed alert is a safety problem. It falls back in three tiers (phone speech, watch alert and display, display only), with BLE HID keyboard as the zero-install fallback. Text terminals and speech units should acknowledge output (started, done, failed), beyond the busy flag. (From: T-Rex Talker Watch[^17].) | HID-BASIS §4 Text terminals; OIR flag bit 6 |
+| First speech units: the ElderCare speech co-processor[^18] (RP2350, eSpeak-ng and neural TTS; the main processor streams recorded clips over I2S; the co-processor owns the amplifier) and the ESP32-S3/P4 Piper speech add-on[^19]. Stated target: 2 s from power to speech. (From: ElderCare speech co-processor; Esp32_p4_TTS.) | HID-BASIS §4, speech units |
+| Emotion with the message: a phrase may carry an emotion, for a body-language robot or emotion images on screens. Proposed: an optional emotion field on text-terminal output and on Tier 2 phrase events; plain keyboards drop it. (From: Emotion in Motion (Emotisaurus)[^20]; emotion-in-AAC proposal.) | HID-BASIS §4; new open point |
+| Overlay ID. ToF picture boards carry a QR code that names the board and loads its cell-to-picture map. A device whose labels depend on a printed overlay or keyguard should report an overlay ID, so the host loads the right labels. (From: ToF picture-board concept.) | DESCRIPTOR.md record 0x04; new open point |
+| Identity without a microcontroller. Every MDD PCB has an ID EEPROM spot, and the Fruit Jam daughterboard[^21] notes proposed one too. Daughterboards and passive accessories can carry their unique ID and records in an EEPROM, as Raspberry Pi HATs do. (From: MDD; FruitJam2AssitiveIO notes.) | HID-BASIS §3; DESCRIPTOR.md |
+| Quadrature is Tier 0 too. The Sip-N-Puff turns breath into rotary-encoder and button signals for the Talker and the XAC, and its XAC jacks go on a snap-off strip. Tier 0 legacy outputs include encoder emulation, not only closures. (From: Sip-N-Puff.) | Tiers of conformance, Tier 0 |
+| Both sides of the bus. The Sip-N-Puff gets an I2C target port beside its controller port (“I2C in and out”), and the Talker MVP[^22] an I2C output. A device that is also a host needs a second port, or a rule for being controller and target on one bus. (From: Sip-N-Puff; Talker MVP.) | HID-BASIS §2 roles; I2C bus electrical |
+| Swap the input, keep the user. T-Rex Talker Adaptive[^23] keeps one core unit through the whole progression, with inputs plugging in, because each step down must not feel like starting over. The host keeps phrases and settings when the input device changes and maps the new one by profile. (From: T-Rex Talker Adaptive (ElderCare, ALS).) | HID-BASIS §2 composition; goal statement |
+| Battery and sleep. The Watch, Chordasaurus, the Talker MVP and the Sip-N-Puff run on batteries with deep sleep and wake pins. The standard has no battery level (Generic Device Controls page 0x06, Battery Strength 0x20) and no wake rule (the interrupt line doubles as wake; host polling keeps a device awake). (From: Talker Watch; Chordasaurus (braille keypad v2 notes); Sip-N-Puff MVP; merged AssistiveBase board.) | HID-BASIS §1 rule 8; new open point |
+| Fail safe on stale input. A powered chair driven by a Sip-N-Puff or joystick must treat lost or stale input as neutral, with parents choosing the supervision setup. Proposed: a heartbeat or report age from the device, and a host rule to fail safe. (From: MakeGood power chair[^24].) | New open point; Gotchas |
+| Haptics as output. Chordasaurus has programmable haptic feedback and a training mode. Host-commanded haptics could use the HID Haptics page (0x0E) beside the feedback record. (From: Chordasaurus, v2 notes and training mode.) | DESCRIPTOR.md feedback record; HID-BASIS §4 |
+| Tactile arrays: the planned servo pin-array display, built from modules joined edge to edge, is an output class beyond braille cells. Like the braille segments, it reports module count and geometry and hides the servos. (From: Tactile visualizer idea.) | HID-BASIS §4, future class |
+| Out of scope, noted. StimMesh (a masterless nRF24 mesh between stim devices) has no host, so device-to-device play sits outside this standard. Smart-home and printer control (Home Assistant and MQTT, Snapmaker U1 voice) are host applications, not device interfaces. (From: StimMesh; smart home; Snapmaker U1.) | Orphan concepts |
+| Standard default, custom mapping as the fallback. Over USB the Sip-N-Puff is set by a text file on the device to send HID keyboard keys, mouse actions or both, so a host that knows nothing about assistive devices sees an ordinary keyboard or mouse. Proposed: every device ships presenting the standard profile for its type, and the user-editable mapping to other standard devices is kept as an enhancement for hosts that do not follow the standard. The Sip-N-Puff’s default usages for sip and puff are still to be chosen. (From: owner, Dec 18; Sip-N-Puff.) | HID-BASIS §3, standard profiles; §4 device settings |
+| Several identical devices on one host. Two Sip-N-Puffs on one host are told apart today by giving each unit different keys in its text file. An application receives every keyboard as one stream of keys, so it cannot tell which unit sent a key (our assessment). Under the standard, identical units present the same default, and the host tells them apart by unique ID and gives each a role and a label, with no per-unit setup. For a host that does not follow the standard, the per-unit mapping stays, or a host-role device such as the Talker reads the units and presents one keyboard upstream. (From: owner, Dec 18; Sip-N-Puff.) | Unique ID and labels (Appendix A); role assignment in the host library; new open point |
+| Many pneumatic switches. The same pressure unit behind a bellows or air cushion, in place of the mouth tube, becomes a soft switch placed wherever the user can press it, and one user may have many. The standard has to hold up with many identical units. The I2C block has four addresses (0x64 to 0x67) against ten devices per bus, so this case needs the deferred automatic assignment by unique ID. A device carries up to 16 logical switches as proposed, so many switches can also be one multi-channel device. Many identical units on one hub or bus becomes a conformance test on the HIL tester. (From: owner, Dec 18; Sip-N-Puff.) | Address pool and address assignment (Appendix F, To be reviewed); HIL conformance tests |
+
+## Appendix F: The Dec 11 review (draft 2)
+
+The review as it stood on Dec 11, kept as the record behind the standard. Appendices A and B say which of its decisions were carried into HID-BASIS.md and which were superseded.
+
+### Bottom line
 
 No existing standard lets an assistive device describe itself to a host it has never met, over every common interface. So we adopt the existing standards at each edge and define one umbrella, the **Open Input Electronic Signaling Standards** (repository: mkadie/Standards-For-Assistive-Devices), that carries the same meaning and the same self-description over USB, Bluetooth LE, I2C, SPI, UART and CAN.
 
@@ -95,11 +248,11 @@ No existing standard lets an assistive device describe itself to a host it has n
 - **Identity:** every assistive device has a 64-bit unique ID. An address is only a mailbox that can change, as in SAE J1939.
 - **Wire rules:** little-endian everywhere, CRC-8 (the SMBus PEC polynomial) on every record, and on I2C the address block 0x64 to 0x67 with default 0x64.
 - **Contact closures (3.5 mm jack, digital I/O):** Tier 0. They carry no identity, by design, so the Xbox Adaptive Controller (XAC) and switch interfaces keep working.
-- **Formal accessibility standards:** none to implement. Every part of ISO/IEC 24752 is withdrawn, ISO 9999 is a classification, and IEEE 11073 is a pattern to follow rather than a protocol to implement.
+- **Formal accessibility standards:** none to implement. Parts 1 to 6 of ISO/IEC 24752 are withdrawn and only Part 8 (2018) is still current, ISO 9999 is a classification, and IEEE 11073 is a pattern to follow rather than a protocol to implement.
 
-## Roles
+### Roles
 
-Every product in the ecosystem has exactly one of three roles.
+Every product in the ecosystem has one of three roles at a time.
 
 | Role | What it is | Examples |
 |---|---|---|
@@ -107,7 +260,7 @@ Every product in the ecosystem has exactly one of three roles.
 | Host | Uses assistive devices and gets a reference library. May pass input up to a further host, acting as an assistive device to it. | T-Rex Talker, Chordasaurus, UNO Q, Ventuno Q, Tufty badge, PC |
 | Tester | Neither device nor host. Runs the host software to plug assistive devices in and verify them against the standard. | HIL tester (MDD) |
 
-## Tiers of conformance
+### Tiers of conformance
 
 A host gets as much as the interface can carry, and never less than Tier 0.
 
@@ -119,22 +272,19 @@ A host gets as much as the interface can carry, and never less than Tier 0.
 
 We looked at sending an identification burst over the digital lines at power-up. It is rejected: an XAC or switch interface would read the burst as presses. Tier 0 stays silent, and identification travels only on a data port. A device that has both offers its closures as a legacy output beside the data port.
 
-## How IEEE 11073 fits
+### How IEEE 11073 fits
 
-IEEE Std 11073-20601-2026 (the Optimized Exchange Protocol; approved Sep 25, 2026, published Nov 13, 2026, a revision of the 2019 edition; our reference edition, purchased Dec 19, 2026) is the application profile for personal health devices. Its domain is health telemetry such as scales and glucose meters, and its ASN.1 encoding and object model are too heavy for a CircuitPython target. Its connection model solves our exact problem, so we adopt the pattern and cite the standard.
+IEEE Std 11073-20601-2026 (the Optimized Exchange Protocol, our reference edition; it revises the 2019 edition that ISO/IEEE 11073-20601:2022 adopted) is the application profile for personal health devices. Its domain is health telemetry such as scales and glucose meters, and its ASN.1 encoding and object model are too heavy for a CircuitPython target. Its connection model solves our exact problem, so we adopt the pattern and cite the standard.
 
 - **Agent and manager** are our assistive device and host.
-- **Standard and extended configurations.** In 11073-20601 the agent names a configuration ID when it connects. A manager that recognises the ID starts at once; one that does not has the agent send its configuration report first, then keeps it. Standard configuration IDs (0x0001 to 0x3FFF) are fixed by the 11073-104zz device specializations, 100 IDs each, and the unused ones are reserved; extended ones (0x4000 to 0x7FFF) are chosen by the device and must never be reused for a different configuration. 0x0000 is the manager's response and 0x8000 to 0xFFFF are reserved (clauses 7.4.3.6 and A.8).
-- **What we take:** a 16-bit configuration ID, every value inside the 11073 extended range so a device that later needs 11073 conformance keeps it as it is. IDs 0x4000 to 0x40FF are standard profiles published here (one switch, two switch, four-way, pointer, keys). IDs 0x4100 to 0x7FFF are device-specific and change whenever the bundle changes. 0x0000 is reserved. The host caches each bundle under the device's unique ID and configuration ID, as 11073 lets a manager tell extended configurations apart by System-Id or by manufacturer, model and serial number.
-- **Configuration change (from the 2026 edition):** an agent whose configuration changes releases with the reason configuration-changed and associates again with its new ID; a manager that cannot use a configuration releases with configuration-rejected (new in 2026) and the agent may offer another. We take the same pattern for mode switches (HID-BASIS §3).
-- **Unique ID and System-Id:** the 11073 System-Id is 64 bits but must be an IEEE EUI-64 with an OUI from the IEEE Registration Authority. Our unique ID, taken from the microcontroller, is not one; a device that needs 11073 conformance carries a registered EUI-64 in the same field.
-- **Byte order:** the 11073 encoding (MDER) is big-endian only; little-endian stays locked for everything except messages for 11073 compliance (owner, Dec 19).
+- **Standard and extended configurations.** In 11073-20601 the agent names a configuration ID when it connects. A manager that recognizes the ID starts at once; one that does not has the agent send its configuration report first, then keeps it. Standard configuration IDs (0x0001 to 0x3FFF) are fixed by the 11073-104zz device specializations, 100 IDs each; extended ones (0x4000 to 0x7FFF) are chosen by the device and never reused for a different configuration.
+- **What we take:** a 16-bit configuration ID, every value inside the 11073 extended range. IDs 0x4000 to 0x40FF are standard profiles published here (one switch, two switch, four-way, pointer, keys). IDs 0x4100 to 0x7FFF are device-specific and change whenever the bundle changes. The host caches each bundle under the device’s unique ID and configuration ID.
 - **What we leave out:** the MDER encoding, the object model and nomenclature codes, and the association state machine.
-- **Related:** ISO/IEEE 11073-10471:2024 (independent living activity hub) normalises binary sensors, including a personal emergency response button, for a manager. It is the nearest 11073 relative of a switch, but it is for monitoring, not input. Reference only.
+- **Related:** ISO/IEEE 11073-10471:2024 (independent living activity hub) normalizes binary sensors, including a personal emergency response button, for a manager. It is the nearest 11073 relative of a switch, but it is for monitoring, not input. Reference only.
 
-11073 documents are sold by ISO and IEEE. This standard cites them and copies none of their text. The owner holds a licensed copy of IEEE Std 11073-20601-2026 for due diligence; anyone claiming 11073 conformance needs their own copy.
+11073 documents are sold by ISO and IEEE. This standard cites them and copies none of their text.
 
-## One meaning, every interface
+### One meaning, every interface
 
 The same records travel on every interface; only the framing changes.
 
@@ -150,80 +300,80 @@ The same records travel on every interface; only the framing changes.
 
 **Example, Sip-N-Puff to UNO Q.** The host library hands the application the same objects in every case: switches, analog channels and the description.
 
-- **USB:** the UNO Q's Linux side sees a keyboard at once (Tier 1). The library reads the feature reports through hidraw for Tier 2.
-- **I2C:** the UNO Q's microcontroller (STM32U585) checks 0x64 to 0x67, reads the core report, then the description, and passes the input to the Linux side over the board's MCU-to-Linux link.
+- **USB:** the UNO Q’s Linux side sees a keyboard at once (Tier 1). The library reads the feature reports through hidraw for Tier 2.
+- **I2C:** the UNO Q’s microcontroller (STM32U585) checks 0x64 to 0x67, reads the core report, then the description, and passes the input to the Linux side over the board’s MCU-to-Linux link.
 - **SPI:** the same calls, with a chip-select pin in place of the address.
 
-## The core input model
+### The core input model
 
 Every core input reduces to N logical switches plus a few analog values, all expressed as integers.
 
 - **Standard actions:** the eight OIR actions (UP, DOWN, LEFT, RIGHT, SELECT, BACK, HOME, AUX), each defined by its USB HID usage in MAPPING.md. A host that knows only these works with every assistive device.
-- **Logical switches:** proposed up to 16 per device. Chordasaurus's keys need 9 (dots 1 to 8 and space). The bundle gives each switch its default HID usage and a label, so a host can map it without knowing the device.
+- **Logical switches:** proposed up to 16 per device. Chordasaurus’s keys need 9 (dots 1 to 8 and space). The bundle gives each switch its default HID usage and a label, so a host can map it without knowing the device.
 - **Analog channels:** 8-bit or 16-bit integers. Each channel declares its kind in the bundle: raw (a direct input such as breath pressure), relative (mouse counts), or absolute screen coordinates (with the screen width and height). It also declares signed or unsigned, minimum, maximum and update rate.
 - **Phrases:** a phrase is a series of keystrokes, which are switch events mapped to keys. The Talker and Chordasaurus are hosts that build phrases and can send them up to another host as a keyboard or as Tier 2 key events.
 - **Content files:** Talker phrase sets also export as Open Board Format (.obf and .obz) so other AAC apps can open them. OBF is a de facto file format, not a wire protocol.
 
-### Configuration bundle (Tier 2)
+#### Configuration bundle (Tier 2)
 
 The bundle is the DESCRIPTOR.md record list (type, length, value; unknown types skipped) with these records added.
 
 | Record | Size | Content |
 |---|---|---|
-| Configuration ID (new) | 2 bytes | 0x4000 to 0x40FF standard profile, 0x4100 to 0x7FFF device-specific, 0x0000 reserved (IEEE 11073-20601 pattern; ranges as moved on Dec 19) |
-| Unique ID (exists as 0x0A, becomes mandatory) | 8 bytes | 64-bit ID from the microcontroller's unique ID; the same value is the USB serial number |
+| Configuration ID (new) | 2 bytes | 0x4000 to 0x40FF standard profile, 0x4100 to 0x7FFF device-specific, 0x0000 reserved (IEEE 11073-20601 pattern) |
+| Unique ID (exists as 0x0A, becomes mandatory) | 8 bytes | 64-bit ID from the microcontroller’s unique ID; the same value is the USB serial number |
 | Switches (new) | 1 + 5 bytes per switch | Count N; for each switch the default HID usage page and usage ID (2 + 2 bytes), then a 1-byte label index |
 | Analog channels (new) | 8 bytes per channel, 12 with screen size | Width (8 or 16), signed flag, kind (raw, relative, absolute screen), minimum, maximum, update rate; screen width and height for absolute |
 | Keyboard layout (new) | 2 bytes | The layout the keycaps are printed for, for assistive keyboards |
 | Existing records | as defined | Name, profiles, input methods, gesture labels, pointer, keys, feedback, interfaces, IDs, configuration hint |
 
-## Wire rules for every interface
+### Wire rules for every interface
 
 - **Byte order:** little-endian for every multi-byte integer, locked, with no flag, except messages sent for compliance with IEEE 11073-20601, which use its MDER encoding and so are big-endian. Bit 0 is the least significant bit, and bitmaps start at bit 0 of the first byte. This matches USB HID, the OIR draft, J1939 data fields, and the RP2350, MSPM0 and STM32 microcontrollers.
 - **CRC-8:** polynomial 0x07, initial value 0 (the SMBus PEC), already used by OIR and DESCRIPTOR.md. Check value: the CRC of the ASCII string 123456789 is 0xF4. Proposed: start the CRC with the page or command byte the host asked for, so a reply from the wrong page fails the check.
-- **CAN exception:** a classic CAN frame's 8 data bytes are full, so CAN's own CRC stands in for CRC-8 there.
+- **CAN exception:** a classic CAN frame’s 8 data bytes are full, so CAN’s own CRC stands in for CRC-8 there.
 - **Integers only:** no floating point on the wire.
 - **Configuration packet:** one standardized packet on every protocol, little-endian, length still to be fixed. Plan: keep the primary configuration within one 32-byte I2C transfer (the classic Arduino AVR Wire buffer and the SMBus 2.0 block limit), so no protocol has to split it; anything longer goes in the optional records. Classic CAN (8-byte frames) and Bluetooth LE before MTU negotiation (20-byte payloads) still have to split it.
 
-## Addressing: the unique ID is the identity, the address is a mailbox
+### Addressing: the unique ID is the identity, the address is a mailbox
 
 As in J1939, a device is known by its 64-bit ID and its address may change. A host keeps a table from unique ID to address and refers to assistive devices by ID.
 
 - **I2C:** block 0x64 to 0x67, default 0x64 (owner decision, Dec 4, 2026, in I2C-ADDRESSES.md). Up to four devices by hardware jumpers, or any legal address set by the host with the A command (unlock key, inverse, CRC-8; armed for 10 s after power-up or while the user holds an input). The device shows its address at power-up.
 - **Automatic assignment on I2C (set and forget):** proposed, pending approval. An unassigned device answers at the default address 0x64 with its 64-bit unique ID and a CRC-8. The host sends the new address in a command that repeats that ID, so only the device with that ID takes it. The device stores the address in non-volatile memory and keeps it from then on, and the host keeps a lookup table from ID to address. This is the J1939 commanded-address idea carried over to I2C.
-- **Collisions:** I2C arbitration is defined only between controllers. Targets that answer the same read at the same time are not arbitrated: the open-drain bus delivers the bitwise AND of their bytes, and no target notices. So the host detects it. The CRC-8 fails on about 255 of 256 collisions; when it passes, the ID read is either one device's real ID (assigned correctly) or matches no device (the command is ignored and the host retries). After a failed assignment, each unassigned device switches its target off for a delay derived from its unique ID before answering again, so the devices separate. Several timing methods based on serial numbers, from earlier work, are candidates; they will be written up, codified and tested only if the standard advances and dynamic IDs on I2C are approved. SMBus ARP instead has each target watch SDA while it sends and drop out when it loses a bit, which needs hardware support that CircuitPython's I2CTarget does not expose (to verify).
+- **Collisions:** I2C arbitration is defined only between controllers. Targets that answer the same read at the same time are not arbitrated: the open-drain bus delivers the bitwise AND of their bytes, and no target notices. So the host detects it. The CRC-8 fails on about 255 of 256 collisions; when it passes, the ID read is either one device’s real ID (assigned correctly) or matches no device (the command is ignored and the host retries). After a failed assignment, each unassigned device switches its target off for a delay derived from its unique ID before answering again, so the devices separate. Several timing methods based on serial numbers, from earlier work, are candidates; they will be written up, codified and tested only if the standard advances and dynamic IDs on I2C are approved. SMBus ARP instead has each target watch SDA while it sends and drop out when it loses a bit, which needs hardware support that CircuitPython’s I2CTarget API does not offer (its documentation lists no arbitration or ARP support).
 - **One at a time:** the alternative to dynamic IDs. A device gets its address before it joins a multi-device bus: it is plugged in alone, given its address (A command or identify-by-pressing), and keeps it. In systems that mix SPI, USB, UART and CAN this may be the better choice.
-- **CAN:** J1939-81 style address claim with the unique ID as the NAME; the lower NAME keeps the address. CAN shares the address problem with I2C, so both use one scheme: the same unique ID, the same commanded-address idea and the same one-at-a-time fallback.
-- **USB:** the host's enumeration assigns the address. The serial-number string is the unique ID, so two Sip-N-Puffs on one hub for the Rubber Chicken Challenge stay apart (udev rules by serial number).
+- **CAN:** J1939-81 style address claim with the unique ID as the NAME; the lower NAME keeps the address. A true J1939 NAME has assigned fields (an 11-bit manufacturer code, a 21-bit identity number and function fields), so this borrows the mechanism and does not claim J1939 conformance. CAN shares the address problem with I2C, so both use one scheme: the same unique ID, the same commanded-address idea and the same one-at-a-time fallback.
+- **USB:** the host’s enumeration assigns the address. The serial-number string is the unique ID, so two Sip-N-Puffs on one hub for the Rubber Chicken Challenge stay apart (udev rules by serial number).
 - **SPI and UART:** chip select is the mailbox on SPI; UART is point to point.
 
-## I2C bus electrical
+### I2C bus electrical
 
 Follow the existing Qwiic and STEMMA QT practice from Adafruit and SparkFun rather than invent a rule.
 
-- **Connector and speed:** JST-SH 4-pin (GND, 3.3 V, SDA, SCL), 3.3 V logic, 100 kHz default.
-- **Pull-ups:** every assistive device installs its pull-ups as-is (Adafruit typically uses 10 kΩ), on a cut jumper or solder bridge so they are easy to remove if needed. At 3.3 V the combined pull-up must stay above about 970 Ω (the I2C specification's 3 mA sink current at 0.4 V), so ten 10 kΩ boards on one bus is the limit, and ten assistive devices on one bus is plenty. For 100 kHz rise time the combined value must also stay below about 11.8 kΩ at 100 pF of bus capacitance, 5.9 kΩ at 200 pF, or 2.95 kΩ at 400 pF, so one 10 kΩ board alone suits only short cables.
+- **Connector and speed:** JST-SH 4-pin (GND, 3.3 V, SDA, SCL), 3.3 V logic, 100 kHz default. Qwiic fixes 3.3 V; STEMMA QT allows 3 to 5 V on power and logic, so a device must tolerate 5 V on a STEMMA QT port or be marked 3.3 V only.
+- **Pull-ups:** every assistive device installs its pull-ups as-is (Adafruit breakouts such as the TMP119 board carry 10 kΩ), on a cut jumper or solder bridge so they are easy to remove if needed. At 3.3 V the combined pull-up must stay above about 970 Ω (the I2C specification’s 3 mA sink current at 0.4 V), so ten 10 kΩ boards on one bus is the limit, and ten assistive devices on one bus is plenty. For 100 kHz rise time the combined value must also stay below about 11.8 kΩ at 100 pF of bus capacitance, 5.9 kΩ at 200 pF, or 2.95 kΩ at 400 pF, so one 10 kΩ board alone suits only short cables.
 - **Decision:** OIR-I2C.md section 3 (a device adds no pull-ups) changes to match: install as-is, removable.
 
-## Host side
+### Host side
 
-### HID keyboards send key positions
+#### HID keyboards send key positions
 
-A USB HID keyboard reports usage IDs, which name key positions as labelled on a US layout. The host's layout setting turns positions into characters. The HID descriptor has a country-code byte, but keyboards usually send 0. So an assistive keyboard plugged into a host set to another layout types the wrong characters, and its user may have to relearn it.
+A USB HID keyboard reports usage IDs, which name key positions as labeled on a US layout. The host’s layout setting turns positions into characters. The HID descriptor has a country-code byte, but keyboards usually send 0. (Added Dec 19: HID also has extended keyboard attribute usages, for the physical layout and a language tag, on the Consumer page; this review missed them. See Discussion, Keyboard layout.) So an assistive keyboard plugged into a host set to another layout types the wrong characters, and its user may have to relearn it.
 
 - **Proposed rule:** an assistive keyboard follows this standard too. Its Tier 2 bundle declares its layout and key labels, so our hosts map each key by meaning.
 - **Plain HID keyboards** stay Tier 1. The host maps them with a layout the user chooses.
-- **Upstream:** when our host types phrases into a PC as a keyboard, it needs the PC's layout as a setting.
+- **Upstream:** when our host types phrases into a PC as a keyboard, it needs the PC’s layout as a setting.
 
-### Chordasaurus and braille, re-evaluated
+#### Chordasaurus and braille, re-evaluated
 
-Chordasaurus is a host. Its own chord keys are a core input of 9 logical switches. It translates chords itself and sends keystrokes upstream as a HID keyboard by default. The HID Braille page (0x41) becomes an optional upstream profile for screen-reader users: VoiceOver then does the translation, but only while VoiceOver is running, and a keys-only descriptor with no braille cells still needs a test. NVDA and BRLTTY also implement HID braille, as far as we know (to verify).
+Chordasaurus is a host. Its own chord keys are a core input of 9 logical switches. It translates chords itself and sends keystrokes upstream as a HID keyboard by default. The HID Braille page (0x41) becomes an optional upstream profile for screen-reader users: VoiceOver then does the translation, but only while VoiceOver is running, and a keys-only descriptor with no braille cells still needs a test. NVDA has supported the HID Braille specification since version 2021.3. The BRLTTY source tree has a generic HID braille driver; the release that ships it is not confirmed.
 
-### HID Assistive Control usage
+#### HID Assistive Control usage
 
-The HID Usage Tables list Generic Desktop usage 0x10, Assistive Control. It is a candidate for the top-level collection of a Tier 2 device's vendor interface, so that operating systems could recognise an assistive device. Its definition in HUT 1.7 still has to be read (to review).
+The HID Usage Tables list Generic Desktop usage 0x10, Assistive Control. It is a candidate for the top-level collection of a Tier 2 device’s vendor interface, so that operating systems could recognize an assistive device. HUT 1.7 (section 4.1) defines it as an application collection: “A manual control or cursor device. An assistive control device may consist of buttons or a pointing input control to communicate.”
 
-## Formal and de facto standards
+### Formal and de facto standards
 
 The standards we checked, with their status on Dec 11, 2026.
 
@@ -232,65 +382,65 @@ The standards we checked, with their status on Dec 11, 2026.
 | USB HID Usage Tables 1.7 | Current | Usage pages and IDs | Baseline meaning for every action and key |
 | HID over I2C 1.0 (Microsoft) | Current, Windows 8 and later | HID reports on I2C plus an interrupt line | Only for a device that sits inside a PC or single-board computer |
 | HID over SPI 1.0 (Microsoft) | Current, Windows 11 | HID on SPI; no CRC | Reference for our SPI framing |
-| HID over GATT 1.0 | Current | HID over Bluetooth LE | Wireless devices |
-| IEEE Std 11073-20601-2026 | Current (published Nov 13, 2026; revises the 2019 edition, which ISO/IEEE 11073-20601:2022 adopted) | Personal health device exchange protocol | Configuration negotiation pattern adopted; our reference edition |
+| HID over GATT Profile 1.1 | Current | HID over Bluetooth LE | Wireless devices |
+| IEEE Std 11073-20601-2026 | Current (published Nov 13, 2026; revises the 2019 edition, which ISO/IEEE 11073-20601:2022 adopted); our reference edition | Personal health device exchange protocol | Configuration negotiation pattern adopted |
 | ISO/IEEE 11073-10471:2024 | Current, edition 2 | Activity hub for binary sensors | Reference only |
 | SAE J1939-81 | Current | CAN network management: 64-bit NAME, address claim | CAN addressing model |
-| SMBus 3.1 ARP; MIPI I3C dynamic addressing | Current | Dynamic I2C address assignment | Model for later automatic assignment |
-| ISO/IEC 24752 parts 1 to 6 (Universal Remote Console) | All withdrawn, 2019 to 2021 | XML target and socket descriptions | None; do not cite as current |
-| ISO 9999:2022, edition 7 | Published, to be revised; ISO/AWI 9999 in development | Classification of assistive products | Grant and catalogue wording only |
+| SMBus 3.3.1 ARP; MIPI I3C dynamic addressing | Current | Dynamic I2C address assignment | Model for later automatic assignment |
+| ISO/IEC 24752 parts 1 to 6 (Universal Remote Console) | Withdrawn: Part 3 in 2016, Parts 1, 2, 4, 5 and 6 in 2021. Part 8:2018 is still current (confirmed 2023) | XML target and socket descriptions | None to implement; cite Parts 1 to 6 as withdrawn. Part 8 is a user interface resource framework by its title (not read) |
+| ISO 9999:2022, edition 7 | Published, to be revised; ISO/AWI 9999 in development | Classification of assistive products | Grant and catalog wording only |
 | Open Board Format | De facto, from CoughDrop | AAC board files | Phrase-set export |
-| 3.5 mm switch jack | De facto convention | Normally-open contact, tip to sleeve | Tier 0 |
+| 3.5 mm switch jack | De facto convention | A switch contact on a 3.5 mm mono plug; a stereo plug carries two switches (normally-open, tip-to-sleeve wiring is common practice, not confirmed by a cited source) | Tier 0 |
 
-## Gotchas
+### Gotchas
 
 These are hardware or host problems. The standard notes them; it does not solve them.
 
-- **Clock stretching:** OIR says a device should not stretch more than 1 ms. Bench lesson: a device that stretched 5 to 15 ms per read cut a game from about 40 to about 22 frames per second. Raspberry Pi's BCM283x I2C controller has a widely reported clock-stretching bug, so the device must have its report ready before the host asks.
+- **Clock stretching:** OIR says a device should not stretch more than 1 ms. Bench lesson: a device that stretched 5 to 15 ms per read cut a game from about 40 to about 22 frames per second. Raspberry Pi’s Broadcom (BCM28xx) I2C hardware does not handle clock stretching well, so the device must have its report ready before the host asks.
 - **Closures:** sources that are logically equivalent can be physically very different. An opto-MOSFET is isolated and works either way round; an open-drain output needs a shared ground and the right polarity.
 - **Pull-up stacking:** see I2C bus electrical.
 - **UNO Q USB:** the UNO Q has one USB-C port, so a camera plus an assistive device needs a hub.
-- **CircuitPython I2CTarget:** after changing the address, hard-reset the device (bench, Dec 4: after soft reloads the cap answered at 0x66). Repeated-start reads hit an RP2 I2CTarget bug (adafruit/circuitpython issue 9232, not re-checked). Automatic assignment moves a device without a reset, so it must re-create the I2CTarget cleanly (deinit, then a new object) and be tested on hardware.
+- **CircuitPython I2CTarget:** after changing the address, hard-reset the device (bench, Dec 4: after soft reloads the cap answered at 0x66). Repeated-start reads hit an RP2 I2CTarget bug (adafruit/circuitpython issue 9232: is_restarted is not set on RP2040; a fix is not confirmed). Automatic assignment moves a device without a reset, so it must re-create the I2CTarget cleanly (deinit, then a new object) and be tested on hardware.
 - **Classic CAN:** no room for CRC-8 in an 8-byte page.
 - **Keyboard layout:** a layout mismatch on any host garbles typed text.
 
 **STOP between write and read.** With one controller per bus the risk is zero. With two, a page select from the second controller can land in the gap and the first controller reads the wrong page. The what-if below assumes the first controller polls at 50 Hz.
 
-| Second controller's writes | Gap | Wrong-page reads | Per hour | Undetected with page-seeded CRC-8 |
+| Second controller’s writes | Gap | Wrong-page reads | Per hour | Undetected with page-seeded CRC-8 |
 |---|---|---|---|---|
 | 20 per second | 20 µs | 0.04 % | 72 | about 0.3 |
 | 20 per second | 100 µs | 0.2 % | 360 | about 1.4 |
 | 100 per second | 100 µs | 1.0 % | 1,791 | about 7 |
 | 100 per second | 500 µs | 4.9 % | 8,779 | about 34 |
 
-## To be reviewed
+### To be reviewed
 
 1. **Events:** how a host reads events (pop-on-read queue, or the held and pressed latches in the OIR core). Come back to.
 2. **STOP gap:** confirm that it is a host rule (one controller per bus) and adopt the page-seeded CRC-8.
 3. **Commands:** R, Z and C, and also I, A, D and U, need their meaning, acknowledgement and scope (common or device) evaluated.
-4. **Page letters:** proposal: keep ASCII letters, upper case for common pages, lower case for device pages, and write them as characters in the spec. Draft 1 used A for an analog page, which clashes with OIR's A (set address), so analog values move to V. That I is 0x49 (the Seesaw address) and A is 0x41 (the Braille page) is only a coincidence.
+4. **Page letters:** proposal: keep ASCII letters, upper case for common pages, lower case for device pages, and write them as characters in the spec. Draft 1 used A for an analog page, which clashes with OIR’s A (set address), so analog values move to V. That I is 0x49 (the Seesaw address) and A is 0x41 (the Braille page) is only a coincidence.
 5. **Configuration packet:** one standardized configuration packet, locked to little-endian, length still to be decided. Reserve the largest single I2C message we can count on (proposed 32 bytes) and fit the primary configuration in it, on every protocol.
 6. **Pull-ups:** decided: pull-ups installed as-is and easy to remove; ten devices per bus is the limit. OIR-I2C.md section 3 still to be changed to match.
 7. **Switches beyond the eight actions:** how many, and where in the OIR report (bytes 13 and 14 hold device diagnostics today).
 8. **Configuration ID and unique ID:** as records, or inside the 16-byte core.
 9. **CRC on CAN.**
-10. **Assistive Control usage (0x10):** read its HUT 1.7 definition.
-11. **Braille:** test a keys-only HID braille descriptor on VoiceOver; check NVDA and BRLTTY.
+10. **Assistive Control usage (0x10):** definition read on Dec 18 (see HID Assistive Control usage); whether to use it is still to decide.
+11. **Braille:** test a keys-only HID braille descriptor on VoiceOver and NVDA; confirm which BRLTTY release ships its HID driver.
 12. **Framing:** SPI and UART details; CAN identifiers.
 13. **Address pool:** the decided block has four addresses (0x64 to 0x67), but up to ten devices may share a bus. With 0x64 kept for unassigned devices, the host needs a fixed list of further addresses to hand out, because I2C-ADDRESSES.md section 4 forbids hosts probing outside the block.
-14. **Address assignment (I2C and CAN):** deferred. Several options based on serial numbers exist from earlier work; they will be elaborated, codified and tested if the standard goes further in adoption and dynamic IDs on I2C are approved. Decide then between dynamic assignment and one-at-a-time setup before a device joins a multi-device system; the latter may suit systems that mix SPI, USB, UART and CAN. CAN and I2C share the problem, so one scheme covers both. The assign command's format (unlock key, unique ID, new address, CRC-8) is open too.
-15. **Draft 1 against the repository:** draft 1's register sketch (pages I, E and A at 0x42) is replaced by OIR draft 0.1 (0x64, core report). The decisions here still need to go into the repository as draft 0.2.
+14. **Address assignment (I2C and CAN):** deferred. Several options based on serial numbers exist from earlier work; they will be elaborated, codified and tested if the standard goes further in adoption and dynamic IDs on I2C are approved. Decide then between dynamic assignment and one-at-a-time setup before a device joins a multi-device system; the latter may suit systems that mix SPI, USB, UART and CAN. CAN and I2C share the problem, so one scheme covers both. The assign command’s format (unlock key, unique ID, new address, CRC-8) is open too.
+15. **Draft 1 against the repository:** draft 1’s register sketch (pages I, E and A at 0x42) is replaced by OIR draft 0.1 (0x64, core report). The decisions here still need to go into the repository as draft 0.2.
 
-## Orphan concepts left for later review
+### Orphan concepts left for later review
 
 - **Phrase shelf:** draft 1 used the term (export one Talker phrase shelf as .obz) without defining it.
 - **OBF button IDs as Watch phrase IDs:** from draft 1; replaced by phrases as keystrokes.
 - **Seesaw and Qw/ST Pad emulation:** compatibility candidates in INTERFACES.md sections 6 and 6b.
-- **MSPM0 on Seesaw:** the MSPM0 is an I/O expander inside the Talker, not an assistive device, so it can stay on Seesaw.
+- **MSPM0 on Seesaw**[^25]**:** the MSPM0 is an I/O expander inside the Talker, not an assistive device, so it can stay on Seesaw.
 
-## Deliverables if we go ahead
+### Deliverables if we go ahead
 
-- [ ] Move this draft's decisions into the repository as draft 0.2 (INTERFACES, OIR-I2C, DESCRIPTOR, I2C-ADDRESSES)
+- [ ] Move this draft’s decisions into the repository as draft 0.2 (INTERFACES, OIR-I2C, DESCRIPTOR, I2C-ADDRESSES)
 - [ ] Add the configuration ID, switch, analog channel and layout records; make the unique ID mandatory
 - [ ] Move the Sip-N-Puff to OIR version 2 at 0x64, with its unique ID as the USB serial number
 - [ ] Host library with one API: CircuitPython (Talker, badge, UNO Q microcontroller) and Python with hidraw (UNO Q Linux side)
@@ -298,35 +448,86 @@ These are hardware or host problems. The standard notes them; it does not solve 
 - [ ] Define the SPI, UART and CAN framing
 - [ ] Export one Talker phrase set as .obz and test-import it in an OBF app
 
-## History
+## Appendix G: History
 
 Each round of notes and decisions, oldest first. The same rounds are the commits of docs/communication-standards-review.md in the repository.
 
 - **Dec 4, 2026:** the I2C address block 0x64 to 0x67, default 0x64, decided by the owner (I2C-ADDRESSES.md).
-- **Dec 6, 2026, draft 1:** survey of device-to-host, accessory-bus and formal standards; a register sketch at 0x42 (ID, Events and Analog pages) generalised from the Sip-N-Puff target protocol.
+- **Dec 6, 2026, draft 1:** survey of device-to-host, accessory-bus and formal standards; a register sketch at 0x42 (ID, Events and Analog pages) generalized from the Sip-N-Puff target protocol.
 - **Dec 9, 2026:** moved to Google Docs and opened for comments.
 - **Dec 11, 2026, review of draft 1:** corrections: IEEE 11073 does define a wire protocol (for health devices); OBF is de facto, not formal; every part of ISO/IEC 24752 is withdrawn; microcontrollers lack a ready-made HID-over-I2C host stack rather than being unable to read it; the eye and head tracker page 0x12 is confirmed.
 - **Dec 11, 2026, draft 2:** one umbrella over USB, Bluetooth LE, I2C, SPI, UART and CAN; the IEEE 11073-20601 configuration pattern adopted; three roles (assistive device, host, tester); every core input is N logical switches plus analog integers; phrases are keystrokes, and the Talker and Chordasaurus are hosts; little-endian locked; CRC-8 on every record; a mandatory 64-bit unique ID; the decided block 0x64 to 0x67 replaces 0x42; contact closures carry no identity; assistive keyboards follow the standard; the Braille page becomes an optional upstream profile.
 - **Dec 11, 2026, decisions round 2:** a standardized configuration packet, little-endian, length to be decided, aiming at one 32-byte I2C transfer; pull-ups installed as-is and easy to remove, ten devices per bus; set-and-forget automatic I2C assignment by unique ID proposed; I2C targets are not arbitrated, so the host detects collisions by CRC.
 - **Dec 11, 2026, decisions round 3:** dynamic I2C IDs pending approval, with the serial-number timing methods deferred until then; one-at-a-time setup added as the alternative; CAN and I2C share the address problem and one scheme.
 - **Dec 11, 2026:** this document and its revision history added to the Standards-For-Assistive-Devices repository (docs/communication-standards-review.md).
-- **Dec 15, 2026:** the owner's HID standard (standards/HID-BASIS.md) supersedes this review. Decisions that add to it are carried into draft 0.2; the rest are listed under "Superseded by the Dec 15 HID standard" at the top.
-- **Dec 17, 2026:** the braille display work merged in: text terminals, black box and optional parts, mouse or joystick, events wired first, records 0x0E and 0x0F, OIR flag bit 6 and `T`. Listed under "Added from the braille display work" at the top.
-- **Dec 17, 2026:** the slider input work merged in: Slider and Dial usages, three presentations by setting, actions from zones, calibration on the device, composition across devices and the 3.5 mm switch input, synthetic traces on the tester. Listed under "Added from the slider input work" at the top.
-- **Dec 19, 2026:** checked against IEEE Std 11073-20601-2026, now the reference edition. Configuration ID ranges confirmed; our standard profiles moved to 0x4000–0x40FF and device-specific IDs to 0x4100–0x7FFF, because 11073 gives 0x0001–0x3FFF to its device specializations; 0x0000 reserved; the unique ID is not an EUI-64 System-Id; the configuration-changed and configuration-rejected release pattern borrowed for mode switches. Byte order is under review.
+- **Dec 15, 2026:** the owner’s HID standard (standards/HID-BASIS.md) supersedes this review. Decisions that add to it are carried into draft 0.2; the rest are listed under “Superseded by the Dec 15 HID standard” in the appendices.
+- **Dec 17, 2026:** the braille display work merged in: text terminals, black box and optional parts, mouse or joystick, events wired first, records 0x0E and 0x0F, OIR flag bit 6 and T. Listed under “Added from the braille display work” in the appendices.
+- **Dec 17, 2026:** the slider input work merged in: Slider and Dial usages, three presentations by setting, actions from zones, calibration on the device, composition across devices and the 3.5 mm switch input, synthetic traces on the tester. Listed under “Added from the slider input work” in the appendices.
+- **Dec 17, 2026:** scan of the other projects’ notes: 18 proposals, among them chord schemes and single-switch timing kept inside the device, standard profiles from real control layouts, identity chosen by mode, output acknowledgment, an emotion field, overlay ID, ID EEPROMs, Tier 0 quadrature, battery and wake, fail-safe on stale input, haptics and tactile arrays. Listed under “Proposed from other projects” in the appendices; none is in the repository yet.
+- **Dec 18, 2026:** source check. Every listed page was opened again and the usage numbers were read from HUT 1.7. Corrected: ISO/IEC 24752 Part 8 is still current, HID over GATT is at 1.1, SMBus is at 3.3.1, STEMMA QT allows 3 to 5 V, NVDA supports HID braille since 2021.3, and the Assistive Control definition is now quoted. Appendix H lists the corrections and what is still unconfirmed; 37 sources were added.
+- **Dec 18, 2026:** “Why this matters” added ahead of Goal: the scale of need, the Argus II users left without support, the earlier Dobelle implant, other orphaned devices, shared interfaces as the remedy that has worked, and our own Sip-N-Puff pairings as the small-scale case. Nine sources added, each opened that day. Phillips and Zhao 1993 was then read in full, and its sentence now says which devices the figure covers.
+- **Dec 18, 2026:** owner input on the Sip-N-Puff. Over USB it is set by a text file to act as a HID keyboard, a mouse or both, which “Why this matters” now says. Proposed: every device ships with a standard default and keeps custom mapping as the fallback for hosts that do not follow the standard; several identical units are told apart by unique ID; many pneumatic switches on one host is the scale case. Three rows added to Appendix E, and one point each to the USB section and the Discussion.
+- **Dec 18, 2026:** the 11073-20601 configuration ID check moved from unconfirmed to partly confirmed, from an open-access paper the owner supplied (Huang et al. 2020). The extended range and the caching rule are stated there; the standard range follows only by implication. One source added.
+- **Dec 18, 2026:** “Relation to ISO/IEEE 11073-20601” added after the Discussion. The owner decided to buy the standard and to keep this standard self-contained: one mechanism borrowed, a few choices kept aligned for devices that may need 11073 conformance later, no conformance claimed. The purchase details are still to be entered.
+- **Dec 19, 2026:** checked against IEEE Std 11073-20601-2026, bought as the reference edition. Confirmed: the configuration ID ranges, caching per agent, IDs never reused. Changed: our standard profiles move to 0x4000 to 0x40FF and device-specific IDs to 0x4100 to 0x7FFF, because 11073 gives 0x0001 to 0x3FFF to its device specializations; 0x0000 reserved; the unique ID is noted as not an EUI-64 System-Id; the configuration-changed and configuration-rejected pattern borrowed for mode switches; aging independently noted as an 11073 domain. Byte order: little-endian stays locked for everything except messages for 11073 compliance, which use MDER’s big-endian order. The same changes went into HID-BASIS.md §3 and open point 5 and DESCRIPTOR.md records 0x0A and 0x0C. The review label was renamed to “Unreviewed ADHD Brain Dump post AI assistant pass”.
+- **Dec 19, 2026, author review:** the author reviewed the document and answered a pre-publication review. The status note now says that this paper explains and the standards files are normative. The 5-pin interrupt connector became optional but encouraged. Proposed and opened for discussion: I2C discovery by scanning, with rescans; USB where feasible; 5 V power by USB; privacy of the unique ID; locked-down systems and a configuration device; log files; standard profiles; HID’s keyboard layout usages; and a safety scope of “not for safety-critical control”, with a later extension. Related work was added and the patent remark removed. The repository now carries this paper in a full and a lean form.
+
+## Appendix H: Source check (Dec 18)
+
+Every page in Sources was opened again on Dec 18, 2026, and each checkable claim was compared with a primary source. Usage page and usage numbers were read from HUT 1.7 (Tables 3.1 and 4.1, sections 4.1 and 9.2) and from Apple’s Braille HID reference. The repository files this document cites (HID-BASIS.md, DESCRIPTOR.md, OIR-I2C.md, MAPPING.md, I2C-ADDRESSES.md and docs/device-inventory.md) were not open for that check. They were checked against the repository’s main branch on Dec 19, 2026: every section, rule, record and open-point number matched, apart from the Appendix B numbering, which was corrected that day.
+
+**Corrected on Dec 18:**
+
+| Was | Now | Checked against |
+|---|---|---|
+| Every part of ISO/IEC 24752 is withdrawn (2019 to 2021) | Parts 1, 2, 4, 5 and 6 were withdrawn in 2021 and Part 3 in 2016; Part 8:2018 is current, confirmed in 2023 | ISO and IEC catalog pages |
+| HID over GATT 1.0 is current | HID over GATT Profile 1.1 is the adopted version | Bluetooth SIG |
+| SMBus 3.1 | SMBus 3.3.1 (Oct 20, 2024). Blocks carry up to 255 bytes in 3.x; the 32-byte limit is SMBus 2.0 and earlier | smbus.org; Linux kernel SMBus page |
+| STEMMA QT treated as 3.3 V | Qwiic is 3.3 V only; STEMMA QT allows 3 to 5 V on power and logic | Adafruit; SparkFun |
+| NVDA and BRLTTY HID braille support “to verify” | NVDA: since 2021.3 (Dec 2021). BRLTTY: a generic HID braille driver is in the source tree; the release that ships it is not confirmed | NV Access; BRLTTY source |
+| Assistive Control (0x10) definition not read | Read: an application collection, “A manual control or cursor device” of buttons or a pointing control | HUT 1.7 section 4.1 |
+| 3.5 mm jack: normally-open contact, tip to sleeve (cited to the Tapio page) | The pages confirm a 3.5 mm mono plug, and a stereo plug for two switches; none states the wiring | AbleNet; Origin Instruments; Adafruit |
+| “Adafruit typically uses 10 kΩ” (cited to the I2C guide) | The guide gives no value; individual boards state 10 kΩ pull-ups | Adafruit TMP119 pinouts |
+| The unique ID is the J1939 NAME | A J1939 NAME is 64 bits with assigned fields, so ours is a J1939-style claim, not a conformant one | Kvaser; Linux kernel |
+| CircuitPython I2CTarget arbitration “to verify” | The I2CTarget API documents no arbitration, collision or ARP support | CircuitPython documentation |
+
+**Confirmed as written:** HUT 1.7 is current (Jan 26, 2026); usage pages 0x01, 0x06, 0x07, 0x0E, 0x12, 0x14, 0x20 and 0x41; Generic Desktop usages Mouse 0x02, Joystick 0x04, Gamepad 0x05, Keyboard 0x06, Assistive Control 0x10, Slider 0x36 and Dial 0x37; Battery Strength 0x20; the Braille page usages for cells, dot keys, router keys, pan, rocker and joystick; the HID 1.11 country code, boot interface and Interrupt In pipe; HID over I2C 1.0 from Windows 8, with a required interrupt; HID over SPI from Windows 11, with no CRC; IEEE Std 11073-20601-2026, the reference edition, read on Dec 19 (the configuration ID ranges, with 0x0001 to 0x3FFF allocated to the 11073-104zz device specializations and 0x8000 to 0xFFFF reserved; caching per agent by System-Id or by manufacturer, model and serial number; IDs never reused; the System-Id as an EUI-64 with an IEEE-assigned OUI; the configuration-changed and configuration-rejected release reasons; MDER’s big-endian byte order), and ISO/IEEE 11073-10471:2024 (edition 2); ISO 9999:2022 (edition 7, to be revised); the 64-bit J1939 NAME, the lower NAME winning, and the commanded address; the SMBus PEC polynomial 0x07 and the check value 0xF4 (recomputed); the pull-up limits (recomputed from UM10204 and SLVA689A) and the STOP-gap table (recomputed); the 32-byte Arduino Wire buffer; the Xbox Adaptive Controller’s nineteen 3.5 mm ports, the Access controller’s four expansion ports and the HORI Flex’s sixteen plus two; the UNO Q’s single USB-C port and STM32U585; that circuitpython issue 9232 exists; the Open Board Format’s release by CoughDrop on Jan 26, 2015; USB/IP; Multicast DNS (RFC 6762); the Device Information Service’s Serial Number String; and the Raspberry Pi HAT+ ID EEPROM.
+
+**Still unconfirmed:**
+
+| Claim | Why it is unconfirmed | What would settle it |
+|---|---|---|
+| HID over SPI is version 1.0 | Microsoft’s pages link the specification but state no version | The downloaded specification |
+| Which BRLTTY release ships the generic HID braille driver | The 6.5 to 6.8 release announcements do not mention it | The BRLTTY ChangeLog |
+| A keys-only braille descriptor works on VoiceOver and NVDA | Apple’s reference says input-only braille devices exist but shows no such descriptor | A bench test |
+| Normally-open, tip-to-sleeve switch wiring | No cited page states it | A switch maker’s specification, or a measurement |
+| No HUT usage fits audio pitch | Only the page list was checked | A full read of the HUT 1.7 Sensors page |
+| Small microcontroller hosts lack HID report-descriptor parsers | Our assessment | A survey of CircuitPython, MicroPython, Arduino and TinyUSB host support |
+| The .obz package and the license of the Open Board Format | openboardformat.org did not load for this check | The format’s specification |
+| The default ATT_MTU of 23 (20-byte payloads) | Confirmed by a vendor article, not by the Bluetooth Core Specification itself | The Attribute Protocol section of the Core Specification |
+| SAE J1939-81 is at its latest revision | SAE lists a December 2026 revision after the April 2025 one; neither text was read | SAE’s page for the December 2026 revision |
+| Whether circuitpython issue 9232 is fixed; the Seesaw default address 0x49 | Not checked | The issue page; Adafruit’s seesaw guide |
+| Bench figures (clock stretching cutting a game from about 40 to about 22 frames per second; the Dec 4 address test) | From the author’s bench notes; not independently repeated | A repeat on the HIL tester |
+| Repository cross-references (HID-BASIS sections, records, the inventory of repositories) | Checked against the main branch on Dec 19, 2026: all match | A recheck after each revision of the standards files |
+| Open-point numbers | Resolved Dec 19: Appendices A to E use the HID-BASIS §8 numbers; the Dec 11 list in Appendix F keeps its own item numbers and is cited as such | Nothing further |
+| The stream framing over TCP, mDNS discovery and USB/IP on Ethernet and Wi-Fi | Proposals of this document, not sourced facts | Review and a prototype |
+
+**Why this matters (added Dec 18):** every source for that section was opened on Dec 18, and each DOI was resolved at Crossref. Read in full: Strickland and Harris 2022, Drew 2022, Lewis and Rosenfeld 2016, Okun et al. 2024, Sherwood 2024, the WHO and UNICEF news release, the Microsoft post and the Deseret News obituary. Phillips and Zhao 1993 was read in full from the journal PDF on Dec 18, and its figures were checked on the page. Known only through another source and not read: the Global Report on Assistive Technology itself; Naumann’s memoir (2012) and Kotler’s Wired article (2002), both through Lewis and Rosenfeld; the 2021 connector survey (North et al.), through Drew. The pacemaker agreement is as Drew reports it; no standard was read. The web sources were read through an automated page reader, so check each of their figures against its source before submission. The Sip-N-Puff example comes from the author’s project notes and the Dec 4 bench notes. On Dec 18 the owner described the USB text-file configuration and the two-unit setup; on Dec 19 the owner described the badge’s role, a demonstration of our assistive devices and of where standards help; on Dec 19 the author also corrected the Talker statements (USB tested at two events in 2026, I2C tested briefly, an MVP hat and a full test under the standard planned). Not yet confirmed by the author: that the cap-mounted unit needed new firmware for the badge, and that Chordasaurus has Ethernet.
 
 ## Sources
 
-Pages opened Dec 6 and Dec 11, 2026, plus the Standards-For-Assistive-Devices repository (OIR-I2C.md, I2C-ADDRESSES.md, DESCRIPTOR.md, INTERFACES.md, MAPPING.md) and the Badgeware_Tufty bench notes.
+**Our own devices** are described in a footnote where this document first names them. Those with a public repository are linked. The others may become public later, for example once they are finished or when licensing allows.
 
-- [USB-IF HID page](https://usb.org/hid): HUT 1.7 current; HUTRR 118 and 119 approved
+Pages opened Dec 6 and Dec 11, 2026, and all opened again on Dec 18, when the second group below was added, plus the Standards-For-Assistive-Devices repository (OIR-I2C.md, I2C-ADDRESSES.md, DESCRIPTOR.md, INTERFACES.md, MAPPING.md) and the Badgeware_Tufty bench notes. The last nine entries were added on Dec 18 for “Why this matters”.
+
+- [USB-IF HID page](https://usb.org/hid): HUT 1.7 current (dated Jan 26, 2026); HUTRR 118 (Haptics Expansion) and 119 (Contextual Assistance, keys for AI assistants, not accessibility) approved
 - [Apple: Braille HID reference for connecting to Apple platforms](https://developer.apple.com/documentation/accessibility/braille-hid-reference-for-connecting-to-apple-platforms)
 - [Microsoft: HID over I2C architecture](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/architecture-and-overview)
 - [Microsoft: HID transports (HID over SPI, Windows 11)](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-transports)
 - [Microsoft: HID over SPI error handling (no CRC)](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/error-handling-for-spi)
-- [Bluetooth SIG: HID over GATT Profile 1.0](https://www.bluetooth.com/specifications/specs/hid-over-gatt-profile-1-0/)
-- IEEE Std 11073-20601-2026, Health Informatics, Device Interoperability, Part 20601: Optimized Exchange Protocol (IEEE, Nov 13, 2026): licensed copy read Dec 19, 2026, clauses 1.3, 7.4.3, 8.7, 8.8, 8.10.3, Table 3, A.8, F.3 and Annex L
-- [ISO/IEEE 11073-20601:2022](https://www.iso.org/standard/84781.html): the ISO adoption of the 2019 IEEE edition
+- [Bluetooth SIG: HID over GATT Profile 1.0](https://www.bluetooth.com/specifications/specs/hid-over-gatt-profile-1-0/) (superseded by 1.1, listed below)
+- IEEE Std 11073-20601-2026, Health Informatics, Device Interoperability, Part 20601: Personal Health Device Communication, Application Profile, Optimized Exchange Protocol (IEEE, Nov 13, 2026): our reference edition, a licensed copy read on Dec 19, 2026 (clauses 1.3, 7.4.3, 8.7, 8.8, 8.10.3, Table 3, A.8, F.3 and Annex L); the ISO entry below adopted the 2019 edition
+- [ISO/IEEE 11073-20601:2022](https://www.iso.org/standard/84781.html)
 - [ISO/IEEE 11073-10471:2024](https://www.iso.org/standard/88165.html)
 - [Vector: J1939 address claim and NAME arbitration](https://elearning.vector.com/mod/page/view.php?id=426)
 - [Linux kernel: J1939 documentation](https://www.kernel.org/doc/html/v6.11/networking/j1939.html)
@@ -339,6 +540,73 @@ Pages opened Dec 6 and Dec 11, 2026, plus the Standards-For-Assistive-Devices re
 - [Adafruit: Working with I2C devices](https://learn.adafruit.com/working-with-i2c-devices)
 - [CoughDrop: Unlocking AAC board files](https://blog.mycoughdrop.com/unlocking-board-files)
 
+- [USB-IF: HID Usage Tables 1.7 (PDF)](https://usb.org/sites/default/files/hut1_7.pdf): usage page list, Generic Desktop usages, the Assistive Control definition, Battery Strength, keyboard key positions
+- [USB-IF: Device Class Definition for HID 1.11 (PDF)](https://www.usb.org/sites/default/files/hid1_11.pdf): country code, boot interface, Interrupt In pipe
+- [USB-IF: HUTRR 119, Contextual Assistance](https://usb.org/sites/default/files/hutrr119-contextual_assistance.pdf): Consumer page keys for AI assistants; not an accessibility usage
+- [hid-tools 0.12 (libevdev project), HUT data files](https://pypi.org/project/hid-tools/): second check of the usage numbers
+- [Bluetooth SIG: HID over GATT Profile 1.1](https://www.bluetooth.com/specifications/specs/hid/): adopted version
+- [Bluetooth SIG: Device Information Service 1.2](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/DIS_v1.2/out/en/index-en.html): Serial Number String and System ID
+- [Infineon: Maximum packet size according to MTU](https://community.infineon.com/t5/Knowledge-Base-Articles/Maximum-Packet-Size-According-to-MTU-KBA203312/ta-p/252557): notification payload is ATT_MTU minus 3
+- [Microsoft: Introduction to HID over SPI](https://learn.microsoft.com/en-gb/windows-hardware/drivers/hid/hid-over-spi): links the protocol specification
+- [Linux kernel: HID over I2C devicetree binding](https://kernel.org/doc/Documentation/devicetree/bindings/input/hid-over-i2c.yaml): the interrupt is a required property
+- [NV Access: NVDA 2021.3 released](https://www.nvaccess.org/?p=26524): HID Braille specification support
+- [BRLTTY: HID braille driver source (mirror)](https://third-party-mirror.googlesource.com/brltty/+/refs/heads/main/Drivers/Braille/HID/braille.c): generic driver reading Braille-page usages
+- [ISO/IEC 24752-8:2018](https://www.iso.org/standard/70272.html): current, confirmed 2023
+- [ISO/IEC 24752-5:2014 (withdrawn)](https://www.iso.org/standard/60802.html): withdrawn Mar 22, 2021
+- [IEC webstore: ISO/IEC 24752-2:2014 (withdrawn)](https://webstore.iec.ch/publication/11177): withdrawn Mar 22, 2021
+- [IEC webstore: ISO/IEC 24752-6:2014 (withdrawn)](https://webstore.iec.ch/publication/11181): withdrawn Mar 22, 2021
+- [Egner et al., Enhanced communication protocol for ISO/IEEE 11073-20601, U.P.B. Sci. Bull. Series C 75(2), 2013](https://www.scientificbulletin.upb.ro/static/pdfs/rez682_581076.pdf): the known-or-unknown configuration procedure
+- [Huang ZY, Wang Y, Wang L: ISO/IEEE 11073 Treadmill Interoperability Framework and its Test Method: Design and Implementation, JMIR Medical Informatics 8(12):e22000, 2020](https://doi.org/10.2196/22000): agents, managers and personal health records; Dev-Configuration-Id and System-Id; extended configurations 0x4000 to 0x7FFF; the configuration state is skipped when the manager knows the configuration (read in full from the PDF, Dec 18; CC BY 4.0)
+- [SMBus Specification 3.3.1 (PDF)](https://smbus.org/specs/SMBus_3_3_1_20241020.pdf): PEC polynomial, 255-byte blocks, ARP arbitration, 128-bit UDID
+- [Linux kernel: The SMBus protocol](https://docs.kernel.org/i2c/smbus-protocol.html): 32-byte blocks, PEC, ARP in revision 2.0
+- [Linux kernel: I3C protocol](https://docs.kernel.org/6.6/driver-api/i3c/protocol.html): dynamic address assignment
+- [SAE J1939/81_202504, Network Management](https://saemobilus.sae.org/standards/j193981_202504-network-management): scope; lists a December 2026 revision
+- [Kvaser: SAE J1939 introduction](https://kvaser.com/?p=1134): the fields of the 64-bit NAME
+- [NXP: UM10204, I2C-bus specification and user manual, rev. 7.0 (PDF)](https://www.nxp.com/docs/en/user-guide/UM10204.pdf): targets take no part in arbitration; 3 mA at 0.4 V
+- [Texas Instruments: SLVA689A, I2C bus pullup resistor calculation](https://ti.com/lit/SLVA689): the pull-up formulas and rise times
+- [Adafruit: TMP119 pinouts](https://learn.adafruit.com/adafruit-tmp119-high-precision-temperature-sensor/pinouts): 10 kΩ pull-ups; the alert pin is not on STEMMA QT
+- [SparkFun: Qwiic](https://www.sparkfun.com/qwiic): 3.3 V only; pin order
+- [Arduino: Wire reference](https://docs.arduino.cc/language-reference/en/functions/communication/wire/raw/): 32-byte buffer
+- [Arduino: UNO Q](https://docs.arduino.cc/hardware/uno-q/): USB-C port, STM32U585, Qwiic connector
+- [adafruit/circuitpython issue 9232](https://github.com/adafruit/circuitpython/issues/9232): I2CTarget does not set is_restarted on RP2040
+- [CircuitPython: i2ctarget module](https://docs.circuitpython.org/en/latest/shared-bindings/i2ctarget/index.html): no arbitration or ARP support
+- [CircuitPython](https://circuitpython.org/): a programming language for low-cost microcontroller boards, built on MicroPython and supported by Adafruit; code lives on the board’s disk drive (opened Dec 19, 2026)
+- [Adafruit: The CIRCUITPY Drive](https://learn.adafruit.com/welcome-to-circuitpython/the-circuitpy-drive) (Welcome to CircuitPython!): a CircuitPython board shows up on a computer as a USB drive called CIRCUITPY, and code is edited on it directly (opened Dec 19, 2026)
+- [CircuitPython documentation: Environment Variables](https://docs.circuitpython.org/en/latest/docs/environment.html): settings.toml at the root of CIRCUITPY, a UTF-8 file in a subset of TOML, read by user code and by CircuitPython at startup (opened Dec 19, 2026)
+- [Arduino: Nicla Sense ME datasheet (ABX00050)](https://docs.arduino.cc/resources/datasheets/ABX00050-datasheet.pdf), §6.6 J5 ESLOV: a 5-pin JST-SH connector (SM05B-SRSS-TB), pin 1 5 V, 2 INT, 3 SCL, 4 SDA, 5 GND; no logic level stated (opened Dec 19, 2026)
+- [Arduino blog: ESLOV (Sep 28, 2016)](https://blog.arduino.cc/2016/09/28/eslov-is-the-amazing-new-iot-invention-kit-from-arduino/): supplied by the owner; the page redirected in a loop and could not be opened for this check
+- [Nexperia (formerly NXP): AN10441, Level shifting techniques in I²C-bus design, Rev. 2 (Feb 10, 2020)](https://www.mouser.com/pdfDocs/AN10441.pdf): one N-channel MOSFET per bus line, gate to the lower supply, pull-ups on each side; Standard and Fast mode; isolates a powered-down side (opened Dec 19, 2026)
+- [Adafruit: 4-channel I2C-safe bi-directional logic level converter, BSS138 (product 757)](https://www.adafruit.com/product/757): four BSS138 FETs with 10 kΩ pull-ups, following NXP’s application note (opened Dec 19, 2026)
+- [Microsoft Accessibility Blog: working together to develop an HID standard for braille displays](https://blogs.microsoft.com/accessibility/working-together-to-develop-an-hid-standard-for-braille-displays/): Microsoft, Apple and others behind the USB-IF braille standard (opened Dec 19, 2026)
+- [NVDA change #12523: support braille displays that conform to the HID Braille standard](https://app.semanticdiff.com/gh/nvaccess/nvda/commit/00cd67b737bc5b23a6f5e31cf28110b64ebf2fee): NVDA detects a display by usage page 0x41 (opened Dec 19, 2026)
+- [hut crate: Usage Page 0x41 Braille Display](https://docs.rs/hut/latest/hut/enum.BrailleDisplay.html): generated from the HID Usage Tables; Screen Reader Control 0x06, Screen Reader Identifier 0x07 (opened Dec 19, 2026)
+- [Freedom Scientific: the new USB HID braille standard](https://blog.freedomscientific.com/usbhid1): JAWS to support HID-compliant braille displays (opened Dec 19, 2026)
+- [Microsoft Learn: KEYBOARD_EXTENDED_ATTRIBUTES structure](https://learn.microsoft.com/en-us/windows/win32/api/ntddkbd/ns-ntddkbd-keyboard_extended_attributes): HID usages for a keyboard’s form factor (0x2C1) and physical layout (0x2C3), and a language tag index (opened Dec 19, 2026)
+- [Windows Experience Blog: post for the International Day of Persons with Disabilities (Dec 2026)](https://blogs.windows.com/windowsexperience/?p=180619): Narrator works with braille displays that use the HID standard, over USB or Bluetooth (opened Dec 19, 2026)
+- [Google, The Keyword: TalkBack updates at Samsung Unpacked (Jan 2025)](https://blog.google/feed/samsung-unpacked-hearing-aid-talkback-updates/): braille displays over HID in TalkBack, first on the Galaxy S25, then on Android 15 devices (opened Dec 19, 2026)
+- [Trace R&D Center: Macintosh SerialKeys readme (1995)](https://discmaster.textfiles.com/view/11956/ftp.trace.wisc.edu.zip/ftp.trace.wisc.edu/macskey/skeysv1.sit/readme): SerialKeys follows the GIDEI proposal, so that an AAC device can operate the computer through a serial port (opened Dec 19, 2026)
+- [ISO/IEC 13066-1:2011, catalog entry](https://standards.iteh.ai/catalog/standards/iso/4ee5b352-8e61-4dee-b1e5-b9ce58dab73e/iso-iec-13066-1-2011): interoperability between information technology and assistive technology (from the repository’s related-standards notes; not opened again for this revision)
+- [Makers Making Change: OpenAT Joysticks announcement (Neil Squire Society)](https://www.neilsquire.ca/openat-joysticks-to-increase-digital-access-for-canadians-with-disabilities/): open assistive joystick designs (from the repository’s related-standards notes; not opened again for this revision)
+- [TSSFAA contact page](https://tssfaa.com/contact.html): where to send input on this proposal (opened Dec 19, 2026)
+- [Microsoft: Xbox Adaptive Controller](https://www.xbox.com/en-us/accessories/controllers/xbox-adaptive-controller): nineteen 3.5 mm ports
+- [PlayStation: connecting external devices to the Access controller](https://www.playstation.com/en-us/support/hardware/access-expansion/): four 3.5 mm expansion ports
+- [AbleGamers: HORI Flex](https://ablegamers.org/knowledge-base/hori-flex/): sixteen 3.5 mm ports plus two
+- [AbleNet: connecting a switch](https://support.ablenetinc.com/?p=1781): 3.5 mm mono plug
+- [Adafruit: Using the TRRS Trinkey as an assistive technology device](https://learn.adafruit.com/using-the-trrs-trinkey-as-an-assistive-technology-device?view=all): 3.5 mm mono switch plugs; splitters for two or three switches
+- [Linux kernel: USB/IP protocol](https://docs.kernel.org/usb/usbip_protocol.html): USB devices exported over TCP/IP
+- [IETF: RFC 6762, Multicast DNS](https://www.rfc-editor.org/rfc/rfc6762): local discovery
+- [Raspberry Pi: HAT+ specification (PDF)](https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf): ID EEPROM on the ID pins
+
+- [WHO and UNICEF: news release on the Global Report on Assistive Technology (May 16, 2022)](https://www.who.int/news/item/16-05-2022-almost-one-billion-children-and-adults-with-disabilities-and-older-persons-in-need-of-assistive-technology-denied-access--according-to-new-report): more than 2.5 billion people need assistive products, nearly one billion are denied access, about 3.5 billion by 2050 (the report itself not read)
+- [Phillips B, Zhao H: Predictors of assistive technology abandonment, Assistive Technology 5(1):36-45, 1993](https://doi.org/10.1080/10400435.1993.10132205): 227 adults, 1,732 devices, 29.3% abandoned; four predictors, change in needs or priorities the strongest; communication aids too few to report on (read in full, Dec 18)
+- [Strickland E, Harris M: Their Bionic Eyes Are Now Obsolete and Unsupported, IEEE Spectrum, Feb 15, 2022](https://spectrum.ieee.org/bionic-eye-obsolete): Argus II users after Second Sight stopped supporting the implant
+- [Lewis PM, Rosenfeld JV: Electrical stimulation of the brain and the development of cortical visual prostheses: an historical perspective, Brain Research 1630:208-224, 2016](https://doi.org/10.1016/j.brainres.2015.08.038): Dobelle’s implants; reports Naumann’s memoir (2012) and Kotler’s Wired article (2002), neither read here
+- [Deseret News: William Dobelle, 62, dies (Oct 16, 2004)](https://www.deseret.com/2004/10/16/19856099/william-dobelle-62-dies/): died Oct 5, 2004
+- [Drew L: Abandoned: the human cost of neurotechnology failure, Nature, Dec 6, 2022](https://doi.org/10.1038/d41586-022-03810-5): ATI, Nuvectra and Freehand; pacemaker interchangeability; the 2021 connector survey (North et al., not read here)
+- [Sherwood W: When Medical Device Companies Withdraw Support from Patients, PIRG, Oct 11, 2024](https://pirg.org/articles/when-medical-device-companies-withdraw-support-from-patients/): the exoskeleton repair refusal
+- [Okun MS et al.: Definition of Implanted Neurological Device Abandonment: A Systematic Review and Consensus Statement, JAMA Network Open 7(4):e248654, 2024](https://doi.org/10.1001/jamanetworkopen.2024.8654): the consensus definition of device abandonment
+- [Microsoft On the Issues: Technology sector collaborates to develop HID standard for braille displays (May 31, 2018)](https://blogs.microsoft.com/on-the-issues/2018/05/31/technology-sector-collaborates-to-develop-hid-standard-for-braille-displays/): the USB-IF HID standard for braille displays; plug and play without per-system drivers
+
 ## Revision history
 
 Each revision of this document, oldest first: what changed and why. Add a row with every change.
@@ -348,22 +616,83 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 6, 2026 | Draft 1: survey of device-to-host, accessory-bus and formal standards, with a register sketch at 0x42 | First review of standards for the assistive device ecosystem |
 | Dec 9, 2026 | Moved to Google Docs and opened for comments | Outside review |
 | Dec 11, 2026 | Draft 2 and decision rounds 2 and 3; History section added; copied to the repository as docs/communication-standards-review.md | Owner review of draft 1 |
-| Dec 15, 2026 | Unreviewed label, superseded-in-part status note, the "Carried into the standard" and "Superseded by the Dec 15 HID standard" tables, the still-open note and the Dec 15 History entry (draft-0.2 branch) | Owner decided the HID standard (HID-BASIS.md) supersedes this review |
-| Dec 17, 2026 | Google Doc and Claude Doc copies brought up to date with the repository's draft-0.2 version of the review; this revision history added to every copy | Keep the shared copies current for commenters; owner asked for revisions to be tracked at the end of every document |
-| Dec 17, 2026 | "Added from the braille display work (Dec 15 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, DESCRIPTOR.md and OIR-I2C.md | Owner asked for the braille display chat's insights to be merged into the standards document and effort |
-| Dec 17, 2026 | "Added from the slider input work (Dec 16 to 17)" table and a Dec 17 History entry; the matching changes in HID-BASIS.md, MAPPING.md, DESCRIPTOR.md, OIR-I2C.md and docs/device-inventory.md | Owner asked for the slider chat's insights to be merged into the standards document and effort |
-| Dec 19, 2026 | 11073 passages corrected against IEEE Std 11073-20601-2026: edition and source entry, standard-range allocation, configuration ID block 0x4000–0x40FF for our standard profiles, 0x0000 reserved, EUI-64 note, configuration change borrowed, byte-order note; History entry; matching changes in HID-BASIS.md §3 and open point 5, DESCRIPTOR.md records 0x0A and 0x0C | Owner bought the 2026 edition as the reference and asked for the review's findings to be applied |
-| Dec 19, 2026 | Review label renamed to "Unreviewed ADHD Brain Dump post AI assistant pass" in every labelled file of the repository, and in the Google Doc and Claude Doc copies | Owner: "ADHD slop" has an existing meaning that does not match the intent of the label |
-| Dec 19, 2026 | Goal (Google Doc and Claude Doc copies): the Sip-N-Puff as a multi-use device that is a HID keyboard or a HID mouse by its configuration file; expansion by configuration as the backward-compatibility rule, with separate devices where it does not fit; configuration in human-readable text files. HID-BASIS.md §1 rules 9 and 10 added to match | Owner set out how multi-use devices identify themselves and how devices are configured |
-| Dec 19, 2026 | CircuitPython cited for text-file configuration (the CIRCUITPY USB drive and settings.toml) in the Google Doc and Claude Doc copies; matching links in HID-BASIS.md §1 rule 10 | Owner asked for a reference to CircuitPython |
-| Dec 19, 2026 | Google Doc and Claude Doc copies: the CIRCUITPY drive and settings.toml detail in the Goal's configuration point moved into a footnote | Owner: too much detail in the configuration point |
-| Dec 19, 2026 | I2C interrupt: every I2C device drives an interrupt pin on a 5-pin ESLOV connector beside its Qwiic port, not required for compliance (polling over Qwiic stays compliant); HID-BASIS.md §6 and open point 3, OIR-I2C.md §1 and §3, INTERFACES.md §5 and §7b; the same in the Google Doc and Claude Doc copies | Owner: the interrupt saves the host from polling every device, while Qwiic-only hosts such as the badge keep working; our own devices move to the two connectors in a later revision, after review (no boards changed yet) |
-| Dec 19, 2026 | Speech units: proposed that they identify as a serial text device (USB CDC-ACM or UART, one spoken UTF-8 line at a time; I2C via `T`), named as speech units by `?`, `??` and record 0x0E; HID-BASIS.md §4 and INTERFACES.md §7; the same in the Google Doc and Claude Doc copies | Owner proposed a serial text identity for speech units, which have no HID class |
-| Dec 19, 2026 | I2C logic: proposed that compliant devices use 3.3 V logic and should be 5 V tolerant where possible, with the AN10441 MOSFET level shifter (BSS138) as the cheapest accepted circuit; HID-BASIS.md §6 and open point 3, OIR-I2C.md §3; the same in the Google Doc and Claude Doc copies, the circuit in a footnote | Owner: modern electronics is 3.3 V and 5 V logic is not worth the cost, but a device must not be destroyed by a 5 V host |
-| Dec 19, 2026 | Discussion: two points, speech units and screen readers (the HID Braille page 0x41 as a model for a possible speech page; to be understood before committing) and what this proposal is (a lot of work; we know protocols, not all of USB; corrections welcome), in the Google Doc and Claude Doc copies; three sources; HID-BASIS.md open point 18 | Owner: speech units have no HID class; look at screen readers before committing; put these thoughts in the Discussion |
-| Dec 19, 2026 | Speech units, Google Doc and Claude Doc copies: the sentence in "Carrying it to other transports" cut to "Speech units have no HID class."; the serial text device proposal moved into the Discussion point on speech units and screen readers, with the braille-page usage IDs (0x06, 0x07) and a footnote of references; one source (Freedom Scientific) | Owner: keep only the no-HID-class statement there and discuss the serial text device in the Discussion with the references found |
-| Dec 19, 2026 | Discussion, "What this is" (Google Doc and Claude Doc copies): the closing sentence opened up to "Input is welcome from everyone, especially USB, HID and protocol experts." | Owner: welcome input from all, not only corrections from specialists |
-| Dec 19, 2026 | Byte order settled: little-endian locked for everything except messages for compliance with IEEE 11073-20601, which use MDER's big-endian order; "under review" removed; the Byte order point and the decisions table row say so; HID-BASIS.md §5 | Owner decided (option A): HID and our own records stay little-endian; 11073 compliance messages follow 11073 |
-| Dec 19, 2026 | Google Doc and Claude Doc copies: footnotes on our own devices at their first mention (20 devices), each with a short description; the eight with public repositories (SipNPuff, T-Rex_Talker, Badgeware_Tufty, bunnyfeedingfrenzy, Chordasaurus, Uno-Q-Eye-Tracking, MSPM0_Seesaw, MakeGoodPowerChair) linked; a note above Sources that the others may become public later | Owner: readers need to know what our devices are; link the public repositories and say the unlisted ones may become public later (not finished, licensing restrictions) |
-| Dec 19, 2026 | The tester's repository reference changed from Magic-HIL to Magic-Debugging-Device; matching change in docs/device-inventory.md | Owner: the repository takes the device's name, Magic Debugging Device |
-| Dec 19, 2026 | Autofire device removed (Roles table; the shared docs also drop its examples-row mention and footnote). The slider device is now the Slider Board, public repository mkadie/SliderBoard: working hardware, not yet reconfigured for special needs, useful for testing and learning as it is; docs/device-inventory.md row updated | Owner: the autofire device has had only initial investigation, not a build; the throttle board was just pushed as the Slider Board |
+| Dec 15, 2026 | Unreviewed label, superseded-in-part status note, the “Carried into the standard” and “Superseded by the Dec 15 HID standard” tables, the still-open note and the Dec 15 History entry (repository, draft-0.2 branch) | Owner decided the HID standard (HID-BASIS.md) supersedes this review |
+| Dec 17, 2026 | Google Doc and Claude Doc copies brought up to date with the repository’s draft-0.2 version of the review; this revision history added to every copy | Keep the shared copies current for commenters; owner asked for revisions to be tracked at the end of every document |
+| Dec 17, 2026 | “Added from the braille display work (Dec 15 to 17)” table and a Dec 17 History entry; the matching changes in HID-BASIS.md, DESCRIPTOR.md and OIR-I2C.md (repository, draft-0.2 branch) | Owner asked for the braille display chat’s insights to be merged into the standards document and effort |
+| Dec 17, 2026 | “Added from the slider input work (Dec 16 to 17)” table and a Dec 17 History entry; the matching changes in HID-BASIS.md, MAPPING.md, DESCRIPTOR.md, OIR-I2C.md and docs/device-inventory.md (repository, draft-0.2 branch) | Owner asked for the slider chat’s insights to be merged into the standards document and effort |
+| Dec 17, 2026 | “Proposed from other projects (Dec 17 scan)” table and a Dec 17 History entry, from a scan of the saved notes of the other project chats; Claude Doc copy brought level with the Google Doc (slider section and this section) | Owner asked for every chat to be scanned for insights and examples to integrate, and for the Claude Doc copy to be updated alongside the Google Doc |
+| Dec 17, 2026 | “Proposed from other projects”: the chord and single-switch timing rows rewritten to keep them inside the device; the intro states the black-box rule and that the Dec 16 and later decisions win; the matching History entry adjusted | Owner: Ordered Chords are handled inside the device, not exposed to the standard; each device black-boxes its input and output into an easily integrated, ideally existing, standard device with announced inputs and outputs; the Dec 16 updates supersede anything earlier |
+| Dec 17, 2026 | Draft 3, restructured: new main body (Goal; The standard in the USB realm; Carrying it to other transports; Standard HID devices we look like; Discussion; Implementation by transport); the earlier sections moved unchanged into Appendices A to G, the Dec 11 review becoming Appendix F with its headings one level down; status note and byline updated | Owner asked for the opening to state the goal of adopting existing standards, USB HID first, as both the mapping target and the standard to learn from; for history, examples and justification to move to appendices cited where relevant; and for a per-transport section that wraps the same core information on every interface |
+| Dec 18, 2026 | Appendix H (Source check) added; corrections in the main body and Appendices E and F, each listed in Appendix H; a Dec 18 History entry; 37 sources added and three existing source notes updated | Owner asked for every source and unconfirmed assumption to be checked, and for confirmed sources to be added, before the paper goes out for pre-press and review |
+| Dec 18, 2026 | “Why this matters” section added ahead of Goal; nine sources added; a note on how they were read added to Appendix H; a Dec 18 History entry; status note and Sources intro updated | Owner asked for a persuasive statement of why the standard matters, with the Sip-N-Puff example and verified, cited examples of abandoned assistive technology, including the vision implants |
+| Dec 18, 2026 | Phillips and Zhao 1993 read in full: the “not read in full” marks removed from “Why this matters”, Sources and Appendix H; the sentence now gives 507 of 1,732 devices, names change in needs as the strongest predictor and says which devices the figure covers | Owner supplied the paper; the abstract did not show that communication aids were too few to report on |
+| Dec 18, 2026 | Sip-N-Puff USB behavior added to “Why this matters” and to the keyboard row of the standard-devices table; a “standard default, custom mapping as the fallback” point in the USB section; a “many identical devices” point in the Discussion; three rows in Appendix E; Appendix H note and History updated | Owner described the Sip-N-Puff’s text-file HID keyboard and mouse configuration, proposed a standard default with custom mapping for hosts that do not follow the standard, and raised the case of many identical units on one host |
+| Dec 18, 2026 | Appendix H: the 11073-20601 configuration ID row changed from unconfirmed to partly confirmed; Huang et al. 2020 added to Sources; a Dec 18 History entry | Owner supplied an open-access paper that states the extended configuration range and the configuration caching rule |
+| Dec 18, 2026 | “Relation to ISO/IEEE 11073-20601” section added after the Discussion: what is borrowed, what is kept aligned, what is not implemented, where 11073 is likely to matter, the purchased copy (details to be entered) and when a reader needs their own; a Dec 18 History entry | Owner decided that ignoring the existing standard would undercut the argument for standards, and that the alignment should serve devices that may need 11073 conformance later, without making this standard depend on a paid document |
+| Dec 19, 2026 | Relation to ISO/IEEE 11073-20601, Appendices A, E, F and H, Sources and History corrected against IEEE Std 11073-20601-2026: edition and purchase, standard-range allocation, configuration ID block 0x4000 to 0x40FF for our standard profiles, 0x0000 reserved, EUI-64 note, configuration change borrowed, byte-order note, aging independently; the Appendix H unconfirmed row on the ranges removed as settled; matching changes in HID-BASIS.md and DESCRIPTOR.md (repository, draft-0.2 branch) | Owner bought the 2026 edition as the reference and asked for the review’s findings to be applied to every copy |
+| Dec 19, 2026 | Review label renamed to “Unreviewed ADHD Brain Dump post AI assistant pass” here, in the Google Doc and in every labeled file of the repository (draft-0.2 branch) | Owner: “ADHD slop” has an existing meaning that does not match the intent of the label |
+| Dec 19, 2026 | “Why this matters”: the Tufty 2350 badge described as our demonstration of the assistive devices and of where standards help, in place of a heads-up display; the Appendix H note on unchecked statements updated | Owner corrected the badge’s role |
+| Dec 19, 2026 | Goal: the Sip-N-Puff as a multi-use device that is a HID keyboard or a HID mouse by its configuration file; two new points, expansion by configuration (the backward-compatibility rule, with separate devices where it does not fit) and configuration in human-readable text files; HID-BASIS.md §1 rules 9 and 10 added to match (repository, draft-0.2 branch) | Owner set out how multi-use devices identify themselves and how devices are configured |
+| Dec 19, 2026 | Goal, text-file configuration point: CircuitPython cited, with the CIRCUITPY USB drive and settings.toml; three sources added; matching links in HID-BASIS.md §1 rule 10 (repository, draft-0.2 branch) | Owner asked for a reference to CircuitPython |
+| Dec 19, 2026 | Goal, text-file configuration point: the CIRCUITPY drive and settings.toml detail moved from the sentence into a footnote; the sentence keeps the CircuitPython link | Owner: too much detail in the configuration point |
+| Dec 19, 2026 | I2C interrupt: a point in “Carrying it to other transports” (an interrupt pin on a 5-pin ESLOV connector beside the Qwiic port, not required for compliance); the I2C row of the transport table; a Discussion point on making the standard best first and bringing our own devices into line; the Appendix C row marked settled; two sources; matching changes in HID-BASIS.md §6 and open point 3, OIR-I2C.md and INTERFACES.md (repository, draft-0.2 branch) | Owner: the interrupt saves the host from polling every device, while Qwiic-only hosts such as the badge keep working; our devices move to the two connectors in a later revision, after review (no boards changed yet) |
+| Dec 19, 2026 | Speech units: proposed that they identify as a serial text device (USB CDC-ACM or UART, one spoken UTF-8 line at a time; T on I2C), named as speech units by ? and ?? and the display record; the I2C interrupt wording made a proposal with no boards changed until after review; matching changes in HID-BASIS.md §4 and §6 and INTERFACES.md §7 (repository, draft-0.2 branch) | Owner proposed a serial text identity for speech units, which have no HID class; owner noted the standard is a proposal others may improve, so PCBs are not being updated yet |
+| Dec 19, 2026 | I2C logic: a point in “Carrying it to other transports” proposing 3.3 V logic for compliant devices and 5 V tolerance where possible, with the AN10441 MOSFET level shifter in a footnote; two sources; matching changes in HID-BASIS.md §6 and open point 3 and OIR-I2C.md §3 (repository, draft-0.2 branch) | Owner: modern electronics is 3.3 V and 5 V logic is not worth the cost, but a device must not be destroyed by a 5 V host |
+| Dec 19, 2026 | Discussion: two points, speech units and screen readers (the HID Braille page 0x41 as a model for a possible speech page; to be understood before committing) and what this proposal is (a lot of work; we know protocols, not all of USB; corrections welcome); pointer from the speech-unit sentence; three sources; matching open point in HID-BASIS.md (repository, draft-0.2 branch) | Owner: speech units have no HID class; look at screen readers before committing; put these thoughts in the Discussion |
+| Dec 19, 2026 | Speech units: the sentence in “Carrying it to other transports” cut to “Speech units have no HID class.”; the serial text device proposal moved into the Discussion point on speech units and screen readers, with the braille-page usage IDs and a footnote of references; one source (Freedom Scientific) | Owner: keep only the no-HID-class statement there and discuss the serial text device in the Discussion with the references found |
+| Dec 19, 2026 | Discussion, “What this is”: the closing sentence opened up to “Input is welcome from everyone, especially USB, HID and protocol experts.” | Owner: welcome input from all, not only corrections from specialists |
+| Dec 19, 2026 | Byte order settled: little-endian locked for everything except messages for compliance with IEEE 11073-20601, which use MDER’s big-endian order; “under review” removed from the 11073 section and the Dec 19 History entry; the Byte order point and the decisions table row say so; matching change in HID-BASIS.md §5 (repository, draft-0.2 branch) | Owner decided (option A): HID and our own records stay little-endian; 11073 compliance messages follow 11073 |
+| Dec 19, 2026 | Footnotes on our own devices at their first mention (20: Sip-N-Puff, T-Rex Talker, Tufty badge code, Bunny Feeding Frenzy, Chordasaurus, UNO Q eye and head tracking, modular braille display, HIL tester, MSPM0 Seesaw, ElderCare speech co-processor, ESP32 speech add-on, T-Rex Talker Watch, Rubber Chicken Challenge, slider controller, autofire device, Categorically Obvious, MakeGood power chair, audio_as_input, Emotisaurus, Fruit Jam daughterboard), each with a short description; the eight with public repositories linked; a note above Sources that the others may become public later | Owner: readers need to know what our devices are; link the public repositories and say the unlisted ones may become public later (not finished, licensing restrictions) |
+| Dec 19, 2026 | The tester’s repository reference changed from Magic-HIL to Magic-Debugging-Device (Appendix D); matching change in docs/device-inventory.md (repository, draft-0.2 branch) | Owner: the repository takes the device’s name, Magic Debugging Device |
+| Dec 19, 2026 | Autofire device removed (the examples row, the Roles table and its footnote). The slider device is now the Slider Board, with its public repository (mkadie/SliderBoard) linked: working hardware, not yet reconfigured for special needs, useful for testing and learning as it is (Appendix D and its footnote); matching change in docs/device-inventory.md (repository, draft-0.2 branch) | Owner: the autofire device has had only initial investigation, not a build; the throttle board was just pushed as the Slider Board |
+| Dec 19, 2026 | Author’s review answers applied (draft 4): status note rewritten (this paper explains, the standards files are normative); label changed to Under review; Talker statements corrected; Freehand figure given as a range with a footnote; contact added and the patent remark removed; the 5-pin interrupt connector made optional but encouraged; new points on I2C discovery, scarce I2C addresses, 5 V power, USB where feasible, safety scope, unique ID privacy, locked-down systems, log files, standard profiles and keyboard layout; Related work section; screen-reader findings listed; names clarified (Talker Box, braille keypad, Talker MVP, T-Rex Talker Adaptive); Appendix B numbering, repository count, roles wording, footnote wording and US spelling fixed; Appendix H updated; seven sources; matching changes in the standards files (HID-BASIS.md, OIR-I2C.md, INTERFACES.md, I2C-ADDRESSES.md); full and lean copies of this paper added to the repository, which stays private until the author confirms the open IP check (repository issue 7) | Author’s answers to the pre-publication review of Dec 19 |
+
+[^1]: Freehand recipients: about 350 is the figure in Drew 2022 (Nature), and in the [transcript of a Vox Unexplainable podcast episode](https://docs.google.com/document/d/1QOlhhOTyEmfqWCo4BEHrYEjX2Ra9XWOT9bf4CUufFGA/export?format=pdf) on abandoned implants. About 250 is from [a social-media post by James Wu](https://friends.grishka.me/posts/631144), which we have not traced to a primary source.
+
+[^2]: Sip-N-Puff: our breath and head input device, in CircuitPython. Sip and puff pressure give clicks and actions, and an IMU head mouse gives a pointer; a text configuration file sets whether it acts as a USB keyboard, a mouse, or a rotary encoder and buttons for the T-Rex Talker. Public repository: [mkadie/SipNPuff](https://github.com/mkadie/SipNPuff).
+
+[^3]: T-Rex Talker: our AAC (speech-generating) device, in CircuitPython on the RP2350, developed on an Adafruit Fruit Jam with our own daughterboard. Inputs include buttons, a rotary encoder, touch, the Sip-N-Puff and eye tracking; it speaks 13 languages. Public repository of the MIT-licensed base code: [mkadie/T-Rex_Talker](https://github.com/mkadie/T-Rex_Talker).
+
+[^4]: Pimoroni Tufty 2350: a programmable badge from Pimoroni (RP2350, color screen), not our product. Our code for it is the reference host for our I2C protocol and a demonstration platform. Public repository: [mkadie/Badgeware_Tufty](https://github.com/mkadie/Badgeware_Tufty).
+
+[^5]: Bunny Feeding Frenzy: our free Python game, built as a test bed for the Sip-N-Puff, for Android, iOS, Windows, Linux and Mac. Public repository: [mkadie/bunnyfeedingfrenzy](https://github.com/mkadie/bunnyfeedingfrenzy).
+
+[^6]: Chordasaurus: our chord keyboard that talks, on an Arduino UNO Q. It uses the six-key-plus-space braille (Perkins) layout by default, with word and phrase completion and speech. The hardware is open source and the firmware noncommercial. Public repository, published from a private development one: [mkadie/Chordasaurus](https://github.com/mkadie/Chordasaurus).
+
+[^7]: A CircuitPython board shows up on a computer as a USB drive named CIRCUITPY ([Adafruit, The CIRCUITPY Drive](https://learn.adafruit.com/welcome-to-circuitpython/the-circuitpy-drive)) and reads its settings from settings.toml, a UTF-8 text file at the root of that drive ([CircuitPython documentation, Environment Variables](https://docs.circuitpython.org/en/latest/docs/environment.html)).
+
+[^8]: The cheapest generally accepted way to make a 3.3 V I2C device 5 V tolerant is the bidirectional level shifter of application note AN10441 ([NXP, now Nexperia, Rev. 2, 2020](https://www.mouser.com/pdfDocs/AN10441.pdf)): one N-channel enhancement MOSFET per bus line, with its gate on the 3.3 V supply, its source on the device’s 3.3 V side and its drain on the host’s side, and pull-ups on each side to that side’s own supply. It works in Standard and Fast mode (to 400 kbit/s) and isolates a side that is powered down. A BSS138 is the usual part; [Adafruit’s 4-channel level shifter (product 757)](https://www.adafruit.com/product/757) is this circuit with four BSS138s and 10 kΩ pull-ups.
+
+[^9]: Modular braille display: our refreshable braille display kit, built from 4-cell segment boards whose dots are driven by small coils, with routing keys, a rotary encoder and a joystick; designed as a text terminal under this standard. Repository not public yet.
+
+[^10]: UNO Q eye and head tracking: our gaze and head tracking on an Arduino UNO Q. A camera follows the eyes or a head-worn tag, and a CircuitPython board presents the result to the host as a USB mouse. Public repository: [mkadie/Uno-Q-Eye-Tracking](https://github.com/mkadie/Uno-Q-Eye-Tracking).
+
+[^11]: The Braille Display page and an example descriptor: [Apple’s Braille HID reference](https://developer.apple.com/documentation/accessibility/braille-hid-reference-for-connecting-to-apple-platforms). Who developed it: [Microsoft Accessibility Blog](https://blogs.microsoft.com/accessibility/working-together-to-develop-an-hid-standard-for-braille-displays/). Screen-reader support: [NVDA change #12523](https://app.semanticdiff.com/gh/nvaccess/nvda/commit/00cd67b737bc5b23a6f5e31cf28110b64ebf2fee) finds a display by its top-level usage page 0x41, and [Freedom Scientific](https://blog.freedomscientific.com/usbhid1) committed JAWS to HID braille displays. The usage IDs: the [hut crate](https://docs.rs/hut/latest/hut/enum.BrailleDisplay.html), generated from the HID Usage Tables.
+
+[^12]: HIL tester: our Magic Debugging Device (MDD), a hardware-in-the-loop test ecosystem: an RP2350B base tester with plug-on test boards, run from a PC or a Ventuno Q. Here it is the conformance tester. Repository not public yet.
+
+[^13]: Slider Board: four slide potentiometers, a rotary encoder and a screen in a 3D-printed case, on an Adafruit Feather. It was built (as ThrottleBoard) to simulate the CAN bus of Jay Leno’s 1914 Detroit Electric for testing its dash ECU, and has also served as a simple CAN simulator and a Windows volume control. It is working hardware, not yet reconfigured for special needs (USB or I2C assistive input is planned), but useful for testing and learning as it is. Public repository: [mkadie/SliderBoard](https://github.com/mkadie/SliderBoard).
+
+[^14]: Rubber Chicken Challenge: our booth game in which players squeeze a rubber chicken, read by the same air-pressure sensor as the Sip-N-Puff, to steer through a T-Rex Talker menu. Part of the Sip-N-Puff project; no repository of its own.
+
+[^15]: Categorically Obvious: our web game that learns where people expect words and phrases to sit in AAC menus, to build better menu systems; in a test alpha, for adults only until a children’s privacy (COPPA) review is done. Repository not public yet.
+
+[^16]: audio_as_input: our sound input device, split off from the T-Rex Talker, with its own processor: simple sounds, volume and tone as input, not speech-to-text. Depending on its mode it identifies as a keyboard or as a stream of sound measurements. Repository not public yet.
+
+[^17]: T-Rex Talker Watch: a wrist-worn T-Rex Talker for people who cannot speak in some situations, such as selective mutism. It must look like an ordinary watch, and it sends phrase IDs to a phone app over Bluetooth LE. Repository not public yet.
+
+[^18]: ElderCare speech co-processor: a speech processor planned for our elder-care version of the T-Rex Talker; design notes only so far. Repository not public yet.
+
+[^19]: ESP32-S3/P4 Piper speech add-on (Esp32_p4_TTS): our speech unit; text comes in over a UART and the Piper speech engine speaks it. Repository not public yet.
+
+[^20]: Emotisaurus: our entry in Hackster’s Emotion in Motion contest, a body-language robot on an Arduino UNO R4 WiFi that adds emotion to AAC messages. Repository not public yet.
+
+[^21]: Fruit Jam daughterboard: the Adafruit Fruit Jam (RP2350B) is our development base; our daughterboard adds an MSPM0 I/O processor, battery charging and the T-Rex Talker connectors. Repository not public yet.
+
+[^22]: Talker MVP: our T-Rex Talker for involuntary and selective mutism.
+
+[^23]: T-Rex Talker Adaptive: a planned branch of the T-Rex Talker with more computing power, which uses AI to learn with its user and adapt to their needs.
+
+[^24]: MakeGood power chair: a powered wheelchair platform we are developing with MakeGood, with proportional joystick input and CAN to the motor controllers. Public repository: [mkadie/MakeGoodPowerChair](https://github.com/mkadie/MakeGoodPowerChair).
+
+[^25]: MSPM0 Seesaw: our firmware that makes a TI MSPM0 microcontroller act as an Adafruit Seesaw-compatible I2C I/O expander (address 0x49) inside the T-Rex Talker. Public repository: [mkadie/MSPM0_Seesaw](https://github.com/mkadie/MSPM0_Seesaw).

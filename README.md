@@ -10,9 +10,13 @@ Examples of input devices: sip-and-puff, switches, head pointers, joysticks, cho
 keyboards. Examples of things to control: computers, phones, game controllers, badges,
 toys, communication (AAC) devices.
 
-**Status: draft, private.** Nothing here is final. It goes public after a quick review,
-together with the push / merge of every repository that adopts it. Open decisions are
-tracked as issues.
+**Status: draft, open for review.** Nothing here is final. It is a
+proposal, and input is welcome from everyone, especially USB, HID and protocol experts:
+open an issue here, use the [contact form](https://tssfaa.com/contact.html) or write to
+main@tssfaa.com. The paper that explains the proposal is
+[docs/communication-standards-paper.md](docs/communication-standards-paper.md); the full
+record behind it is [docs/communication-standards-review.md](docs/communication-standards-review.md).
+The files under `standards/` are the normative text.
 
 ## The two core documents
 
@@ -57,8 +61,13 @@ missing pieces and tie every interface to one mapping. The worked example is in
 
 * [docs/related-standards.md](docs/related-standards.md): the existing standards and what
   we take from each.
-* [docs/communication-standards-review.md](docs/communication-standards-review.md): the review
-  behind these standards, with its notes and decisions in a History section.
+* [docs/communication-standards-paper.md](docs/communication-standards-paper.md): the paper
+  that explains the proposal (the lean copy).
+* [docs/communication-standards-review.md](docs/communication-standards-review.md): the full
+  record of the same paper, with the Dec 11 review, the history, the source check and the
+  revision history. Both are generated from one working document with
+  [tools/doc2md.py](tools/doc2md.py); change the standards files by pull request, and
+  the paper by issue or comment.
 * [docs/ip-notes.md](docs/ip-notes.md): patents, copyright and trademarks. Why USB HID is
   open enough to be the baseline, why restricted systems' mappings are still listed, and
   questions for a lawyer.
@@ -77,9 +86,8 @@ missing pieces and tie every interface to one mapping. The worked example is in
 ## Work plan (issues)
 
 1. Survey the existing standards and decide what to integrate.
-2. Gather what our repositories already propose and use (SipNPuff, Badgeware_Tufty,
-   chord_braille, LowCostAirIsolator, Uno-Q-Eye-Tracking, T-Rex_talker_interactive,
-   NeedsBoard, MSPM0_Seesaw, Esp32_p4_TTS, MakeGoodPowerChair, bunnyfeedingfrenzy).
+2. Gather what our repositories already propose and use (the list is in
+   [docs/device-inventory.md](docs/device-inventory.md)).
 3. Review it all and fold it into the standards (draft 0.2).
 4. Update every repository to comply, each with a short compliance document. Go public at
    the same time.

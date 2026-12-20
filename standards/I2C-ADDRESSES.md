@@ -19,6 +19,10 @@ Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 * **Ready for automatic assignment later.** A unique ID and an "identify by pressing"
   step are reserved, so a future version can assign addresses on its own, the way SMBus
   ARP and I3C do (§6).
+* **Addresses are scarce, and conflicts are common.** I2C has only 128 seven-bit
+  addresses, some of them reserved (§2), and many parts share the same few. That is part
+  of why this standard brings in the SAE J1939 idea of a unique ID with an address that
+  can change, which gives a way to resolve such conflicts (§5, §6). *(owner, Dec 19)*
 * **Replaces the draft's 0x42–0x45.** That range is far busier than we thought (§3.3).
   0x42 stays only for the Sip-N-Puff's version 1 report (§7).
 
@@ -74,7 +78,7 @@ memory, not a primary source.
 
 | block | everything known there | verdict |
 |---|---|---|
-| **0x64–0x67** | MCP4725A2/A3 DAC variants (uncommon); MCP9600 thermocouple amplifier (anywhere in 0x60–0x67 by jumpers); M5 BLDC and KMeter units (software-programmable) *(verify)*; SparkFun Qwiic Button jumper settings | **Proposed.** Nothing there by default on an ordinary hobby bus |
+| **0x64–0x67** | ATSHA204 / ATSHA204A crypto-authentication chip (default 0x64; found on some boards) *(added Dec 19; verify against the datasheet)*; MCP4725A2/A3 DAC variants (uncommon); MCP9600 thermocouple amplifier (anywhere in 0x60–0x67 by jumpers); M5 BLDC and KMeter units (software-programmable) *(verify)*; SparkFun Qwiic Button jumper settings | **Proposed.** Nothing there by default on an ordinary hobby bus |
 | 0x2C–0x2F | Modulino Joystick 0x2C (by default, and it is an input device we may share a bus with); old SMBus reservations 0x2C/0x2D; CAP1188 / PCT2075 alternates | second choice |
 | 0x14–0x17 | Modulino OptoRelay 0x14; Grove TB6612 0x14; BMA400 / CST816 touch 0x15 *(verify)*; SparkFun OTOS 0x17 *(verify)* | third choice |
 | 0x08–0x0F | SMBus reservations, several Pimoroni input breakouts | rejected |
