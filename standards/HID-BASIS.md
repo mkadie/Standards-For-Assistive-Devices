@@ -181,7 +181,8 @@ say *how much a host can learn*.
   and check NVDA and BRLTTY.
 * **Assistive Control.** Generic Desktop 0x10, Assistive Control, is the candidate
   top-level collection for the vendor description interface, so an operating system could
-  recognise an assistive device. Its definition in HUT 1.7 still has to be read.
+  recognise an assistive device. Its definition in HUT 1.7 still has to be read *(may
+  require further review)*.
 
 ### Text terminals (output devices) *(braille display work, Dec 15)*
 
@@ -200,11 +201,13 @@ follows the same rules: one HID descriptor, black box, optional parts absent.
   Joystick Center / Up / Down / Left / Right. Report ID 2 is a boot-layout keyboard carrying
   the eight actions as keys; report ID 3 a mouse or 4 a joystick, by the device's pointer
   setting (rule 6), present only when a stick is fitted. Usage numbers are from Apple's
-  braille HID reference, to check against the HID Usage Tables (open point 11).
+  braille HID reference, to check against the HID Usage Tables (open point 11) *(may
+  require further review)*.
 * **Two modes.** With a screen reader attached, the device's controls go out as Braille-page
   controls (navigation mode); otherwise as arrow keys, Enter and the mouse or joystick (input
   mode). How the device knows: Apple's screen readers write the Screen Reader Identifier
-  feature (usage 0x07) on connect; NVDA and Narrator to check (open point 12).
+  feature (usage 0x07) on connect; NVDA and Narrator to check (open point 12) *(may require
+  further review)*.
 * **On OIR** a small host writes cells with `O 1 <cells>`, reads routing keys and controls
   with `G 1` (presses latched until read), and still gets the encoder and joystick as the
   eight actions and the pointer in the 8-byte core. Core flag bit 6 = output busy. Optional
