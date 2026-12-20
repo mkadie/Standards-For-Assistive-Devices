@@ -10,6 +10,20 @@ Examples of input devices: sip-and-puff, switches, head pointers, joysticks, cho
 keyboards. Examples of things to control: computers, phones, game controllers, badges,
 toys, communication (AAC) devices.
 
+**Goal.** To give the user as much power as possible, with as little frustration and
+as little outside help as possible. A device should be as easy to configure and customize
+as it can be. We aim for a device to be set up at the earliest of these layers that can
+do it, in this order (our victory layers):
+
+1. **The device itself.** It is encompassing enough, or fits a niche so perfectly, that
+   it does not really need configuration. Example: a button labelled "Emergency" that
+   says "I have an emergency".
+2. **The user**, who can reconfigure the device within their own abilities.
+3. **The user's caregiver, teacher or parent.**
+4. **A mildly tech-savvy friend:** someone who can program a little in Python, or who
+   understands enough XML to configure something.
+5. **A professional.**
+
 **Status: draft, open for review.** Nothing here is final. It is a
 proposal, and input is welcome from everyone, especially USB, HID and protocol experts:
 open an issue here, use the [contact form](https://tssfaa.com/contact.html) or write to

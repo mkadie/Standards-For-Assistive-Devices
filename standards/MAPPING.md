@@ -153,7 +153,46 @@ snake example; `capkit` follows it) and the Qw/ST Pad give this mapping. Source:
 | HOME | `BUTTON_HOME` (resets to the launcher) | + *(proposed)* |
 | AUX | — *(open; issue #5)* | the west button *(verify)* |
 
-## 6. Open points
+## 6. Default mappings for common device shapes *(proposed Dec 20; for discussion)*
+
+**Our goal** is to give the user as much power as possible, with as little frustration
+and as little outside help as possible ([../README.md](../README.md), Goal). Default
+mappings serve the first victory layer, a device that needs no configuration. Proposed,
+for discussion: each common device shape has a default mapping, so that a device and a
+host can each assume what the other does, with no configuration on either side. These
+rows are first stones to start the discussion; nothing here is decided.
+
+| device shape | control | proposed default | Keyboard page 0x07 |
+|---|---|---|---|
+| D-pad-like device | first D-pad | Up, Down, Left, Right arrow keys | `0x52`, `0x51`, `0x50`, `0x4F` |
+| D-pad-like device | second D-pad | W, A, S, D (up, left, down, right) | `0x1A`, `0x04`, `0x16`, `0x07` |
+| D-pad-like device | first two buttons | Space, Enter | `0x2C`, `0x28` |
+| D-pad-like device | further buttons | to settle: probably numbers, starting with 1. Past two buttons the device has gone beyond the familiar gamepad | `0x1E` … *(if number keys)* |
+| general button array (3×2 or 4×2, as on our AAC devices) | each button | numbered in order from 1: 1 to 6, or 1 to 8 | `0x1E` … *(if number keys)* |
+| general button array | past a certain count | it is probably a keyboard; the count is to settle | |
+| fixed-mapping button array (a needs board) | each button | the device identifies as a keyboard and sends the text that belongs to the button | typed keys (§3) |
+
+To settle:
+
+* **Space, Enter and the eight actions.** §2 gives SELECT as Enter, with Space as its
+  alternative, and BACK as Escape. The first two buttons above are Space and Enter. How
+  the two fit together is open.
+* **What "numbered from 1" sends.** The number keys of a keyboard work on every host but
+  run out at 9 or 10. Button page (0x09) buttons have no limit, but a desktop does
+  nothing with them until software listens.
+* **Row and column names.** {1,1}, {1,2} … {3,2} describe the device itself best and are
+  the least useful in general, so they are not proposed.
+* **Key lists.** Under HID-BASIS.md §8 point 27, a D-pad device or a button array lists
+  its few keys, and a needs board that types text is a full keyboard.
+* **Keyboard layout.** A needs board types its text as key positions, so the text
+  depends on the host's keyboard layout (HID-BASIS.md §4).
+* **A needs board as a game controller.** On its own a needs board says "I am thirsty",
+  "hungry" or "tired". Plugged into a game console it could become a controller, with its
+  buttons mapped for games. This is an advanced idea that needs concrete examples before
+  any design, and we have none yet. It would be a second configuration of the device
+  (HID-BASIS.md §1 rule 9).
+
+## 7. Open points
 
 * Verify every *(verify)* code against the current HID Usage Tables (1.7), the W3C Gamepad
   specification and the platform documentation.

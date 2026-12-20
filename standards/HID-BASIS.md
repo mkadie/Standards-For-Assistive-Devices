@@ -449,17 +449,24 @@ feasible, implement USB; use I2C where it is not (open point 19).
     [Voronova, Human-Interfacing Devices: HID over I2C (Hackaday, 2024)](https://hackaday.com/2024/04/17/human-interfacing-devices-hid-over-i2c/).
     **SPI, our pledge:** if an intellectual-property problem turns up with HID over SPI,
     we will solve it with an interface board that takes SPI to USB or I2C.
-27. An exact key list in the HID report descriptor *(proposed Dec 20; open for
-    discussion)*. HID already lets a device list the keys it can send. The report
-    descriptor names each usage, as a bitmap (one bit per key) or as an array (the report
-    sends an index into the listed usages), and a host reads it when the device connects.
-    Most keyboards do not use this: the boot keyboard descriptor declares a blanket range
-    (usages 0 to 255) whatever keys are fitted. **Proposed:** outside a boot keyboard
-    report, a device's report descriptor lists only the usages the device can send, so the
-    descriptor is the key list. This takes rule 2 down to the single key. To settle:
-    * devices that keep a boot keyboard (§4): a second, exact report beside it, or the key
-      list in a description record. A boot report carries the usage ID itself, so it can
-      hold an exact list only for one unbroken run of usages;
+27. Key lists: full keyboards and fixed keys *(proposed Dec 20; open for discussion)*.
+    HID already lets a device list the keys it can send. The report descriptor names each
+    usage, as a bitmap (one bit per key) or as an array (the report sends an index into
+    the listed usages), and a host reads it when the device connects. Most keyboards do
+    not use this: the boot keyboard descriptor declares a blanket range (usages 0 to 255)
+    whatever keys are fitted. **Proposed**, two cases:
+    * a device that produces **full keyboard output** uses the standard keyboard
+      definition, with its blanket range. That covers chord keyboards and any device that
+      acts as the user's interface to a computer: a Sip-N-Puff user connected to a
+      computer may send virtually anything;
+    * a device with **a few fixed keys** lists only the usages it can send, so the
+      descriptor is the key list. Example: an extra-large button pad that sends only up,
+      down, left, right, space and enter. This takes rule 2 down to the single key.
+
+    To settle:
+    * a fixed-key device that also keeps a boot keyboard: a second, exact report beside
+      it, or the key list in a description record. A boot report carries the usage ID
+      itself, so it can hold an exact list only for one unbroken run of usages;
     * hosts that use the boot protocol (a BIOS, some small embedded hosts) never read the
       descriptor;
     * record 0x06 (DESCRIPTOR.md §2) lists only usage pages: keep it, drop it, or make it
@@ -478,3 +485,10 @@ feasible, implement USB; use I2C where it is not (open point 19).
     Linux kernel, [hid-core.c](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-core.c)
     and [hid-input.c](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-input.c)
     (read Dec 20, 2026).
+28. Default mappings *(proposed Dec 20; open for discussion)*. A device should do
+    something useful on any host before anyone configures anything: the first of the
+    victory layers ([../README.md](../README.md), Goal). Proposed: each common device
+    shape (a D-pad, a button array, a needs board) has a default mapping, so that a
+    device and a host can each assume what the other does, with no configuration on
+    either side. The first proposals and what is still to settle are in
+    [MAPPING.md](MAPPING.md) §6.
