@@ -449,3 +449,32 @@ feasible, implement USB; use I2C where it is not (open point 19).
     [Voronova, Human-Interfacing Devices: HID over I2C (Hackaday, 2024)](https://hackaday.com/2024/04/17/human-interfacing-devices-hid-over-i2c/).
     **SPI, our pledge:** if an intellectual-property problem turns up with HID over SPI,
     we will solve it with an interface board that takes SPI to USB or I2C.
+27. An exact key list in the HID report descriptor *(proposed Dec 20; open for
+    discussion)*. HID already lets a device list the keys it can send. The report
+    descriptor names each usage, as a bitmap (one bit per key) or as an array (the report
+    sends an index into the listed usages), and a host reads it when the device connects.
+    Most keyboards do not use this: the boot keyboard descriptor declares a blanket range
+    (usages 0 to 255) whatever keys are fitted. **Proposed:** outside a boot keyboard
+    report, a device's report descriptor lists only the usages the device can send, so the
+    descriptor is the key list. This takes rule 2 down to the single key. To settle:
+    * devices that keep a boot keyboard (§4): a second, exact report beside it, or the key
+      list in a description record. A boot report carries the usage ID itself, so it can
+      hold an exact list only for one unbroken run of usages;
+    * hosts that use the boot protocol (a BIOS, some small embedded hosts) never read the
+      descriptor;
+    * record 0x06 (DESCRIPTOR.md §2) lists only usage pages: keep it, drop it, or make it
+      the key list for hosts with no descriptor parser;
+    * key labels (with open point 7): HID's String Index, String Minimum and String
+      Maximum items tie a string to each control. Windows' parser reports them; Linux's
+      ignores them. Use them, or keep labels in record 0x0D;
+    * which usage page a keypad uses: Keyboard/Keypad (0x07) for keys with a meaning,
+      Button (0x09) for numbered buttons, Consumer page Programmable Buttons (0x03) for
+      user-defined keys (Linux maps the first 30 to `KEY_MACRO1`–`KEY_MACRO30`).
+
+    Sources: [USB-IF, Device Class Definition for HID 1.11](https://www.usb.org/sites/default/files/hid1_11.pdf),
+    §6.2.2.5 (arrays), §6.2.2.8 (string items), Appendix B.1 (boot keyboard) and
+    Appendix F.2 (boot hosts);
+    [Microsoft Learn, Button capability arrays](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/button-capability-arrays);
+    Linux kernel, [hid-core.c](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-core.c)
+    and [hid-input.c](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-input.c)
+    (read Dec 20, 2026).

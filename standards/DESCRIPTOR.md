@@ -53,14 +53,14 @@ types never break old hosts.
 | 0x03 | **input methods** | 2 bytes, bitmask of what the user does: 0 switch / button, 1 sip, 2 puff, 3 head motion, 4 joystick, 5 eye gaze, 6 touch, 7 voice, 8 muscle (EMG), 9 chord keyboard, 10 scanning (the device scans on its own), 11 slider or dial *(proposed, draft 0.2)*, 12–15 reserved |
 | 0x04 | **gesture label** | 1 byte action bit (OIR §5), then a short UTF-8 label of what the user does for it: `sip`, `puff`, `turn left`, `long puff`. One record per action. Lets a host show "sip = select" without knowing the device |
 | 0x05 | **pointer** | byte 0: bit 0 absolute / relative, bit 1 head (angles), bit 2 stick; byte 1: range in degrees or 0; byte 2: suggested polling rate in Hz |
-| 0x06 | **keys** | the HID usage pages the device can send (2 bytes each), for Level 3 |
+| 0x06 | **keys** | the HID usage pages the device can send (2 bytes each), for Level 3 *(open: an exact key list, HID-BASIS.md §8 point 27)* |
 | 0x07 | **feedback** | bitmask of outputs the host may drive later: 0 LED, 1 sound, 2 vibration, 3 display, 4 speech. Commands for them are future work |
 | 0x08 | **interfaces** | bitmask of everything this device offers: 0 USB HID, 1 Bluetooth HID, 2 3.5 mm outputs, 3 I2C OIR, 4 serial, 5 Qw/ST Pad emulation, 6 Seesaw emulation, 7 3.5 mm switch inputs (a jack the user plugs a switch into, to add SELECT or a click; *proposed, draft 0.2*); then 1 byte, the number of 3.5 mm outputs |
 | 0x09 | **IDs** | USB vendor and product ID, 2 + 2 bytes LE (for example from pid.codes, VID 0x1209); then firmware version major, minor |
 | 0x0A | **unique ID** | 8 bytes (as I2C-ADDRESSES.md §6). **Mandatory from draft 0.2**; the same value is the USB serial-number string (HID-BASIS.md §3). Not an IEEE EUI-64 unless the device carries a registered one for 11073 conformance (HID-BASIS.md §3) |
 | 0x0B | **configuration hint** | UTF-8, up to 32 bytes: where the user changes the mapping, for example `Settings: hold sip 3 s` |
 | 0x0C | **configuration ID** | 2 bytes LE: 0x4000–0x40FF a standard profile, 0x4100–0x7FFF device-specific; changes whenever the HID descriptor or this description changes, and is never reused for a different one. 0x0000 reserved; 0x0001–0x3FFF and 0x8000–0xFFFF are not used (IEEE 11073-20601-2026 allocates them). Hosts cache by unique ID + configuration ID (HID-BASIS.md §3, draft 0.2) |
-| 0x0D | **keyboard layout** | layout and key labels of an assistive keyboard *(format to define; HID-BASIS.md §4)* |
+| 0x0D | **keyboard layout** | layout and key labels of an assistive keyboard *(format to define; HID-BASIS.md §4 and §8 points 7 and 27)* |
 | 0x0E | **display** | text terminals (HID-BASIS.md §4), 9 bytes: kind (1 refreshable braille, 2 character display, 3 speech), cells per row, rows, dots per cell (6 or 8; 0 if not braille), segments fitted (0 = not modular), cells per segment, routing keys per cell (0 or 1), full refresh time in 10 ms units, flags (bit 0 the device translates text, `T`; bit 1 cells can be written from an offset). Everything a host needs is also in the HID descriptor; this is the readable summary *(draft 0.2, braille display work)* |
 | 0x0F | **positions** | 3 bytes: number of position keys (uint16 LE), meaning (1 = cell routing, 2 = free positions) *(draft 0.2, braille display work)* |
 | 0x10–0x7F | reserved for this standard | |
@@ -133,5 +133,7 @@ capabilities.
 * The vendor usage page for the feature reports (§5; report IDs proposed in draft 0.2).
 * Whether a few more profiles are worth naming (for example "Two switch with BACK").
 * Commands for the feedback outputs (record 0x07).
+* Record 0x06 lists only usage pages: keep it, drop it, or make it the exact key list
+  (HID-BASIS.md §8 point 27, proposed Dec 20).
 * Conformance tests: the tester (issue #6) should read the descriptions and check the
   lengths, the CRC and that the profiles match the actions.
