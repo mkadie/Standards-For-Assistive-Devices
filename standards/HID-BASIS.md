@@ -502,16 +502,22 @@ feasible, implement USB; use I2C where it is not (open point 19).
     either side. The first proposals and what is still to settle are in
     [MAPPING.md](MAPPING.md) §6.
 29. Group pizza toppings *(working name; proposed Dec 20; open for discussion)*. A host
-    and a device agree on how the device presents itself. Each side gives a list of the
-    mappings it accepts or knows, in its order of preference, and the two settle on the
-    highest-ranking one that both have. Example: a host says it understands mouse,
-    trackpad, gamepad, joystick and keyboard; a connected device can present as gamepad,
-    mouse, trackpad and keyboard; so mouse is selected. Two things are important
-    *(author)*:
+    and a plugged-in device can each work with more than one standard. Today the
+    plugged-in device simply presents as one of them, for example a mouse. Proposed: a
+    protocol for the two to exchange what they can do. So instead of saying "I want
+    pepperoni", I would say "I want pepperoni, or mushroom, or veggie", and so would the
+    host. Each side gives a list of the mappings it accepts or knows, in its order of
+    preference, and the two settle on the highest-ranking one that both have. When the two
+    lists rank differently, **the assistive input device's order wins**, because it is the
+    key interface point of the user experience *(author, Dec 20)*. Example: a host says it
+    understands mouse, trackpad, gamepad, joystick and keyboard; a connected assistive
+    input device can present as gamepad, mouse, trackpad and keyboard; so gamepad is
+    selected, the first on the device's list that the host understands. Maybe the lists
+    should be weighted. Two things are important *(author)*:
     * the choice is consistent, so that the user's experience does not change;
-    * the device can be configured not to present certain interfaces, because some are not
-      comfortable for the user (the author loves flight-stick controls; all his kids
-      prefer gamepad controls).
+    * any assistive input device can be configured not to present certain interfaces,
+      because some are not comfortable for the user (the author loves flight-stick
+      controls; all his kids prefer gamepad controls).
 
     This probably should be its own standard, and its usefulness extends well past
     assistive devices. The name: on game nights in college, collecting everyone's "please"
@@ -519,9 +525,8 @@ feasible, implement USB; use I2C where it is not (open point 19).
     pizza place closed while we were still deciding what to order.
 
     To settle:
-    * whose order wins when the two lists rank differently. In the example the host's
-      order, and the two orders added together, both give mouse; the device's order alone
-      would give gamepad;
+    * whether the lists should be weighted;
+    * whose order wins when neither side is an assistive input device;
     * how a host's list reaches a device. A USB host does not say what it understands, and
       a device declares its interfaces before it knows the host;
     * what a device presents to a host that does not take part: its default mapping
