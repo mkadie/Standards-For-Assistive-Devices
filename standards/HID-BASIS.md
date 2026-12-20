@@ -1,10 +1,9 @@
 # HID as the basis of every interface — draft 0.2
 
-*Part of the [Assistive Device Communication Standards](../README.md). Status: **draft for
-author review**, 2026-12-15. Licence: CC BY-SA 4.0
+*Part of the [Assistive Device Communication Standards](../README.md). Status: **draft 0.2, reviewed by the author on 2026-12-20**; proposals and open points are marked where they stand. Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)).*
 
-**Unreviewed ADHD Brain Dump post AI assistant pass** (2026-12-15)
+**Reviewed by the author on 2026-12-20** ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
 **What this is.** Today MAPPING.md uses USB HID *usages* as the meaning of every input. This
 goes one step further: a device's **USB HID report descriptor** becomes its main
@@ -263,9 +262,9 @@ Detroit Electric (docs/device-inventory.md).
   significant bit; bitmaps start at bit 0 of the first byte. This matches USB HID.
 * **CRC-8** (polynomial 0x07, initial 0, the SMBus PEC; check value 0xF4 for `123456789`)
   on every description record stream and on every OIR or serial reply that carries a HID
-  descriptor window or a report (`H`, `G`), seeded with the command byte the host sent, so
+  descriptor window or a report (`H`, `G`; on I2C both are under review, open point 26), seeded with the command byte the host sent, so
   a reply to the wrong command fails the check. USB and Bluetooth HID add none (the
-  transport checks). On classic CAN the frame's own CRC stands in.
+  transport checks). On CAN the frame's own CRC stands in.
 * **32-byte windows.** On OIR the descriptor, the description and long reports are read in
   windows of at most 32 bytes (the AVR Wire buffer and the SMBus block limit). The primary
   configuration fits in one window.
@@ -274,7 +273,7 @@ Detroit Electric (docs/device-inventory.md).
   and the device may send `R <id> <hex>` unasked. Every reply line ends with its CRC-8 in
   hex. A binary option (COBS framing) is still open.
 
-## 6. I2C electrical *(from the Dec 11 review)*
+## 6. I2C electrical
 
 Follow Qwiic and STEMMA QT practice: every device installs its pull-ups as-is (typically
 10 kΩ) on a cut jumper or solder bridge, so they are easy to remove; ten devices on one bus
@@ -300,11 +299,16 @@ The pin order is that of Arduino's ESLOV connector, from the Nicla Sense ME data
 connector carries 3.3 V, where ESLOV has a 5 V rail. **The 5-pin connector must be keyed**
 *(author, Dec 20)*: its 3.3 V and ground are the two end pins, so a reversed plug swaps them
 and could do significant damage. On Qwiic the two sit side by side, and a reversed plug
-puts them on SDA and SCL instead. Open: what a device must do when it is plugged into a
-real Arduino ESLOV port, and whether the two 3.3 V pins are joined inside a device (open
-point 30). **I2C logic is 3.3 V** *(proposed, author Dec 19)*: a compliant device uses 3.3 V logic on
+puts them on SDA and SCL instead. **A conflict that needs discussion** *(author, Dec 20)*: on the
+standard ESLOV connector pin 1 is 5 V, and here it is 3.3 V (open point 30). **Chaining I2C
+connectors is encouraged** *(author, Dec 20)*: a device passes the bus on from one
+connector to the next, as Qwiic boards do. Proposed with it: the 3.3 V pins of a device's
+connectors are joined, so that a chain passes power through, with one host per bus
+(OIR-I2C.md §3: two supplies must never meet). **I2C logic is 3.3 V** *(proposed, author Dec 19)*: a compliant device uses 3.3 V logic on
 I2C, because modern parts are 3.3 V and carrying 5 V logic costs more than it is worth. A
 device SHOULD be 5 V tolerant where it can be, so that a 5 V host cannot destroy it. The
+two statements answer different questions: 3.3 V is what the system carries, and 5 V
+tolerance is what a device survives *(author, Dec 20)*. The
 cheapest generally accepted circuit is the bidirectional MOSFET level shifter of NXP / Nexperia
 application note AN10441: one N-channel enhancement MOSFET per line (a BSS138 is the usual
 part), gate to the device's 3.3 V supply, source to the device's 3.3 V side, drain to the
@@ -340,14 +344,15 @@ feasible, implement USB; use I2C where it is not (open point 19).
 
 * **OIR-I2C.md §8:** `H` 0x48 (+ offset: read the HID descriptor, 32-byte windows),
   `G` 0x47 (+ report ID: read a report, presses latched until read), `O` 0x4F (+ report
-  ID + bytes: output report). Info block byte 5 bit 3 = "has a HID descriptor". Core
+  ID + bytes: output report). *All three are under review on I2C (open point 26).* Info block byte 5 bit 3 = "has a HID descriptor". Core
   flags bit 5 = "input reports waiting". **§3:** pull-ups as-is, removable.
 * **DESCRIPTOR.md:** unique ID record mandatory; records 0x0C configuration ID and 0x0D
   layout; §5 HID feature report IDs and the serial lines.
 * **INTERFACES.md:** HID over I2C for OS hosts; serial lines (§7); SPI and CAN rows.
 * **MAPPING.md:** a column for the Braille page (0x41) controls, so that a braille device's
   navigation controls and the eight actions line up (Pan Left/Right ↔ LEFT/RIGHT,
-  Rocker Press or Joystick Center ↔ SELECT). *Not done: to decide.*
+  Rocker Press or Joystick Center ↔ SELECT). *Not done. Decided Dec 20 (author): left out until the
+  screen-reader tests of open points 9 and 11 are done.*
 * **Text terminals (§4):** DESCRIPTOR.md profile bit 6 and records 0x0E display, 0x0F
   positions; OIR-I2C.md core flag bit 6 output busy, info block byte 5 bit 4 text output,
   command `T` *(braille display work, Dec 15)*.
@@ -361,7 +366,7 @@ feasible, implement USB; use I2C where it is not (open point 19).
 2. Events: latching on `G` for state-style HID input reports, OR presses since the last
    read into the report (proposed), or a separate pressed-bits field; and whether hosts
    ever get a pop-on-read event queue (Dec 11 open point 1).
-3. *Revised Dec 19 (§6):* a 5-pin ESLOV connector with the interrupt, beside the Qwiic
+3. *Revised Dec 19 (§6):* a 5-pin connector in the ESLOV pin order, with the interrupt, beside the Qwiic
    port, is optional but encouraged, proposed for full or future compliance; polling over
    Qwiic is compliant. *Settled Dec 20 (author):* pin 1 of the 5-pin connector carries 3.3 V, not 5 V as
    ESLOV does, and the connector must be keyed (§6; point 30). Proposed for the logic
@@ -381,7 +386,8 @@ feasible, implement USB; use I2C where it is not (open point 19).
    usages on the Consumer page, among them Keyboard Physical Layout (0x2C3) and a language
    tag index
    ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/ntddkbd/ns-ntddkbd-keyboard_extended_attributes));
-   under rule 1, use them where they fit before defining a record. To check against HUT 1.7.
+   under rule 1, use them where they fit before defining a record. To check against HUT 1.7
+   *(may require further review)*.
 8. Serial binary option (COBS); SPI and CAN framing details. *(author, Dec 20; open for
    discussion)* SPI and CAN can in principle be done the same ways as I2C (rule 4). For CAN,
    to settle: CAN XL in one frame, a start and stop scheme, or the data length with
@@ -389,15 +395,15 @@ feasible, implement USB; use I2C where it is not (open point 19).
    frames, CAN FD with 64, CAN XL with 2,048; CAN XL parts are still new); and whether an
    existing transport protocol fits the last option, such as SAE J1939-21 or ISO 15765-2
    *(may require further review)*.
-9. Braille: the keys-only VoiceOver test; NVDA and BRLTTY.
+9. Braille: the keys-only VoiceOver test; NVDA and BRLTTY *(may require further review)*.
 10. Raw analog values with no HID usage (for example breath pressure): a vendor usage or
     the Sensors page (0x20), to check.
 11. Braille display usages: check every page 0x41 number in the HID Usage Tables (Apple's
     appendix calls 0xFA–0xFC "Rotor Set" in its enum and "Router Set" in its examples); cells
     output item as Data (0x91 0x02) or Constant as in Apple's example (0x91 0x03), to test
-    with VoiceOver and NVDA.
+    with VoiceOver and NVDA *(may require further review)*.
 12. Navigation and input modes on text terminals: automatic (Screen Reader Identifier) or a
-    user setting; NVDA and Narrator behaviour.
+    user setting; NVDA and Narrator behaviour *(may require further review)*.
 13. Pointer default when a device offers both: mouse (proposed; every host takes it with no
     setup) or joystick. A single slider has one axis, so its default is the axis in a
     joystick collection (§4, Sliders).
@@ -418,7 +424,7 @@ feasible, implement USB; use I2C where it is not (open point 19).
     Reader Identifier (0x07). A speech page modeled on it
     would need a HID Usage Table review request to the USB-IF. To understand before
     committing: how screen readers use the braille page and what they expect of a speech
-    synthesizer.
+    synthesizer *(may require further review)*.
 19. I2C discovery and robustness *(author, Dec 19)*. Proposed: the host scans the block,
     starts discovery on every device it finds, and rescans on every wake from sleep and
     whenever a device drops off (§6). To analyze and test: devices dropping off, being
@@ -512,13 +518,15 @@ feasible, implement USB; use I2C where it is not (open point 19).
     protocol for the two to exchange what they can do. So instead of saying "I want
     pepperoni", I would say "I want pepperoni, or mushroom, or veggie", and so would the
     host. Each side gives a list of the mappings it accepts or knows, in its order of
-    preference, and the two settle on the highest-ranking one that both have. When the two
-    lists rank differently, **the assistive input device's order wins**, because it is the
-    key interface point of the user experience *(author, Dec 20)*. Example: a host says it
+    preference, and the two settle on the highest-ranking one that both have. The lists are **weighted**, and by default **the
+    assistive device's weights are the greater**, because it is the key interface point of
+    the user experience *(author, Dec 20; first ruled as "the assistive input device's
+    order wins")*. Example: a host says it
     understands mouse, trackpad, gamepad, joystick and keyboard; a connected assistive
     input device can present as gamepad, mouse, trackpad and keyboard; so gamepad is
-    selected, the first on the device's list that the host understands. Maybe the lists
-    should be weighted. Two things are important *(author)*:
+    selected: it is first on the device's list among those the host understands, and the
+    device's weights are the greater by default. Three things are important *(author)*:
+    * the user's configuration wins any argument (MAPPING.md §1, principle 6);
     * the choice is consistent, so that the user's experience does not change;
     * any assistive input device can be configured not to present certain interfaces,
       because some are not comfortable for the user (the author loves flight-stick
@@ -530,18 +538,37 @@ feasible, implement USB; use I2C where it is not (open point 19).
     pizza place closed while we were still deciding what to order.
 
     To settle:
-    * whether the lists should be weighted;
-    * whose order wins when neither side is an assistive input device;
+    * how the weights are set, stated and combined;
+    * whose weights are the greater when neither side is an assistive input device;
     * how a host's list reaches a device. A USB host does not say what it understands, and
       a device declares its interfaces before it knows the host;
     * what a device presents to a host that does not take part: its default mapping
       (point 28);
     * how this fits rules 6 and 9, where a device setting decides how the device presents
       itself.
-30. The 5-pin connector and Arduino ESLOV ports *(open, Dec 20)*. The 5-pin connector keeps
-    the ESLOV pin order but carries 3.3 V on pin 1 (§6). A real Arduino ESLOV port carries
-    5 V there. To settle: whether the standard says plainly that the connector is not
-    ESLOV-compatible, requires pin 1 to survive 5 V, or leaves pin 1 unconnected on
-    devices; and whether the two 3.3 V pins, on the Qwiic and the 5-pin connector, are
-    joined inside a device. A keyed connector does not stop a cable that is wired the wrong
-    way round.
+30. The 5-pin connector and the standard ESLOV connector *(a conflict that needs
+    discussion; author, Dec 20)*. The 5-pin connector keeps the ESLOV pin order but
+    carries 3.3 V on pin 1 (§6). On the standard ESLOV connector that pin is 5 V. To
+    discuss: whether the standard says plainly that the connector is not ESLOV-compatible,
+    requires pin 1 to survive 5 V, leaves pin 1 unconnected on devices, or takes a
+    different connector. Chaining I2C connectors is encouraged (§6); proposed with it,
+    the 3.3 V pins of a device's connectors are joined so that a chain passes power
+    through, with one host per bus. A keyed connector does not stop a cable that is wired
+    the wrong way round.
+31. The I2C address pool *(open; item 13 of the Dec 11 review; author, Dec 20)*. The block
+    has four addresses (0x64–0x67), up to ten devices may share a bus, and a host must not
+    probe outside the block (I2C-ADDRESSES.md §4). A fifth device therefore needs an
+    address that the user has given the host. We may also still want to support some I2C
+    devices that do not comply; that leads either to a specific exception or to an
+    intermediate board. Up for discussion (I2C-ADDRESSES.md §10).
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author in a walk-through. Sections 1 to 4: rule 4 changed (SPI and CAN can be done the same ways as I2C; for CAN: CAN XL, a start and stop scheme, or the data length with "message x of N"); sections 2 and 3 as written; section 4 as written, with three tags. Sections 5 to 8: `H`, `G` and `O` marked under review on I2C; "On CAN the frame's own CRC stands in"; 3.3 V carried and 5 V survived, said in one sentence; the section 6 heading; the Braille column of MAPPING.md left out until the screen-reader tests; open point 3 wording; the ESLOV conflict stated as needing discussion, and chaining encouraged (section 6, point 30); the open points accepted as the list, with points 7, 9, 11, 12 and 18 tagged; point 29 revised to weighted lists; point 31 added (the address pool; devices that do not comply) | The author's rulings in the review |
+| 2026-12-20 | Open points 27 to 30 added. Section 6: 3.3 V on pin 1 of the 5-pin connector, which must be keyed. Section 2: Open Board Format defined | The author's rulings of Dec 20 |
+| 2026-12-19 | Draft 0.2 merged; little-endian locked except for IEEE 11073 messages; section 6 additions (the interrupt connector, 3.3 V logic, 5 V power, discovery, USB where feasible); open points 18 to 26 | The author's review answers of Dec 19 |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.

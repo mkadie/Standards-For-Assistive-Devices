@@ -1,9 +1,9 @@
-> **Unreviewed ADHD Brain Dump post AI assistant pass**
+> **Reviewed by the author on 2026-12-20** ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
 # Open Input Report (OIR) over I2C — draft 0.2
 
-*Part of the [Assistive Device Communication Standards](../README.md). The draft number is open (see §11). Status: **draft for review**, not
-yet implemented. Started 2026-12-04 in Badgeware_Tufty; lives here since.
+*Part of the [Assistive Device Communication Standards](../README.md). Status: **draft 0.2, reviewed by the author on 2026-12-20**. Version 2 is not yet implemented; version 1 runs on the
+Sip-N-Puff cap and the Tufty badge (§10). Started 2026-12-04 in Badgeware_Tufty; lives here since.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
 ## 1. Purpose
@@ -47,6 +47,9 @@ The key words MUST, SHOULD and MAY are used as in RFC 2119.
 
 Every device MUST serve the 8-byte core report (§4). A host that only understands
 Level 1 works with every device.
+
+Levels say what a device sends. Tiers ([HID-BASIS.md](HID-BASIS.md) §2) say how much a
+host can learn. They are different scales *(added Dec 20)*.
 
 ## 3. Electrical and bus
 
@@ -102,7 +105,7 @@ Flags (byte 7):
 | 2 | X/Y are relative (deltas since the last read), not absolute |
 | 3 | keys waiting: read 16 bytes to get them (§7) |
 | 4 | the device is in a calibration / menu mode: ignore its actions |
-| 5 | HID input reports waiting: read them with `G` (draft 0.2) |
+| 5 | HID input reports waiting: read them with `G` (draft 0.2; `G` is under review, HID-BASIS.md §8 point 26) |
 | 6 | output busy: a text terminal is still changing its cells after the last write (draft 0.2) |
 | 7 | reserved, sent as 0 |
 
@@ -119,6 +122,10 @@ Flags (byte 7):
 * **Answer at once.** The device MUST have the report ready before the host asks for
   it, and SHOULD NOT clock-stretch for more than 1 ms. *Lesson learned: a device that
   stretched 5–15 ms per read cut a game from about 40 to about 22 fps.*
+
+*The polling rate, the 25-poll rule and the hysteresis defaults of §5 are design numbers,
+and the bench figure above is from the author's notes and has not been repeated; all may
+require further review.*
 
 ## 5. The standard actions in the report
 
@@ -192,7 +199,7 @@ The host MAY write a command: one byte, followed by the arguments listed for `A`
 | `Z` 0x5A | device-specific re-zero / calibrate |
 | `A` 0x41 | set the device's I2C address (6 bytes, with an unlock key and a CRC; [I2C-ADDRESSES.md](I2C-ADDRESSES.md) §5) |
 | `D` 0x44 | followed by an offset byte: the next read returns up to 32 bytes of the **full description** from that offset ([DESCRIPTOR.md](DESCRIPTOR.md) §2.2, §5) |
-| `U` 0x55 | *(reserved, optional)* the next read returns an 8-byte unique ID ([I2C-ADDRESSES.md](I2C-ADDRESSES.md) §6) |
+| `U` 0x55 | a device SHOULD answer it *(author, Dec 20; was reserved and optional)*: the next read returns the 8-byte unique ID, the same value as DESCRIPTOR.md record 0x0A ([I2C-ADDRESSES.md](I2C-ADDRESSES.md) §6) |
 | `H` 0x48 | followed by a 2-byte offset (little-endian): the next read returns up to 32 bytes of the device's **HID report descriptor** from that offset, then a CRC-8 seeded with `H` ([HID-BASIS.md](HID-BASIS.md)) *(draft 0.2; under review, HID-BASIS.md §8 open point 26)* |
 | `G` 0x47 | followed by a report ID: the next read returns that HID input report, then a CRC-8 seeded with `G`. Presses stay latched until read (HID-BASIS.md §8, open point 2) *(draft 0.2; under review, HID-BASIS.md §8 open point 26)* |
 | `O` 0x4F | followed by a report ID and the report bytes: writes a HID output report (for example braille cells or LEDs) *(draft 0.2; under review, HID-BASIS.md §8 open point 26)* |
@@ -204,7 +211,7 @@ The host MAY write a command: one byte, followed by the arguments listed for `A`
 |---|---|
 | 0–2 | `O` `I` `R` |
 | 3, 4 | spec major, minor |
-| 5 | levels: bit 0 Actions, bit 1 Pointer, bit 2 Keys; bit 3 has a HID descriptor (`H`, `G`, `O`; draft 0.2); bit 4 text output (a text terminal; draft 0.2) |
+| 5 | levels: bit 0 Actions, bit 1 Pointer, bit 2 Keys; bit 3 has a HID descriptor (`H`, `G`, `O`; draft 0.2, under review); bit 4 text output (a text terminal; draft 0.2) |
 | 6 | the actions this device can produce (bitmask, §5) |
 | 7 | pointer range in degrees (head pointer), or 0 |
 | 8 | maximum current from the connector's 3V3, in units of 2 mA (0 = self-powered) |
@@ -254,10 +261,10 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
    Electronic Signaling Standards (chosen over "… Electronic Communication Standards").
    *Changed 2026-12-20 (author):* the lead name is **Assistive Device Communication
    Standards**, the name the paper uses. "Open Input Report" stays the name of this I2C
-   wire format inside the family. "draft 0.1" is still a placeholder.
+   wire format inside the family. The draft number is 0.2.
 2. **Publishing and licence.** Decided:
-   * this repository, private until a quick review, then public together with the
-     merges of every repository that adopts it;
+   * this repository, private at first. It was made public on 2026-12-20; the merges of
+     the repositories that adopt it follow the author's review;
    * the text under **CC BY-SA 4.0**.
 
    Decided later the same day: the contributor patent pledge. *Changed 2026-12-19: no
@@ -268,9 +275,11 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
    for later ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)). The command details are still draft.
 4. **BACK and AUX on hosts without those buttons.** On the Tufty, should BACK be HOME,
    or nothing? *Research item, low priority (author, 2026-12-04).* Badgeware's docs give
-   no answer; the Qw/ST Pad has + and − that could carry them (MAPPING.md §5.1).
+   no answer; the Qw/ST Pad has + and − that could carry them (MAPPING.md §5.1). *Stays
+   open (author, Dec 20; issue #8).*
 5. **Long puff = HOME.** Should the device own this gesture (as in §5), or the host (as
-   `capkit` does today)? *Research item, low priority (author, 2026-12-04).*
+   `capkit` does today)? *Research item, low priority (author, 2026-12-04). Stays open
+   (author, Dec 20; issue #8).*
 
 6. **What to adopt from existing standards.** The candidates are in
    [../docs/related-standards.md](../docs/related-standards.md), notably the Adafruit Seesaw
@@ -289,5 +298,17 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
   pass / fail. It could run on the badge or the UNO Q.
 * **First devices:**
   * the Sip-N-Puff cap (Levels 1–2);
-  * the chord_braille keyboard (Level 3), whose chords become HID key events;
+  * the [Chordasaurus](https://github.com/mkadie/Chordasaurus) keyboard (Level 3), whose
+    chords become HID key events;
   * a two-switch box (Level 1).
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author. Status line: version 2 is not yet implemented, version 1 runs on the Sip-N-Puff cap and the Tufty badge. Section 11 brought up to date (draft 0.2; the repository is public). A device SHOULD answer `U` with its unique ID (was reserved and optional). Chordasaurus named as a first device. The two research items stay open. Levels and tiers told apart. `G` and `H` marked under review where the flags name them. Design numbers and the bench figure tagged | The author's rulings in the review |
+| 2026-12-20 | Section 3: the keyed 5-pin connector at 3.3 V | The author's rulings of Dec 20 |
+| 2026-12-19 | Draft 0.2: the interrupt connector, 3.3 V logic, commands `H`, `G`, `O` and `T`; `H`, `G` and `O` then put under review in favour of HID over I2C | The author's review answers of Dec 19 |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.

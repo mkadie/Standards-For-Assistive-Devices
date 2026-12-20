@@ -1,4 +1,4 @@
-> **Unreviewed ADHD Brain Dump post AI assistant pass**
+> **Reviewed by the author on 2026-12-20** ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
 # The interfaces — draft 0.2
 
@@ -37,7 +37,8 @@ Licence: CC BY-SA 4.0
   list of records. Hosts match devices by capability, never by name
   ([DESCRIPTOR.md](DESCRIPTOR.md), proposed).
 * **Latency.** From the user's action to the host seeing it: ≤ 50 ms recommended. Each
-  interface states its own budget.
+  interface states its own budget. *(A design number, not yet measured on our devices; may
+  require further review.)*
 
 ## 2. USB HID (wired)
 
@@ -56,15 +57,15 @@ Licence: CC BY-SA 4.0
 |---|---|
 | profile | HID over GATT (BLE), or classic Bluetooth HID |
 | mapping | the same as USB HID |
-| status | **existing standard, to adopt** when a device goes wireless |
-| restrictions | selling a product that uses Bluetooth needs Bluetooth SIG qualification and membership *(verify current terms and fees)* |
+| status | **existing standard, adopted; off by default** on our devices (Chordasaurus has it) *(author, Dec 20)* |
+| restrictions | selling a product that uses Bluetooth needs Bluetooth SIG qualification and membership *(current terms and fees: may require further review)* |
 
 ## 4. 3.5 mm switch jack (and the Xbox Adaptive Controller)
 
 | | |
 |---|---|
 | connector | 3.5 mm jack. Mono (TS): one switch, tip = switch, sleeve = common / ground. Stereo (TRS): two switches, tip and ring. Standard headphone splitters do not separate switches |
-| signal | a **dry contact**, normally open, closed while active. The host supplies the voltage; the XAC reads a pin at about 1.8 V. A device must never drive a voltage into the jack |
+| signal | a **dry contact**, normally open, closed while active. The host supplies the voltage; the XAC reads a pin at about 1.8 V (Adafruit's guide to DIY adaptive game controllers; [../docs/related-standards.md](../docs/related-standards.md), Sources). A device must never drive a voltage into the jack |
 | timing | a momentary closure of 30–100 ms for a press (SipNPuff default 50 ms); held for as long as a held action lasts |
 | mapping | **one action per switch**, chosen in configuration (MAPPING.md §5 defaults: switch 1 = SELECT, switch 2 = BACK or RIGHT). On the **XAC**, each jack is one gamepad input (A, B, X, Y, d-pad, …), so the jack follows the gamepad column of MAPPING.md §5 |
 | status | **existing de facto standard, adopted.** The SipNPuff has two opto outputs |
@@ -86,7 +87,7 @@ Licence: CC BY-SA 4.0
 | | |
 |---|---|
 | what | the Seesaw register protocol, as used by the Adafruit Mini I2C Gamepad (0x50: 2-axis stick + 6 buttons). Drivers exist for Arduino, CircuitPython and Linux |
-| mapping | stick = pointer. Buttons follow MAPPING.md §5 by position *(pin assignment to verify)* |
+| mapping | stick = pointer. Buttons follow MAPPING.md §5 by position *(pin assignment: may require further review)* |
 | status | **candidate**: an OIR device could also answer as a Seesaw gamepad, so existing drivers work unmodified (issue #1) |
 
 ## 6b. I2C — Pimoroni Qw/ST Pad (compatibility candidate)
@@ -94,7 +95,7 @@ Licence: CC BY-SA 4.0
 | | |
 |---|---|
 | what | the gamepad in Pimoroni's Badgeware STEM kit: a TCA9555 I/O expander at 0x21 / 0x23 / 0x25 / 0x27 with d-pad, A / B / X / Y and + / −. Badgeware's own docs teach games to read it, so it is the input device Badgeware apps already support |
-| mapping | U / D / L / R = UP / DOWN / LEFT / RIGHT; the action buttons follow MAPPING.md §5 by position *(positions to verify on a pad)*; + = HOME *(proposed)*, − = BACK *(proposed)* |
+| mapping | U / D / L / R = UP / DOWN / LEFT / RIGHT; the action buttons follow MAPPING.md §5 by position *(positions on a pad: may require further review)*; + = HOME *(proposed)*, − = BACK *(proposed)* |
 | status | **candidate**: an OIR device MAY also answer as a Qw/ST Pad, by emulating the TCA9555 registers the driver uses (configuration, polarity, output; a 2-byte read of the input port). Then Badgeware games that support the pad work unmodified. The report is in [../docs/related-standards.md](../docs/related-standards.md), "Badgeware" |
 
 ## 7. Serial / UART (to define)
@@ -127,7 +128,8 @@ Licence: CC BY-SA 4.0
 Some interfaces are closed:
 
 * **Console controller protocols.** Xbox and PlayStation use licensed authentication;
-  Xbox has blocked unlicensed USB accessories since late 2023.
+    Xbox has blocked unlicensed USB accessories since late 2023 (press sources in
+  [../docs/ip-notes.md](../docs/ip-notes.md)).
 * **Platform-private APIs.**
 
 Their **mappings are still listed** in MAPPING.md §5 (labels, positions, XInput codes),
@@ -140,12 +142,16 @@ through open routes:
 
 Re-implementing a closed protocol is outside these standards.
 
+*(author, Dec 20)* We are fine to use the Xbox Adaptive Controller's accessibility ports in
+this circumstance. An assistive device for Xbox that wants to move to USB may need to
+consider licensing.
+
 ## 9. Status summary
 
 | interface | standard | status |
 |---|---|---|
 | USB HID | USB-IF | adopted |
-| Bluetooth HID | Bluetooth SIG | to adopt |
+| Bluetooth HID | Bluetooth SIG | adopted; off by default |
 | 3.5 mm switch / XAC | de facto / Microsoft (host) | adopted |
 | I2C OIR | **ours** | draft 0.2 |
 | I2C HID over I2C | Microsoft | option for OS hosts; proposed for all HID data on I2C |
@@ -154,3 +160,14 @@ Re-implementing a closed protocol is outside these standards.
 | Serial / UART | **ours** | draft 0.2 |
 | SPI, CAN | **ours** | to define |
 | Console protocols | closed | mapping only |
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author. Bluetooth HID is "adopted; off by default" (was "to adopt"). The Seesaw gamepad stays a compatibility candidate. Sources pointed to for the XAC's 1.8 V pin (confirmed in Adafruit's guide) and for the Xbox change of late 2023. The author's note on the Xbox Adaptive Controller's ports and on licensing for USB. Section numbers left as they are. Four unchecked items tagged | The author's rulings in the review |
+| 2026-12-20 | Section 5: the keyed 5-pin connector at 3.3 V. Section 7c: SPI and CAN open for discussion | The author's rulings of Dec 20 |
+| 2026-12-19 | Draft 0.2: serial lines, speech units, HID over I2C proposed for all HID data on I2C | The author's review answers of Dec 19 |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.

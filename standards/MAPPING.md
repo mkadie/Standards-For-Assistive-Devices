@@ -1,11 +1,11 @@
-> **Unreviewed ADHD Brain Dump post AI assistant pass**
+> **Reviewed by the author on 2026-12-20** ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
-# The common mapping — draft 0.1
+# The common mapping — draft 0.2
 
 *What each input **means**, and how it is written on every interface. Part of
 the [Assistive Device Communication Standards](../README.md). Licence: CC BY-SA 4.0
-([LICENSE.md](../LICENSE.md)). Codes marked *(verify)* are still to be checked against
-their primary source.*
+([LICENSE.md](../LICENSE.md)). The codes checked against their primary sources on Dec 20, 2026 are named in the
+Revision history; what is still unchecked is marked *(may require further review)*.*
 
 **Companion documents:**
 
@@ -43,8 +43,12 @@ their primary source.*
    Implementing the restricted protocol itself is a separate matter (INTERFACES.md §8).
 5. **One input, many equivalents.** A host that receives *any* listed equivalent of an
    action SHOULD treat it as that action. A device that sends over USB uses the keyboard
-   usage by default, because it is accepted most widely. It MAY be configured to send the
+   usage by default, because it is accepted most widely.    It MAY be configured to send the
    consumer, desktop or gamepad equivalent instead.
+6. **The user's configuration wins.** *(author, Dec 20)* A user may need keys remapped,
+   and a remapping the user has made stays in force across all of that user's devices.
+   Within what the user has set, the mappings and defaults of this standard apply. How a
+   remapping travels from one device or host to the next is open (§7).
 
 ## 2. The standard actions — canonical HID usages
 
@@ -55,11 +59,12 @@ their primary source.*
 | 2 | **LEFT** | move left, previous | `0x50` Left Arrow | `0x44` Menu Left | `0x93` D-pad Left | d-pad left |
 | 3 | **RIGHT** | move right, next | `0x4F` Right Arrow | `0x45` Menu Right | `0x92` D-pad Right | d-pad right |
 | 4 | **SELECT** | activate, confirm, fire, jump | `0x28` Enter (alternative: `0x2C` Space) | `0x41` Menu Pick | `0x89` System Menu Select | **south** face |
-| 5 | **BACK** | cancel, close, go up a level | `0x29` Escape | `0x46` Menu Escape; `0x224` AC Back *(verify)* | `0x88` System Menu Exit *(verify)* | **east** face |
-| 6 | **HOME** | leave to the launcher / main menu | `0x4A` Home | `0x223` AC Home *(verify)* | `0x85` System Main Menu *(verify)* | centre / guide |
-| 7 | **AUX** | second action, pause, toggle | `0x2B` Tab | — | `0x84` System Context Menu *(verify)* | **west** face |
+| 5 | **BACK** | cancel, close, go up a level | `0x29` Escape | `0x46` Menu Escape; `0x224` AC Back | `0x88` System Menu Exit | **east** face |
+| 6 | **HOME** | leave to the launcher / main menu | `0x4A` Home | `0x223` AC Home | `0x85` System Main Menu | centre / guide |
+| 7 | **AUX** | second action, pause, toggle | `0x2B` Tab | — | `0x84` System Context Menu | **west** face |
 
-The `#` column is the bit number in the OIR I2C report (OIR-I2C.md §4).
+The `#` column is the bit number in the OIR I2C report (OIR-I2C.md §4). The Consumer page
+and Generic Desktop codes in this table were checked against HUT 1.7 on Dec 20, 2026.
 
 **Direction conventions**, the same on every interface:
 
@@ -70,7 +75,8 @@ The `#` column is the bit number in the OIR I2C report (OIR-I2C.md §4).
 * Directions are 4-way unless the user chooses diagonals.
 
 **Confirm / cancel.** SELECT = south and BACK = east by default, as on Xbox, Android
-and current PlayStation. Some regions and older consoles confirm with east *(verify)*. A
+and current PlayStation. Some regions and older consoles confirm with east *(may require
+further review)*. A
 **host** MAY swap them; a device never does, because it reports meaning.
 
 ## 3. Pointer and typed keys
@@ -97,15 +103,14 @@ and current PlayStation. Some regions and older consoles confirm with east *(ver
 | AUX | `0x2B` | `KEY_TAB` 15 | `VK_TAB` 0x09 | `KEYCODE_TAB` 61 | — (host's choice) |
 
 Platform switch access (Android Switch Access, Apple Switch Control) lets the user
-assign keyboard keys or switch-interface buttons to scanning actions. The defaults are
-*(verify)*. A device that sends the HID keyboard usages above can be assigned there
+assign keyboard keys or switch-interface buttons to scanning actions. Their default key assignments are not listed here *(may require further review)*. A device that sends the HID keyboard usages above can be assigned there
 without any special support.
 
 ## 5. Crosswalk — gamepads, switches and consoles
 
 The open interfaces come first. The **restricted** ones are listed for reference (§1.4).
 
-| action | position | HID gamepad | Linux evdev | W3C standard gamepad *(verify)* | SDL3 | Android | XInput | **XAC jack** | Xbox label | PlayStation label | Nintendo label |
+| action | position | HID gamepad | Linux evdev | W3C standard gamepad | SDL3 | Android | XInput | **XAC jack** | Xbox label | PlayStation label | Nintendo label |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | UP | d-pad up | GD `0x90` or hat | `BTN_DPAD_UP` 0x220 | 12 | `DPAD_UP` | `DPAD_UP` 19 | `DPAD_UP` 0x0001 | D-pad up | ↑ | ↑ | ↑ |
 | DOWN | d-pad down | GD `0x91` or hat | `BTN_DPAD_DOWN` 0x221 | 13 | `DPAD_DOWN` | `DPAD_DOWN` 20 | `DPAD_DOWN` 0x0002 | D-pad down | ↓ | ↓ | ↓ |
@@ -114,8 +119,19 @@ The open interfaces come first. The **restricted** ones are listed for reference
 | SELECT | **south** | Button 1 | `BTN_SOUTH` 0x130 | 0 | `SOUTH` | `BUTTON_A` 96 | `A` 0x1000 | A | A | Cross | B |
 | BACK | **east** | Button 2 | `BTN_EAST` 0x131 | 1 | `EAST` | `BUTTON_B` 97 | `B` 0x2000 | B | B | Circle | A |
 | AUX | **west** | Button 3 | `BTN_WEST` 0x134 | 2 | `WEST` | `BUTTON_X` 99 | `X` 0x4000 | X | X | Square | Y |
-| HOME | centre / guide | *(verify; varies)* | `BTN_MODE` 0x13c | 16 | `GUIDE` | `BUTTON_MODE` 110 | — (not exposed by XInput) | — | guide | PS | Home |
+| HOME | centre / guide | *(varies; may require further review)* | `BTN_MODE` 0x13c | 16 | `GUIDE` | `BUTTON_MODE` 110 | — (not exposed by XInput) | — | guide | PS | Home |
 | *(spare)* | **north** | Button 4 | `BTN_NORTH` 0x133 | 3 | `NORTH` | `BUTTON_Y` 100 | `Y` 0x8000 | Y | Y | Triangle | X |
+
+The W3C numbers were checked on Dec 20, 2026 against the Working Draft of 19 November 2026.
+
+**Linux and Xbox pads** *(added Dec 20, 2026)*. The evdev names above are by position, as
+the kernel's gamepad specification defines them. The kernel's Xbox driver does not follow
+it: `BTN_X` is defined as `BTN_NORTH` and `BTN_Y` as `BTN_WEST` (`input-event-codes.h`),
+and the driver reports the Xbox X button, which sits on the west, as `BTN_X` (`xpad.c`). A
+host that trusts the position names would swap AUX and the spare button on a real Xbox
+pad. The kernel's specification says that legacy drivers often do not comply and that user
+space has to correct them; a Linux host SHOULD use SDL's mapping, which does. *(Checked
+for the Xbox 360 handler; other pads may require further review.)*
 
 **Pointer** = the left stick: Linux `ABS_X` / `ABS_Y`, W3C axes 0 / 1, XInput `sThumbLX`
 / `sThumbLY`. The XAC thumbstick comes from its USB ports.
@@ -131,8 +147,8 @@ configuration. Recommended defaults:
 * two-switch setup: switch 1 = SELECT, switch 2 = BACK. For scanning, switch 2 = RIGHT
   (next) instead.
 
-**Real controllers on a host.** The community SDL GameControllerDB (zlib licence,
-*(verify upstream)*) maps hundreds of USB gamepads onto SDL's positional layout. A host
+**Real controllers on a host.** The community SDL GameControllerDB (zlib licence, *may require
+further review*) maps hundreds of USB gamepads onto SDL's positional layout. A host
 can use it to read an arbitrary gamepad as standard actions. Reference it; do not copy
 it.
 
@@ -148,10 +164,10 @@ snake example; `capkit` follows it) and the Qw/ST Pad give this mapping. Source:
 | DOWN | `BUTTON_DOWN` | D |
 | LEFT | `BUTTON_A` | L |
 | RIGHT | `BUTTON_C` | R |
-| SELECT | `BUTTON_B` | the south button *(verify which letter)* |
+| SELECT | `BUTTON_B` | the south button *(which letter: may require further review)* |
 | BACK | — *(open; issue #5)* | − *(proposed)* |
 | HOME | `BUTTON_HOME` (resets to the launcher) | + *(proposed)* |
-| AUX | — *(open; issue #5)* | the west button *(verify)* |
+| AUX | — *(open; issue #5)* | the west button *(may require further review)* |
 
 ## 6. Default mappings for common device shapes *(proposed Dec 20; for discussion)*
 
@@ -211,9 +227,22 @@ To settle:
 
 ## 7. Open points
 
-* Verify every *(verify)* code against the current HID Usage Tables (1.7), the W3C Gamepad
-  specification and the platform documentation.
-* Choose whether a device's default USB output for actions is keyboard (proposed), consumer
-  menu, or gamepad. Perhaps per device class: a switch interface could send keyboard, a
-  joystick gamepad.
-* Decide BACK and AUX for hosts without those buttons (the Tufty).
+* Check what is still marked *(may require further review)*. The HUT 1.7 and W3C codes
+  were checked on Dec 20, 2026 (Revision history).
+* A device's default USB output for actions is keyboard (principle 5). Whether a device
+  class should default to something else (a joystick to gamepad), and how a device and a
+  host agree on a presentation, are HID-BASIS.md §8 points 28 and 29.
+* How a user's remapping stays in force across devices (principle 6): where it is stored,
+  and how it reaches a new device or host.
+* Decide BACK and AUX for hosts without those buttons (the Tufty; issues #5 and #8)
+  *(may require further review)*.
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author. Draft number 0.2. Principle 6 added: the user's configuration wins, and a remapping stays in force across the user's devices. Codes checked against primary sources: Consumer page 0x40 to 0x46, 0x223 and 0x224, and Generic Desktop 0x84, 0x85, 0x88, 0x89 and 0x90 to 0x93, against HUT 1.7; the W3C button numbers against the Working Draft of 19 November 2026. A warning added on Linux and Xbox pads, from the kernel's `input-event-codes.h` and `xpad.c`. The default USB output stays keyboard; the open point now points to HID-BASIS points 28 and 29. Five unchecked items tagged | The author's rulings in the review |
+| 2026-12-20 | Section 6, default mappings for common device shapes: proposed, with the numbering order, the 5-second hold and a first example needs board | The author's proposal and rulings of Dec 20 |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.

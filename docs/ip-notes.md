@@ -1,4 +1,5 @@
-> **Unreviewed ADHD Brain Dump post AI assistant pass**
+> **Reviewed by the author on 2026-12-20** (first reviewed 2026-12-19;
+> [Revision history](#revision-history)). A review may or may not have been sufficient.
 
 # IP notes — licences, copyright, trademarks, and the law we cannot see
 
@@ -7,7 +8,7 @@ lives in [../standards/MAPPING.md](../standards/MAPPING.md) §5 (positional name
 system including the restricted ones). This file keeps the IP reasoning behind it.
 
 > **Not legal advice.** This is a maker's survey of public sources. Facts marked
-> *(verify)* still need their primary source checked. See also the note on external and
+> *(may require further review)* still need their primary source checked. See also the note on external and
 > international law in [../PATENTS.md](../PATENTS.md).
 >
 > **Scope.** These standards use existing standards wherever possible. Some material
@@ -51,6 +52,10 @@ system including the restricted ones). This file keeps the IP reasoning behind i
   that implement it.
 * **IEEE 11073-20601 and SAE J1939.** We take ideas and cite numbers (the configuration
   pattern; a unique ID with an address that can change). No text is copied from either.
+* **Open Board Format.** Talker phrase sets export in it. Its site,
+  [openboardformat.org](https://www.openboardformat.org/), lists the format as openly
+  licensed *(the author, Dec 20)*. The licence's name and terms are not recorded here yet
+  *(may require further review)*.
 * **Connector and product names** (Qwiic, STEMMA QT, Qw/ST, ESLOV, Seesaw and others)
   belong to their makers and are acknowledged in the
   [README](../README.md#names-and-acknowledgments).
@@ -90,7 +95,7 @@ system including the restricted ones). This file keeps the IP reasoning behind i
   * Xbox consoles have required Microsoft-licensed authentication chips in wired and
     wireless controllers. Since late 2023 they have blocked unlicensed USB accessories
     (press reports; error 0x82d60002).
-  * PlayStation is reported to do similar *(verify)*.
+  * PlayStation is reported to do similar *(may require further review)*.
 
   The standard therefore reaches consoles **only through the XAC's open 3.5 mm jacks**
   (made for third-party switches) or through licensed products. It never by
@@ -138,7 +143,7 @@ system including the restricted ones). This file keeps the IP reasoning behind i
 ## Sources
 
 * Linux kernel, [Gamepad Specification](https://docs.kernel.org/6.12/input/gamepad.html).
-* [W3C Gamepad (working draft)](https://www.w3.org/TR/2021/WD-gamepad-20210408/); [W3C Patent Policy](https://www.w3.org/policies/patent-policy/).
+* [W3C Gamepad, Working Draft of 19 November 2026](https://www.w3.org/TR/2026/WD-gamepad-20261119/); [W3C Patent Policy](https://www.w3.org/policies/patent-policy/).
 * [SDL_GameControllerDB](https://www.github.com/mdqinc/SDL_GameControllerDB).
 * Copyright: [EFF, Oracle v. Google](https://www.eff.org/cases/oracle-v-google); [CACM, "Reimplementing software interfaces is fair use"](https://cacm.acm.org/opinion/reimplementing-software-interfaces-is-fair-use).
 * Trademark: [Nominative use (Wikipedia)](https://en.wikipedia.org/wiki/Nominative_use); [Ninth Circuit model jury instruction 15.26](https://www.ce9.uscourts.gov/jury-instructions/civil/chapter-15/15-26-defenses-nominative-fair-use/); [Fish & Richardson, third-party trademarks](https://www.fr.com/third-party-trademarks-fair-use-or-foul/).
@@ -147,3 +152,14 @@ system including the restricted ones). This file keeps the IP reasoning behind i
 * Console authentication: [Windows Central](https://www.windowscentral.com/gaming/xbox/as-microsoft-blocks-xbox-fighting-game-and-disability-accessories-xim-cheaters-will-escape-the-ban); [GamesRadar](https://www.gamesradar.com/xbox-is-cracking-down-on-third-party-gamepads-heres-how-controllers-actually-get-their-official-licensing); [Techdirt](https://www.techdirt.com/2023/11/01/microsoft-suddenly-decides-to-prevent-third-party-accessories-from-working-on-xbox/).
 * USB IDs: [Hackaday, "USB PIDs for all"](https://hackaday.com/2015/04/03/usb-pids-for-all); [pid.codes FAQ](https://github.com/digitarhythm/pidcodes.github.com/blob/master/faq.md).
 * XAC: [Adafruit, DIY adaptive game controllers](https://learn.adafruit.com/diy-adaptive-game-controllers?view=all).
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author. The W3C Gamepad link now goes to the Working Draft that was checked (19 November 2026). Open Board Format added to the existing standards we use. Two unchecked items tagged | The author's rulings in the review |
+| 2026-12-20 | Public release: material that did not belong here was moved or removed | The author's decision before public release |
+| 2026-12-19 | Reviewed by the author. HID over I2C under Microsoft's Community Promise; the HID over SPI pledge; no patent pledge in this draft; the note on the author and AI use | The author's review of the IP notes |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.
