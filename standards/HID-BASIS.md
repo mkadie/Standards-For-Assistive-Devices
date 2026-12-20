@@ -123,8 +123,9 @@ say *how much a host can learn*.
   slider plus any switch is a complete pointer with no special host.
 * **Hosts that pass input on.** The Talker and Chordasaurus are hosts. A phrase is a series
   of keystrokes; they can send it up to another host as a HID keyboard. Talker phrase sets
-  also export as Open Board Format (.obf, .obz), a de facto file format, not a wire
-  protocol.
+  also export as [Open Board Format](https://www.openboardformat.org/) files, a de facto
+  file format, not a wire protocol: a .obf file is one board as JSON, and a .obz file is a
+  zip package of one or more boards with their images and sounds *(defined Dec 20)*.
 
 ## 3. Identity and caching *(from the Dec 11 review)*
 

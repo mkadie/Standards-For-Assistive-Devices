@@ -35,10 +35,9 @@ described. Nothing here has been run.
 | **SipNPuff** | device | CircuitPython. `output_mode`: `encoder` (quadrature + buttons out to the Talker), XAC opto pulses, `mouse` (IMU pointer, puff/sip clicks, scroll). I2C target report v1 at 0x42 (per OIR §10). BLE HID in docs only | **seen:** `adafruit_hid` Mouse over CircuitPython's default composite (mouse + keyboard + consumer) | Mouse / Joystick choice; actions as keys (0x07); OIR v2 at 0x64; description feature reports; Sensors 0x20 head tracker (option); HID over GATT; pid.codes | custom `boot.py` descriptor from HID-BASIS; actions-as-keys mode; joystick mode; OIR v2 + `I`/`D`/`H`/`G`; compliance doc |
 | **Chordasaurus** (public) and **chord_braille** (private) | device | UNO Q chord keyboard that talks; USB device via FunctionFS (no `f_hid` in the kernel); BLE HID three-state, off by default; Wi-Fi and BLE ruled out for function (hall scale) | **seen:** boot keyboard, 63-byte descriptor (`aac/app/hidkbd.py`, identical in both), US-ASCII only | **Braille page 0x41 braille keyboard (dots 1–8, space)** as a second collection, as Apple's reference allows for composites: screen readers then take braille input directly, with no US-layout limit; I2C host of the braille display; pid.codes | add the braille-keyboard collection; descriptor feature reports; I2C host library for OIR / the display (braille-q) |
 | **Uno-Q-Eye-Tracking** | device + host | gaze / head tracking harness; a CircuitPython board acts as the USB mouse; cursors matched to devices by USB product string (`Gaze Mouse L` / `R`) | **seen:** `adafruit_hid` Mouse | Mouse; Eye and Head Trackers 0x12; unique ID (DESCRIPTOR record 0x0A) | **match cursors by unique ID, not product string** (DESCRIPTOR.md §4.5 says hosts never depend on names); optional 0x12 page |
-| **T-Rex_Talker** | host (AAC) | encoder port and buttons; MSPM0 Seesaw I/O; USB host for HID input on an optional daughterboard (docs) | none | USB HID host (keyboard, mouse, Braille output), OIR host | OIR host library; action mapping per MAPPING.md; HID host on the daughterboard; braille display output |
+| **T-Rex_Talker** | host (AAC) | encoder port and buttons; Seesaw I/O; USB host for HID input on an optional daughterboard (docs) | none | USB HID host (keyboard, mouse, Braille output), OIR host | OIR host library; action mapping per MAPPING.md; HID host on the daughterboard; braille display output |
 | **T-Rex_talker_interactive** | host (Fruit Jam) | polls several USB keyboards at once; sip-n-puff composites attached by a generic-HID fallback because they are not boot keyboards | host side (docs and code names) | descriptor-driven HID parsing | parse report descriptors instead of assuming boot keyboards; MAPPING.md actions |
 | **Badgeware_Tufty** | host (badge) | OIR reference host (`capkit`), scans 0x64–0x67; Qw/ST Pad driver | none (I2C only) | OIR v2, `I` / `D` | move to report v2 and descriptions; optional `H`/`G` |
-| **MSPM0_Seesaw** | peripheral | Seesaw-compatible I2C target at 0x49 with a custom EVENT FIFO | none | Seesaw gamepad profile (INTERFACES §6), OIR | document as the Seesaw-compatible interface; optional OIR personality |
 | **bunnyfeedingfrenzy** | host (game) | pygame / Android; mouse, touch, tilt + voice | consumes OS input | OS HID via SDL: keyboard, mouse, gamepad | accept gamepad / joystick and MAPPING.md keys |
 | **Categorically_Obvious** | host (game) | mouse-driven word game | consumes OS input | keyboard / switch operation per MAPPING.md | keyboard and switch operable |
 | **TRuCC** | host (game on the Talker) | AAC menu race game | none | the Talker's action mapping | follow MAPPING.md through the Talker |
@@ -52,6 +51,12 @@ described. Nothing here has been run.
 
 Not surveyed: Smart-Neo-Pixel-Lamp-Ornament, AAC-Findability-Vocabulary-Research,
 mkadie.github.io, the circuitpython fork.
+
+Retired, kept here for history *(the author, Dec 20, 2026)*: **MSPM0_Seesaw**, our firmware
+that made a TI MSPM0 act as a Seesaw-compatible I2C target at 0x49, with a custom EVENT
+FIFO, inside the Talker. It was a compatibility layer that we outgrew; going forward the
+Talker uses just Seesaw. Its row was removed from the table above, and no pull request is
+planned for it.
 
 ## 3. Findings worth acting on before the review
 

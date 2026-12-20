@@ -190,7 +190,7 @@ Figure 6. The OIR core report. Every I2C device answers a plain read of 8 bytes:
 |---|---|
 | Tiers 0, 1, 2; Tier 0 silent, no identification burst | HID-BASIS §2 |
 | Three roles: assistive device, host, tester | HID-BASIS §2 |
-| Phrases are keystrokes; Talker and Chordasaurus are hosts; OBF export | HID-BASIS §2 |
+| Phrases are keystrokes; Talker and Chordasaurus are hosts; Open Board Format (OBF) export[^17] | HID-BASIS §2 |
 | Mandatory 64-bit unique ID; USB serial number = unique ID; hosts match by ID, never name | HID-BASIS §3; DESCRIPTOR.md record 0x0A |
 | IEEE 11073-20601 configuration ID pattern (0x0001 to 0x3FFF standard, 0x4000 to 0x7FFF device) and host caching; ranges moved on Dec 19 to standard profiles 0x4000 to 0x40FF and device-specific 0x4100 to 0x7FFF | HID-BASIS §3; DESCRIPTOR.md record 0x0C (caching now covers the HID descriptor too) |
 | Little-endian locked (except 11073 compliance messages) | HID-BASIS §5 |
@@ -243,7 +243,7 @@ The modular braille display (open_braille_display_pcb) was the first device desi
 
 ## Appendix D: Added from the slider input work (Dec 16 to 17)
 
-The slider input idea (Dec 16 and 17) adds a new kind of device: a position control, prototyped from the Slider Board[^17], the slider CAN simulator built for the Jay Leno 1914 Detroit Electric dash bring-up, paired with a big button, a rubber chicken or a Sip-N-Puff to replace a mouse or joystick. What it added to the standard:
+The slider input idea (Dec 16 and 17) adds a new kind of device: a position control, prototyped from the Slider Board[^18], the slider CAN simulator built for the Jay Leno 1914 Detroit Electric dash bring-up, paired with a big button, a rubber chicken or a Sip-N-Puff to replace a mouse or joystick. What it added to the standard:
 
 | Insight | Where it is now |
 |---|---|
@@ -263,20 +263,20 @@ A scan on Dec 17 of the saved notes from the other project chats (memory and pro
 | Insight | Proposed for |
 |---|---|
 | Chord schemes stay inside the device. Ordered Chords (key order, keys held while traversing), Perkins Chords and any hybrid are resolved by the device, which presents a standard keyboard, plus the Braille-page braille-keyboard collection, with announced keys. Chord order and hold state never reach the standard. (From: Chordasaurus chord-tree testing (Ordered and Perkins Chords).) | HID-BASIS §1 rule 3, black box; nothing added to open point 1 |
-| Single-switch timing gestures (press, double press, press-and-hold, release; T-Rex Talker: short press speaks, long press drills) are interpreted on the device, as the slider’s commit is, and leave it as standard actions or keys; the timing thresholds are device settings. Only a Tier 0 contact closure, which has no logic, leaves timing to the host. (From: Rubber Chicken Challenge[^18]; T-Rex Talker.) | HID-BASIS §1 rule 3; §4 device settings |
-| Standard profiles from real layouts: 4x2 buttons + encoder, 3x2 + encoder, encoder only, touch, touch + encoders, four corners + Back + Home + encoder. Candidates for the first standard configuration IDs (0x4000 to 0x40FF), and the basis of Categorically Obvious[^19]’s “try before you buy” button set. (From: T-Rex Talker control layouts; Categorically Obvious.) | HID-BASIS §3, standard profiles |
-| One device, two identities by mode. The sound input device is either a keyboard (matched patterns, such as a pitched whistle, become keys) or analog channels from its DSP (volume, pitch). This generalizes mouse-or-joystick: a device setting picks which class collection the descriptor carries. (From: audio_as_input[^20].) | HID-BASIS §1 rule 6; open point 13 |
+| Single-switch timing gestures (press, double press, press-and-hold, release; T-Rex Talker: short press speaks, long press drills) are interpreted on the device, as the slider’s commit is, and leave it as standard actions or keys; the timing thresholds are device settings. Only a Tier 0 contact closure, which has no logic, leaves timing to the host. (From: Rubber Chicken Challenge[^19]; T-Rex Talker.) | HID-BASIS §1 rule 3; §4 device settings |
+| Standard profiles from real layouts: 4x2 buttons + encoder, 3x2 + encoder, encoder only, touch, touch + encoders, four corners + Back + Home + encoder. Candidates for the first standard configuration IDs (0x4000 to 0x40FF), and the basis of Categorically Obvious[^20]’s “try before you buy” button set. (From: T-Rex Talker control layouts; Categorically Obvious.) | HID-BASIS §3, standard profiles |
+| One device, two identities by mode. The sound input device is either a keyboard (matched patterns, such as a pitched whistle, become keys) or analog channels from its DSP (volume, pitch). This generalizes mouse-or-joystick: a device setting picks which class collection the descriptor carries. (From: audio_as_input[^21].) | HID-BASIS §1 rule 6; open point 13 |
 | Sound features as analog values: volume and dominant frequency need usages and units. The HUT 1.7 page list has no audio-analysis page; the nearest are the Sensors page (0x20) and the Consumer page volume controls, so pitch needs a vendor usage or a Sensors-page mapping (Sensors page not read in full). (From: audio_as_input.) | Open point 10, raw values |
-| Output acknowledgment. The Watch sends phrase IDs to the phone and needs a STARTED acknowledgment because a missed alert is a safety problem. It falls back in three tiers (phone speech, watch alert and display, display only), with BLE HID keyboard as the zero-install fallback. Text terminals and speech units should acknowledge output (started, done, failed), beyond the busy flag. (From: T-Rex Talker Watch[^21].) | HID-BASIS §4 Text terminals; OIR flag bit 6 |
-| First speech units: the ElderCare speech co-processor[^22] (RP2350, eSpeak-ng and neural TTS; the main processor streams recorded clips over I2S; the co-processor owns the amplifier) and the ESP32-S3/P4 Piper speech add-on[^23]. Stated target: 2 s from power to speech. (From: ElderCare speech co-processor; Esp32_p4_TTS.) | HID-BASIS §4, speech units |
-| Emotion with the message: a phrase may carry an emotion, for a body-language robot or emotion images on screens. Proposed: an optional emotion field on text-terminal output and on Tier 2 phrase events; plain keyboards drop it. (From: Emotion in Motion (Emotisaurus)[^24]; emotion-in-AAC proposal.) | HID-BASIS §4; new open point |
+| Output acknowledgment. The Watch sends phrase IDs to the phone and needs a STARTED acknowledgment because a missed alert is a safety problem. It falls back in three tiers (phone speech, watch alert and display, display only), with BLE HID keyboard as the zero-install fallback. Text terminals and speech units should acknowledge output (started, done, failed), beyond the busy flag. (From: T-Rex Talker Watch[^22].) | HID-BASIS §4 Text terminals; OIR flag bit 6 |
+| First speech units: the ElderCare speech co-processor[^23] (RP2350, eSpeak-ng and neural TTS; the main processor streams recorded clips over I2S; the co-processor owns the amplifier) and the ESP32-S3/P4 Piper speech add-on[^24]. Stated target: 2 s from power to speech. (From: ElderCare speech co-processor; Esp32_p4_TTS.) | HID-BASIS §4, speech units |
+| Emotion with the message: a phrase may carry an emotion, for a body-language robot or emotion images on screens. Proposed: an optional emotion field on text-terminal output and on Tier 2 phrase events; plain keyboards drop it. (From: Emotion in Motion (Emotisaurus)[^25]; emotion-in-AAC proposal.) | HID-BASIS §4; new open point |
 | Overlay ID. ToF picture boards carry a QR code that names the board and loads its cell-to-picture map. A device whose labels depend on a printed overlay or keyguard should report an overlay ID, so the host loads the right labels. (From: ToF picture-board concept.) | DESCRIPTOR.md record 0x04; new open point |
-| Identity without a microcontroller. Every MDD PCB has an ID EEPROM spot, and the Fruit Jam daughterboard[^25] notes proposed one too. Daughterboards and passive accessories can carry their unique ID and records in an EEPROM, as Raspberry Pi HATs do. (From: MDD; FruitJam2AssitiveIO notes.) | HID-BASIS §3; DESCRIPTOR.md |
+| Identity without a microcontroller. Every MDD PCB has an ID EEPROM spot, and the Fruit Jam daughterboard[^26] notes proposed one too. Daughterboards and passive accessories can carry their unique ID and records in an EEPROM, as Raspberry Pi HATs do. (From: MDD; FruitJam2AssitiveIO notes.) | HID-BASIS §3; DESCRIPTOR.md |
 | Quadrature is Tier 0 too. The Sip-N-Puff turns breath into rotary-encoder and button signals for the Talker and the XAC, and its XAC jacks go on a snap-off strip. Tier 0 legacy outputs include encoder emulation, not only closures. (From: Sip-N-Puff.) | Tiers of conformance, Tier 0 |
-| Both sides of the bus. The Sip-N-Puff gets an I2C target port beside its controller port (“I2C in and out”), and the Talker MVP[^26] an I2C output. A device that is also a host needs a second port, or a rule for being controller and target on one bus. (From: Sip-N-Puff; Talker MVP.) | HID-BASIS §2 roles; I2C bus electrical |
-| Swap the input, keep the user. T-Rex Talker Adaptive[^27] keeps one core unit through the whole progression, with inputs plugging in, because each step down must not feel like starting over. The host keeps phrases and settings when the input device changes and maps the new one by profile. (From: T-Rex Talker Adaptive (ElderCare, ALS).) | HID-BASIS §2 composition; goal statement |
+| Both sides of the bus. The Sip-N-Puff gets an I2C target port beside its controller port (“I2C in and out”), and the Talker MVP[^27] an I2C output. A device that is also a host needs a second port, or a rule for being controller and target on one bus. (From: Sip-N-Puff; Talker MVP.) | HID-BASIS §2 roles; I2C bus electrical |
+| Swap the input, keep the user. T-Rex Talker Adaptive[^28] keeps one core unit through the whole progression, with inputs plugging in, because each step down must not feel like starting over. The host keeps phrases and settings when the input device changes and maps the new one by profile. (From: T-Rex Talker Adaptive (ElderCare, ALS).) | HID-BASIS §2 composition; goal statement |
 | Battery and sleep. The Watch, Chordasaurus, the Talker MVP and the Sip-N-Puff run on batteries with deep sleep and wake pins. The standard has no battery level (Generic Device Controls page 0x06, Battery Strength 0x20) and no wake rule (the interrupt line doubles as wake; host polling keeps a device awake). (From: Talker Watch; Chordasaurus (braille keypad v2 notes); Sip-N-Puff MVP; merged AssistiveBase board.) | HID-BASIS §1 rule 8; new open point |
-| Fail safe on stale input. A powered chair driven by a Sip-N-Puff or joystick must treat lost or stale input as neutral, with parents choosing the supervision setup. Proposed: a heartbeat or report age from the device, and a host rule to fail safe. (From: MakeGood power chair[^28].) | New open point; Gotchas |
+| Fail safe on stale input. A powered chair driven by a Sip-N-Puff or joystick must treat lost or stale input as neutral, with parents choosing the supervision setup. Proposed: a heartbeat or report age from the device, and a host rule to fail safe. (From: MakeGood power chair[^29].) | New open point; Gotchas |
 | Haptics as output. Chordasaurus has programmable haptic feedback and a training mode. Host-commanded haptics could use the HID Haptics page (0x0E) beside the feedback record. (From: Chordasaurus, v2 notes and training mode.) | DESCRIPTOR.md feedback record; HID-BASIS §4 |
 | Tactile arrays: the planned servo pin-array display, built from modules joined edge to edge, is an output class beyond braille cells. Like the braille segments, it reports module count and geometry and hides the servos. (From: Tactile visualizer idea.) | HID-BASIS §4, future class |
 | Out of scope, noted. StimMesh (a masterless nRF24 mesh between stim devices) has no host, so device-to-device play sits outside this standard. Smart-home and printer control (Home Assistant and MQTT, Snapmaker U1 voice) are host applications, not device interfaces. (From: StimMesh; smart home; Snapmaker U1.) | Orphan concepts |
@@ -379,7 +379,7 @@ The bundle is the DESCRIPTOR.md record list (type, length, value; unknown types 
 
 ### Wire rules for every interface
 
-- **Byte order:** little-endian for every multi-byte integer, locked, with no flag, except messages sent for compliance with IEEE 11073-20601, which use its MDER encoding and so are big-endian. Bit 0 is the least significant bit, and bitmaps start at bit 0 of the first byte. This matches USB HID, the OIR draft, J1939 data fields, and the RP2350, MSPM0 and STM32 microcontrollers.
+- **Byte order:** little-endian for every multi-byte integer, locked, with no flag, except messages sent for compliance with IEEE 11073-20601, which use its MDER encoding and so are big-endian. Bit 0 is the least significant bit, and bitmaps start at bit 0 of the first byte. This matches USB HID, the OIR draft, J1939 data fields, and the RP2350 and STM32 microcontrollers.
 - **CRC-8:** polynomial 0x07, initial value 0 (the SMBus PEC), already used by OIR and DESCRIPTOR.md. Check value: the CRC of the ASCII string 123456789 is 0xF4. Proposed: start the CRC with the page or command byte the host asked for, so a reply from the wrong page fails the check.
 - **CAN exception:** a classic CAN frame’s 8 data bytes are full, so CAN’s own CRC stands in for CRC-8 there.
 - **Integers only:** no floating point on the wire.
@@ -468,7 +468,7 @@ These are hardware or host problems. The standard notes them; it does not solve 
 1. **Events:** how a host reads events (pop-on-read queue, or the held and pressed latches in the OIR core). Come back to.
 2. **STOP gap:** confirm that it is a host rule (one controller per bus) and adopt the page-seeded CRC-8.
 3. **Commands:** R, Z and C, and also I, A, D and U, need their meaning, acknowledgement and scope (common or device) evaluated.
-4. **Page letters:** proposal: keep ASCII letters, upper case for common pages, lower case for device pages, and write them as characters in the spec. Draft 1 used A for an analog page, which clashes with OIR’s A (set address), so analog values move to V. That I is 0x49 (the Seesaw address)[^29] and A is 0x41 (the Braille page) is only a coincidence.
+4. **Page letters:** proposal: keep ASCII letters, upper case for common pages, lower case for device pages, and write them as characters in the spec. Draft 1 used A for an analog page, which clashes with OIR’s A (set address), so analog values move to V. That I is 0x49 (the Seesaw address)[^30] and A is 0x41 (the Braille page) is only a coincidence.
 5. **Configuration packet:** one standardized configuration packet, locked to little-endian, length still to be decided. Reserve the largest single I2C message we can count on (proposed 32 bytes) and fit the primary configuration in it, on every protocol.
 6. **Pull-ups:** decided: pull-ups installed as-is and easy to remove; ten devices per bus is the limit. OIR-I2C.md section 3 still to be changed to match.
 7. **Switches beyond the eight actions:** how many, and where in the OIR report (bytes 13 and 14 hold device diagnostics today).
@@ -483,10 +483,9 @@ These are hardware or host problems. The standard notes them; it does not solve 
 
 ### Orphan concepts left for later review
 
-- **Phrase shelf:** draft 1 used the term (export one Talker phrase shelf as .obz) without defining it.
+- **Phrase shelf:** draft 1 used the term (export one Talker phrase shelf as .obz, an Open Board Format package) without defining it.
 - **OBF button IDs as Watch phrase IDs:** from draft 1; replaced by phrases as keystrokes.
 - **Seesaw and Qw/ST Pad emulation:** compatibility candidates in INTERFACES.md sections 6 and 6b.
-- **MSPM0 on Seesaw**[^30]**:** the MSPM0 is an I/O expander inside the Talker, not an assistive device, so it can stay on Seesaw.
 
 ### Deliverables if we go ahead
 
@@ -496,7 +495,7 @@ These are hardware or host problems. The standard notes them; it does not solve 
 - [ ] Host library with one API: CircuitPython (Talker, badge, UNO Q microcontroller) and Python with hidraw (UNO Q Linux side)
 - [ ] Conformance checks on the HIL tester: CRC, byte order, record lengths, address change
 - [ ] Define the SPI, UART and CAN framing
-- [ ] Export one Talker phrase set as .obz and test-import it in an OBF app
+- [ ] Export one Talker phrase set as an Open Board Format package (.obz) and test-import it in an OBF app
 
 ## Appendix G: History
 
@@ -524,6 +523,7 @@ Each round of notes and decisions, oldest first. The same rounds are the commits
 - **Dec 19, 2026, IP notes:** the author reviewed the repository’s IP notes. Proposed and open for discussion: HID descriptors and reports on I2C use the existing standard, Microsoft’s HID over I2C 1.0, in place of the OIR commands H, G and O, and a pledge covers SPI. After many continuous hours of work the author had put in some things that did not belong or were inapposite; those were moved or removed before public release. Other makers’ names are now acknowledged in footnotes, and an Acknowledgments section says who did what.
 - **Dec 20, 2026, public release:** the repository was made public. It is a new repository that carries the commit history up to the release; the earlier private repository is kept as an archive.
 - **Dec 20, 2026, goal and default mappings:** the author restated the goal (as much power for the user as possible, with as little frustration and as little outside help as possible) and set out the victory layers, the order of who should be able to set a device up. Proposed and open for discussion: a device that produces full keyboard output uses the standard keyboard definition, and a device with a few fixed keys lists them (HID-BASIS open point 27); and default mappings for common device shapes (Appendix I, HID-BASIS open point 28).
+- **Dec 20, 2026, MSPM0 retired:** inside the T-Rex Talker, a TI MSPM0 microcontroller ran our own firmware ([mkadie/MSPM0_Seesaw](https://github.com/mkadie/MSPM0_Seesaw)), which made it act as an Adafruit Seesaw-compatible I2C I/O expander at address 0x49. It was a compatibility layer, and we outgrew it as the work grew faster than seemed plausible. Going forward we use just Seesaw. The MSPM0 was taken out of the current text: the byte-order rule, three footnotes, and the orphan concept “MSPM0 on Seesaw” (an I/O expander inside the Talker is not an assistive device, so it can stay on Seesaw). Earlier entries here and in the revision history still name it.
 
 ## Appendix H: Source check (Dec 18)
 
@@ -556,7 +556,7 @@ Every page in Sources was opened again on Dec 18, 2026, and each checkable claim
 | Normally-open, tip-to-sleeve switch wiring | No cited page states it | A switch maker’s specification, or a measurement |
 | No HUT usage fits audio pitch | Only the page list was checked | A full read of the HUT 1.7 Sensors page |
 | Small microcontroller hosts lack HID report-descriptor parsers | Our assessment | A survey of CircuitPython, MicroPython, Arduino and TinyUSB host support |
-| The .obz package and the license of the Open Board Format | openboardformat.org did not load for this check | The format’s specification |
+| The license of the Open Board Format | The .obz package was confirmed on Dec 20, 2026 from the format’s specification. We found no license for the specification itself in it | A license statement from OpenAAC, whose name is on the specification |
 | The default ATT_MTU of 23 (20-byte payloads) | Confirmed by a vendor article, not by the Bluetooth Core Specification itself | The Attribute Protocol section of the Core Specification |
 | SAE J1939-81 is at its latest revision | SAE lists a December 2026 revision after the April 2025 one; neither text was read | SAE’s page for the December 2026 revision |
 | Whether circuitpython issue 9232 is fixed; the Seesaw default address 0x49 | Not checked | The issue page; Adafruit’s seesaw guide |
@@ -763,6 +763,7 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 20, 2026 | Discussion: “Group pizza toppings” (working name) added. A host and a device each list the mappings they accept, in order of preference, and settle on the highest-ranking one both have; the choice stays consistent, and the user can switch interfaces off on the device | The author’s proposal of Dec 20, for discussion; probably its own standard |
 | Dec 20, 2026 | Discussion, “Group pizza toppings”: the author’s additions (each side can work with more than one standard; the pizza comparison). When the two lists rank differently the assistive input device’s order wins, so the example now selects gamepad. A note that the lists may need to be weighted. Wording fixes | The author’s edits and rulings of Dec 20: the assistive input device is the key interface point of the user experience |
 | Dec 20, 2026 | Rulings from the author’s review of the figures written into the text: the system is purely 3.3 V, with 3.3 V on pin 1 of the 5-pin connector, which keeps the ESLOV pin order and must be keyed; button arrays are numbered across each row, top row first; the needs board’s hold is 5 seconds, and it has a first example design. Eight figures added, each with a caption and a reference in the text | The author’s review of the draft figures, Dec 20. The figures are informative and the text is normative, so the text had to say these things first |
+| Dec 20, 2026 | Open Board Format defined in a footnote at its first mention (.obf, one board as JSON; .obz, a zip package), with a short gloss at two later mentions; Appendix H: the .obz package confirmed from the specification, its license still unconfirmed. MSPM0 removed from the current text: the byte-order rule, the orphan concept “MSPM0 on Seesaw” with its footnote, the Seesaw footnote, and the Fruit Jam daughterboard footnote (now a Seesaw I/O expander). A History entry records it | The author, Dec 20: define .obz if we reference it. We moved past the MSPM0, a compatibility layer we outgrew, so it is just Seesaw going forward; its mentions can go, with a record kept in the history |
 
 [^1]: The Feather and the Fruit Jam are Adafruit boards, and the Raspberry Pi 400 is a Raspberry Pi computer built into a keyboard. We name them only to say what our devices were developed on.
 
@@ -796,30 +797,30 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 
 [^16]: HIL tester: our Magic Debugging Device (MDD), a hardware-in-the-loop test ecosystem: an RP2350B base tester with plug-on test boards, run from a PC or a Ventuno Q. Here it is the conformance tester. Repository not public yet.
 
-[^17]: Slider Board: four slide potentiometers, a rotary encoder and a screen in a 3D-printed case, on an Adafruit Feather. It was built (as ThrottleBoard) to simulate the CAN bus of Jay Leno’s 1914 Detroit Electric for testing its dash ECU, and has also served as a simple CAN simulator and a Windows volume control. It is working hardware, not yet reconfigured for special needs (USB or I2C assistive input is planned), but useful for testing and learning as it is. Public repository: [mkadie/SliderBoard](https://github.com/mkadie/SliderBoard).
+[^17]: Open Board Format (OBF) is an open file format for AAC communication boards ([openboardformat.org](https://www.openboardformat.org/)). A .obf file is a JSON text file that describes one board: its buttons, its images and sounds, and the grid that lays the buttons out. A .obz file is a zip archive of one or more .obf files, with any images and sounds stored beside them; when it holds more than one board, a manifest.json at its root names the root board and gives the path of each board, image and sound ([the format’s specification](https://docs.google.com/document/d/1Bnl5neOf9-y53yOAGjd8BzQ7jvAdLhcB6y9Zw7ITYbA/export?format=pdf), read Dec 20, 2026).
 
-[^18]: Rubber Chicken Challenge: our booth game in which players squeeze a rubber chicken, read by the same air-pressure sensor as the Sip-N-Puff, to steer through a T-Rex Talker menu. Part of the Sip-N-Puff project; no repository of its own.
+[^18]: Slider Board: four slide potentiometers, a rotary encoder and a screen in a 3D-printed case, on an Adafruit Feather. It was built (as ThrottleBoard) to simulate the CAN bus of Jay Leno’s 1914 Detroit Electric for testing its dash ECU, and has also served as a simple CAN simulator and a Windows volume control. It is working hardware, not yet reconfigured for special needs (USB or I2C assistive input is planned), but useful for testing and learning as it is. Public repository: [mkadie/SliderBoard](https://github.com/mkadie/SliderBoard).
 
-[^19]: Categorically Obvious: our web game that learns where people expect words and phrases to sit in AAC menus, to build better menu systems; in a test alpha, for adults only until a children’s privacy (COPPA) review is done. Repository not public yet.
+[^19]: Rubber Chicken Challenge: our booth game in which players squeeze a rubber chicken, read by the same air-pressure sensor as the Sip-N-Puff, to steer through a T-Rex Talker menu. Part of the Sip-N-Puff project; no repository of its own.
 
-[^20]: audio_as_input: our sound input device, split off from the T-Rex Talker, with its own processor: simple sounds, volume and tone as input, not speech-to-text. Depending on its mode it identifies as a keyboard or as a stream of sound measurements. Repository not public yet.
+[^20]: Categorically Obvious: our web game that learns where people expect words and phrases to sit in AAC menus, to build better menu systems; in a test alpha, for adults only until a children’s privacy (COPPA) review is done. Repository not public yet.
 
-[^21]: T-Rex Talker Watch: a wrist-worn T-Rex Talker for people who cannot speak in some situations, such as selective mutism. It must look like an ordinary watch, and it sends phrase IDs to a phone app over Bluetooth LE. Repository not public yet.
+[^21]: audio_as_input: our sound input device, split off from the T-Rex Talker, with its own processor: simple sounds, volume and tone as input, not speech-to-text. Depending on its mode it identifies as a keyboard or as a stream of sound measurements. Repository not public yet.
 
-[^22]: ElderCare speech co-processor: a speech processor planned for our elder-care version of the T-Rex Talker; design notes only so far. Repository not public yet.
+[^22]: T-Rex Talker Watch: a wrist-worn T-Rex Talker for people who cannot speak in some situations, such as selective mutism. It must look like an ordinary watch, and it sends phrase IDs to a phone app over Bluetooth LE. Repository not public yet.
 
-[^23]: ESP32-S3/P4 Piper speech add-on (Esp32_p4_TTS): our speech unit; text comes in over a UART and the Piper speech engine speaks it. Repository not public yet.
+[^23]: ElderCare speech co-processor: a speech processor planned for our elder-care version of the T-Rex Talker; design notes only so far. Repository not public yet.
 
-[^24]: Emotisaurus: our entry in Hackster’s Emotion in Motion contest, a body-language robot on an Arduino UNO R4 WiFi that adds emotion to AAC messages. Repository not public yet.
+[^24]: ESP32-S3/P4 Piper speech add-on (Esp32_p4_TTS): our speech unit; text comes in over a UART and the Piper speech engine speaks it. Repository not public yet.
 
-[^25]: Fruit Jam daughterboard: the Adafruit Fruit Jam (RP2350B) is our development base; our daughterboard adds an MSPM0 I/O processor, battery charging and the T-Rex Talker connectors. Repository not public yet.
+[^25]: Emotisaurus: our entry in Hackster’s Emotion in Motion contest, a body-language robot on an Arduino UNO R4 WiFi that adds emotion to AAC messages. Repository not public yet.
 
-[^26]: Talker MVP: our T-Rex Talker for involuntary and selective mutism.
+[^26]: Fruit Jam daughterboard: the Adafruit Fruit Jam (RP2350B) is our development base; our daughterboard adds a Seesaw I/O expander, battery charging and the T-Rex Talker connectors. Repository not public yet.
 
-[^27]: T-Rex Talker Adaptive: a planned branch of the T-Rex Talker with more computing power, which uses AI to learn with its user and adapt to their needs.
+[^27]: Talker MVP: our T-Rex Talker for involuntary and selective mutism.
 
-[^28]: MakeGood power chair: a powered wheelchair platform we are developing with MakeGood, with proportional joystick input and CAN to the motor controllers. Public repository: [mkadie/MakeGoodPowerChair](https://github.com/mkadie/MakeGoodPowerChair).
+[^28]: T-Rex Talker Adaptive: a planned branch of the T-Rex Talker with more computing power, which uses AI to learn with its user and adapt to their needs.
 
-[^29]: Seesaw is Adafruit’s I2C helper firmware and protocol ([Adafruit, seesaw guide](https://learn.adafruit.com/adafruit-seesaw-atsamd09-breakout)). Our MSPM0 firmware is written to be compatible with it.
+[^29]: MakeGood power chair: a powered wheelchair platform we are developing with MakeGood, with proportional joystick input and CAN to the motor controllers. Public repository: [mkadie/MakeGoodPowerChair](https://github.com/mkadie/MakeGoodPowerChair).
 
-[^30]: MSPM0 Seesaw: our firmware that makes a TI MSPM0 microcontroller act as an Adafruit Seesaw-compatible I2C I/O expander (address 0x49) inside the T-Rex Talker. Public repository: [mkadie/MSPM0_Seesaw](https://github.com/mkadie/MSPM0_Seesaw).
+[^30]: Seesaw is Adafruit’s I2C helper firmware and protocol ([Adafruit, seesaw guide](https://learn.adafruit.com/adafruit-seesaw-atsamd09-breakout)).
