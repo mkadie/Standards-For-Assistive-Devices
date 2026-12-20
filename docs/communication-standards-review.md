@@ -540,19 +540,21 @@ Our goal is to give the user as much power as possible, with as little frustrati
 | D-pad-like device | First D-pad | The Up, Down, Left and Right arrow keys |
 | D-pad-like device | Second D-pad | W, A, S and D (up, left, down, right) |
 | D-pad-like device | First two buttons | Space and Enter |
-| D-pad-like device | Further buttons | To settle: probably numbers, starting with 1. Past two buttons the device has gone beyond the familiar gamepad |
-| General button array (3×2 or 4×2, as on our AAC devices) | Each button | Numbered in order from 1: 1 to 6, or 1 to 8 |
+| D-pad-like device | Further buttons | To settle: probably the number keys, starting with 1. Past two buttons the device has gone beyond the familiar gamepad |
+| General button array (3×2 or 4×2, as on our AAC devices) | Each button | The number keys in order, starting with 1: 1 to 6, or 1 to 8 |
 | General button array | Past a certain count | It is probably a keyboard. The count is to settle |
 | Fixed-mapping button array (a needs board) | Each button | The device identifies as a keyboard and sends the text that belongs to the button |
 
 Still to settle:
 
-- **Space, Enter and the eight actions.** Today SELECT is Enter, with Space as its alternative, and BACK is Escape (MAPPING.md §2). The first two buttons above are Space and Enter. How the two fit together is open.
-- **What “numbered from 1” sends.** The number keys of a keyboard work on every host but run out at 9 or 10. Numbered HID buttons have no limit, but a desktop does nothing with them until software listens.
+- **Space, Enter and the eight actions.** Today SELECT is Enter, with Space as its alternative, and BACK is Escape (MAPPING.md §2). The first two buttons above are Space and Enter. How the two fit together is open for discussion. It is a perfect example of why a written standard, open to as much feedback as possible, is good.
+- **Numbered from 1.** The buttons present as number keys, and the first is 1, not 0 as some might have it. 0 may be the tenth key in a ten-key layout. The alternative, numbered HID buttons, has no limit, but a desktop does nothing with them until software listens. Open for discussion.
 - **Row and column names.** {1,1}, {1,2} … {3,2} describe the device itself best and are the least useful in general, so they are not proposed.
 - **Key lists.** Under the key-list proposal (Discussion), a D-pad device or a button array lists its few keys, and a needs board that types text is a full keyboard.
 - **Keyboard layout.** A needs board types its text as key positions, so the text depends on the host’s keyboard layout (Appendix F, “HID keyboards send key positions”).
-- **A needs board as a game controller.** On its own a needs board says “I am thirsty”, “hungry” or “tired”. Plugged into a game console it could become a controller, with its buttons mapped for games. This is an advanced idea that needs concrete examples before any design, and we have none yet. The author plans to talk with users and gaming groups about it at an abilities expo in January 2027. Under this standard it would be a second configuration of the device (Goal, expansion by configuration).
+- **A needs board that changes with its context.** On its own a needs board has a simple function: it says “I am thirsty”, “hungry” or “tired”. Plugged into another device, such as a game console, wouldn’t it be nice if it worked as a game controller automatically? There are issues. The user must still be able to break out of the game to communicate a need or an emergency. One idea: if any key is held for 30 seconds or more, the device “disconnects” and reverts to its default needs-board function. A friendly example: a user is playing Ms. Pac-Man and gets thirsty, holds a button, uses the board to ask for water, and then holds it again to resume the game. There is a lot to think about and discuss here, and we have no concrete design yet. Under this standard it would be a second configuration of the device (Goal, expansion by configuration).
+
+**Where we will take these questions.** We will take them to [Abilities Expo Los Angeles](https://www.abilities.com/los-angeles) on Jan 14 to 16, 2027. It will be our second year there. We learn a lot at these events, as we do at Open Sauce and at Maker Faires. It is so important to talk with the people who live the problems we are trying to help with; we will not say solve. Explaining what we are trying to do gets us some of the best information we have. It is rewarding, and sometimes overwhelming.
 
 ## Acknowledgments
 
@@ -640,6 +642,7 @@ Pages opened Dec 6 and Dec 11, 2026, and all opened again on Dec 18, when the se
 - [Voronova A: Human-Interfacing Devices: HID over I2C, Hackaday, Apr 17, 2024](https://hackaday.com/2024/04/17/human-interfacing-devices-hid-over-i2c/): HID over I2C in practice, with a microcontroller host that can poll when the interrupt is not used; supplied by the author (a stored copy of Nov 18, 2026, read Dec 19, 2026)
 - [Microsoft Learn: Button capability arrays](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/button-capability-arrays): what Windows’ HID parser reports for each button usage or usage range that a report descriptor declares, with its string descriptors (read Dec 20, 2026)
 - [Linux kernel: HID parser, drivers/hid/hid-core.c](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-core.c): the local items it handles are Usage, Usage Minimum, Usage Maximum and Delimiter; the others, the string items among them, are ignored (master branch, read Dec 20, 2026)
+- [Abilities Expo Los Angeles](https://www.abilities.com/los-angeles): the event page; Jan 14 to 16, 2027, at the Long Beach Convention Center; supplied by the author (a stored copy of Dec 19, 2026, read Dec 20, 2026)
 - [Microsoft: Xbox Adaptive Controller](https://www.xbox.com/en-us/accessories/controllers/xbox-adaptive-controller): nineteen 3.5 mm ports
 - [PlayStation: connecting external devices to the Access controller](https://www.playstation.com/en-us/support/hardware/access-expansion/): four 3.5 mm expansion ports
 - [AbleGamers: HORI Flex](https://ablegamers.org/knowledge-base/hori-flex/): sixteen 3.5 mm ports plus two
@@ -704,6 +707,7 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 20, 2026 | History: the repository is public. It is a new repository that carries the commit history up to the release; the earlier private repository is kept as an archive. The repository states that no patent pledge is made in this draft | Public release |
 | Dec 20, 2026 | Discussion: an exact key list in the HID report descriptor, proposed and open for discussion (HID-BASIS open point 27). Sources: Microsoft Learn on button capability arrays, and the Linux kernel HID parser | The author asked whether HID lets a keypad give its list of keys at the handshake |
 | Dec 20, 2026 | The goal stated at the top and in the Goal section, with the victory layers. Key lists: a full-keyboard device uses the standard keyboard definition and a fixed-key device lists its keys (Goal, Discussion). Appendix I added: proposed default mappings, with a Discussion entry. History entry. Review label: changes of Dec 19 and 20 await review | The author’s direction: state the goal and who should be able to set a device up, say which devices are full keyboards and which list their keys, and propose default mappings for discussion |
+| Dec 20, 2026 | Appendix I: numbered buttons present as number keys, starting with 1, with 0 as a possible tenth key; the Space and Enter note kept as a discussion point; a needs board that changes with its context, with a hold of 30 seconds or more to return to the needs board; where we will take the questions (Abilities Expo Los Angeles). Source added | The author’s answers to the points left open in Appendix I |
 
 [^1]: Freehand recipients: about 350 is the figure in Drew 2022 (Nature), and in the [transcript of a Vox Unexplainable podcast episode](https://docs.google.com/document/d/1QOlhhOTyEmfqWCo4BEHrYEjX2Ra9XWOT9bf4CUufFGA/export?format=pdf) on abandoned implants. About 250 is from [a social-media post by James Wu](https://friends.grishka.me/posts/631144), which we have not traced to a primary source.
 
