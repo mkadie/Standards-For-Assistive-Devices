@@ -44,10 +44,10 @@ described. Nothing here has been run.
 | **TRuCC** | host (game on the Talker) | AAC menu race game | none | the Talker's action mapping | follow MAPPING.md through the Talker |
 | **MakeGoodPowerChair** | device + host | proportional joystick driver input; CAN to motor controllers | none | Joystick 0x04 for the *input device* only | document driver-input options; **any HID / OIR input that drives motion needs a safety review first** |
 | **Esp32_p4_TTS** | output device | text over UART in, speech out; the P4's native USB is HID under factory firmware (unused) | none | the text-terminal class (display kind 3, speech); serial framing | adopt the serial text-terminal lines and the description |
-| **Magic-HIL** | tester | RP2350B base + test boards | none | conformance tester (work plan item 6) | HID and OIR conformance tests: descriptor parse, sizes, CRCs, latching; synthetic analog traces (tremor, jerk, drift) on USB, I2C or CAN to test host filtering *(Dec 17)* |
+| **Magic-Debugging-Device** | tester | RP2350B base + test boards | none | conformance tester (work plan item 6) | HID and OIR conformance tests: descriptor parse, sizes, CRCs, latching; synthetic analog traces (tremor, jerk, drift) on USB, I2C or CAN to test host filtering *(Dec 17)* |
 | **Magic-Finger** | test tool | robotic key presser (plan only) | none | none | none |
 | **LowCostAirIsolator** | sub-component | breath-path isolator; Hall sensing read over I2C (Seesaw) in the prototype | none | via the Sip-N-Puff | none |
-| **slider controller** (no repository yet) | device | a spare of the slider CAN simulator built for the Jay Leno 1914 Detroit Electric dash bring-up, to be reprogrammed; today it sends vehicle CAN messages, which are not this standard's CAN framing | none yet | Slider 0x36 in a joystick collection; mouse or joystick by setting; actions from zones; OIR target at 0x64; a 3.5 mm switch input for a big button, rubber chicken or Sip-N-Puff click | first one-axis device built on HID-BASIS.md §4 (Sliders); test with bunnyfeedingfrenzy *(Dec 17)* |
+| **SliderBoard** (public) | device | four slide potentiometers, an encoder and a screen on a Feather; built as the slider CAN simulator for the Jay Leno 1914 Detroit Electric dash bring-up, also a simple CAN simulator and a PC volume control. Working hardware, not yet reconfigured for special needs, useful for testing and learning as it is; today it sends vehicle CAN messages, which are not this standard's CAN framing | none yet | Slider 0x36 in a joystick collection; mouse or joystick by setting; actions from zones; OIR target at 0x64; a 3.5 mm switch input for a big button, rubber chicken or Sip-N-Puff click | first one-axis device built on HID-BASIS.md §4 (Sliders); test with bunnyfeedingfrenzy *(Dec 17)* |
 | **open_braille_display_pcb** (local, not on GitHub yet) | device | modular braille display kit | designed: Braille 0x41 + keyboard + mouse / joystick + description features (`fw/hid_descriptor.py`) | as designed | first device built on HID-BASIS.md |
 
 Not surveyed: Smart-Neo-Pixel-Lamp-Ornament, AAC-Findability-Vocabulary-Research,
@@ -73,5 +73,5 @@ mkadie.github.io, the circuitpython fork.
 One PR per repository, each with a short `docs/STANDARDS-COMPLIANCE.md`, opened together
 with the standard going public (README work plan item 4). Order: Sip-N-Puff and
 Chordasaurus / chord_braille (devices that ship), then Badgeware_Tufty and the Talkers
-(hosts), then the games, Magic-HIL tests, then the rest. Branch name proposed:
+(hosts), then the games, Magic-Debugging-Device tests, then the rest. Branch name proposed:
 `standards-0.2-compliance`.
