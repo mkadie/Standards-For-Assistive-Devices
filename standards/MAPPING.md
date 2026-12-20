@@ -169,7 +169,7 @@ rows are first stones to start the discussion; nothing here is decided.
 | D-pad-like device | second D-pad | W, A, S, D (up, left, down, right) | `0x1A`, `0x04`, `0x16`, `0x07` |
 | D-pad-like device | first two buttons | Space, Enter | `0x2C`, `0x28` |
 | D-pad-like device | further buttons | to settle: probably the number keys, starting with 1. Past two buttons the device has gone beyond the familiar gamepad | `0x1E` (1) upward |
-| general button array (3×2 or 4×2, as on our AAC devices) | each button | the number keys in order, starting with 1: 1 to 6, or 1 to 8 | `0x1E` (1) to `0x26` (9); `0x27` (0) as a possible tenth key |
+| general button array (3×2 or 4×2, three or four across and two down, as on our AAC devices) | each button | the number keys in order, starting with 1, across each row with the top row first: 1 2 3 over 4 5 6, or 1 2 3 4 over 5 6 7 8 *(author, Dec 20)* | `0x1E` (1) to `0x26` (9); `0x27` (0) as a possible tenth key |
 | general button array | past a certain count | it is probably a keyboard; the count is to settle | |
 | fixed-mapping button array (a needs board) | each button | the device identifies as a keyboard and sends the text that belongs to the button | typed keys (§3) |
 
@@ -193,15 +193,20 @@ To settle:
   simple function: it says "I am thirsty", "hungry" or "tired". Plugged into another
   device, such as a game console, wouldn't it be nice if it worked as a game controller
   automatically? There are issues. The user must still be able to break out of the game
-  to communicate a need or an emergency. One idea: if any key is held for 30 seconds or
+  to communicate a need or an emergency. One idea: if any key is held for 5 seconds or
   more, the device "disconnects" and reverts to its default needs-board function. A
   friendly example: a user is playing Ms. Pac-Man and gets thirsty, holds a button, uses
   the board to ask for water, and then holds it again to resume the game. There is a lot
-  to think about and discuss here, and we have no concrete design yet. It would be a
+  to think about and discuss here, and the design is not settled. A first example *(author, Dec 20)*:
+  five buttons in a plus, Thirsty, Hungry, Tired, Yes and No. On its own each button speaks
+  its phrase: "I am thirsty", "I am hungry", "I am tired", "Yes, please" and "No, thank
+  you". Plugged into a game, the middle button is SELECT and each of the others is its
+  direction. It would be a
   second configuration of the device (HID-BASIS.md §1 rule 9).
-* **The hold time.** The 30 seconds above was a starting number pulled out of the air.
-  It is probably too long for an emergency, especially for someone with limited
-  strength. A shorter hold, or one key that always breaks out at once, may be better.
+* **The hold time.** The 5 seconds above is a starting number *(author, Dec 20)*. It began as
+  30 seconds, pulled out of the air, which was probably too long for an emergency,
+  especially for someone with limited strength. One key that always breaks out at once may
+  be better.
   Whatever the default is, the user should be able to configure it.
 
 ## 7. Open points

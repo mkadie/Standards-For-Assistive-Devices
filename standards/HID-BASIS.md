@@ -292,12 +292,16 @@ the same bus:
 | connector | pins | role |
 |---|---|---|
 | Qwiic / STEMMA QT, 4-pin JST-SH, 1.0 mm | 1 GND, 2 3V3, 3 SDA, 4 SCL | polling; works with every Qwiic host |
-| Arduino ESLOV, 5-pin JST-SH, 1.0 mm (SM05B-SRSS-TB) | 1 5 V, 2 INT, 3 SCL, 4 SDA, 5 GND | interrupt, for hosts that use it |
+| 5-pin JST-SH, 1.0 mm (SM05B-SRSS-TB), keyed, in the Arduino ESLOV pin order | 1 3V3, 2 INT, 3 SCL, 4 SDA, 5 GND | interrupt, for hosts that use it |
 
-The ESLOV pinout is from Arduino's Nicla Sense ME datasheet (ABX00050, §6.6, J5). Its pin 1
-is a 5 V rail and its pin order differs from Qwiic's, so a device takes power from either
-connector without feeding one into the other, and never joins the ESLOV 5 V to the Qwiic
-3V3. **I2C logic is 3.3 V** *(proposed, author Dec 19)*: a compliant device uses 3.3 V logic on
+The pin order is that of Arduino's ESLOV connector, from the Nicla Sense ME datasheet
+(ABX00050, §6.6, J5). **The system is purely 3.3 V** *(author, Dec 20)*: pin 1 of the 5-pin
+connector carries 3.3 V, where ESLOV has a 5 V rail. **The 5-pin connector must be keyed**
+*(author, Dec 20)*: its 3.3 V and ground are the two end pins, so a reversed plug swaps them
+and could do significant damage. On Qwiic the two sit side by side, and a reversed plug
+puts them on SDA and SCL instead. Open: what a device must do when it is plugged into a
+real Arduino ESLOV port, and whether the two 3.3 V pins are joined inside a device (open
+point 30). **I2C logic is 3.3 V** *(proposed, author Dec 19)*: a compliant device uses 3.3 V logic on
 I2C, because modern parts are 3.3 V and carrying 5 V logic costs more than it is worth. A
 device SHOULD be 5 V tolerant where it can be, so that a 5 V host cannot destroy it. The
 cheapest generally accepted circuit is the bidirectional MOSFET level shifter of NXP / Nexperia
@@ -358,8 +362,8 @@ feasible, implement USB; use I2C where it is not (open point 19).
    ever get a pop-on-read event queue (Dec 11 open point 1).
 3. *Revised Dec 19 (§6):* a 5-pin ESLOV connector with the interrupt, beside the Qwiic
    port, is optional but encouraged, proposed for full or future compliance; polling over
-   Qwiic is compliant. Also open: whether pin 1 of the 5-pin connector should carry 5 V as
-   ESLOV does, now that devices needing 5 V are steered to USB (point 25). Proposed for the logic
+   Qwiic is compliant. *Settled Dec 20 (author):* pin 1 of the 5-pin connector carries 3.3 V, not 5 V as
+   ESLOV does, and the connector must be keyed (§6; point 30). Proposed for the logic
    level: 3.3 V required, 5 V tolerance recommended (§6; the ESLOV datasheet states none).
    Still open: the interrupt's polarity and drive (proposed: active low,
    open drain, so several devices can share one host pin), and what asserts and clears it
@@ -533,3 +537,10 @@ feasible, implement USB; use I2C where it is not (open point 19).
       (point 28);
     * how this fits rules 6 and 9, where a device setting decides how the device presents
       itself.
+30. The 5-pin connector and Arduino ESLOV ports *(open, Dec 20)*. The 5-pin connector keeps
+    the ESLOV pin order but carries 3.3 V on pin 1 (§6). A real Arduino ESLOV port carries
+    5 V there. To settle: whether the standard says plainly that the connector is not
+    ESLOV-compatible, requires pin 1 to survive 5 V, or leaves pin 1 unconnected on
+    devices; and whether the two 3.3 V pins, on the Qwiic and the 5-pin connector, are
+    joined inside a device. A keyed connector does not stop a cable that is wired the wrong
+    way round.

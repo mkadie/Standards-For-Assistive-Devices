@@ -119,7 +119,7 @@ came from. They belong to their owners, and no endorsement is implied.
 | [Qwiic](https://www.sparkfun.com/qwiic) | SparkFun | the 4-pin JST-SH I2C connector system |
 | [STEMMA QT](https://learn.adafruit.com/introducing-adafruit-stemma-qt) | Adafruit | the same connector and pin order |
 | [Qw/ST](https://learn.pimoroni.com/article/what-is-qwst) | Pimoroni | the same connector and pin order |
-| ESLOV | Arduino | the pinout of the 5-pin connector with the interrupt |
+| ESLOV | Arduino | the pin order of the 5-pin connector with the interrupt (ours carries 3.3 V on pin 1, where ESLOV has 5 V) |
 | [Seesaw](https://learn.adafruit.com/adafruit-seesaw-atsamd09-breakout) | Adafruit | an I2C helper protocol we stay compatible with |
 | [Xbox, Xbox Adaptive Controller](https://www.xbox.com/en-us/accessories/controllers/xbox-adaptive-controller) | Microsoft | a host with 3.5 mm switch jacks; console labels in compatibility tables |
 | PlayStation | Sony Interactive Entertainment | console labels in compatibility tables |
@@ -151,6 +151,7 @@ Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
 | 2026-12-20 | Reviewed by the author in a walk-through. The lead name is "Assistive Device Communication Standards" (was "Open Input Electronic Signaling Standards"); HID-BASIS leads the list of documents; "the owner" is now "the author" | The author's rulings in the review |
 | 2026-12-20 | Goal and victory layers added; the goal says we strive to make it so that no configuration is required for interoperability | The author's direction |
 | 2026-12-20 | Public release: status, a note on the history, names and acknowledgments, no patent pledge in this draft | Public release |
+| 2026-12-20 | Names: the ESLOV entry says our 5-pin connector uses its pin order, with 3.3 V on pin 1 where ESLOV has 5 V | The author's ruling of Dec 20: a purely 3.3 V system |
 
 A review may or may not have been sufficient. Parts that may require further review are
 marked where they stand.

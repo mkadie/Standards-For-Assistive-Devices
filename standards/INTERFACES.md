@@ -74,7 +74,7 @@ Licence: CC BY-SA 4.0
 
 | | |
 |---|---|
-| connector | Qwiic / STEMMA QT / Qw/ST (4-pin JST-SH: GND, 3V3, SDA, SCL) for polling, plus an optional but encouraged 5-pin ESLOV JST-SH (5 V, INT, SCL, SDA, GND) with the interrupt *(draft 0.2, HID-BASIS.md §6)*. Hosts scan the block and rescan on wake and when a device drops off *(proposed)* |
+| connector | Qwiic / STEMMA QT / Qw/ST (4-pin JST-SH: GND, 3V3, SDA, SCL) for polling, plus an optional but encouraged 5-pin JST-SH, keyed, in the ESLOV pin order at 3.3 V (3V3, INT, SCL, SDA, GND) with the interrupt *(draft 0.2, HID-BASIS.md §6)*. Hosts scan the block and rescan on wake and when a device drops off *(proposed)* |
 | transport | the host is the I2C controller; the device is a target in the block 0x64–0x67, default 0x64, also settable by command ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)); 100 kHz |
 | mapping | the 8 action bits, X/Y and HID key events, exactly as MAPPING.md |
 | wire format | **[OIR-I2C.md](OIR-I2C.md)** |
@@ -111,7 +111,7 @@ Licence: CC BY-SA 4.0
 | | |
 |---|---|
 | what | Microsoft's HID over I2C 1.0 (Linux `i2c-hid`): the same HID descriptor and reports as USB, on I2C |
-| needs | an interrupt line, which Qwiic / STEMMA QT lacks; our devices may carry it on an optional 5-pin ESLOV connector (HID-BASIS.md §6). The host also has to be told the device's address, HID descriptor register and interrupt in a devicetree or ACPI table, so it does not discover a plugged-in device by itself |
+| needs | an interrupt line, which Qwiic / STEMMA QT lacks; our devices may carry it on an optional 5-pin connector in the ESLOV pin order (HID-BASIS.md §6). The host also has to be told the device's address, HID descriptor register and interrupt in a devicetree or ACPI table, so it does not discover a plugged-in device by itself |
 | status | **existing standard.** An option for OS hosts in draft 0.2 (UNO Q Linux side, braille display kit). *Proposed Dec 19 as the one way to carry HID descriptors and reports on I2C; Microsoft has put version 1.0 under its Community Promise (HID-BASIS.md §8, open point 26).* Small hosts that poll use the OIR core report (§5) |
 
 ## 7c. SPI and CAN (to define)

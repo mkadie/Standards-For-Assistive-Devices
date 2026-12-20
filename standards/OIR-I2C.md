@@ -52,7 +52,8 @@ Level 1 works with every device.
 
 * **Connector.** The device SHOULD use Qwiic / STEMMA QT / Qw/ST: 4-pin JST-SH,
   pins GND, 3V3, SDA, SCL. *Draft 0.2 (author, Dec 19):* it SHOULD also carry a 5-pin
-  JST-SH connector on the Arduino ESLOV pinout (5 V, INT, SCL, SDA, GND) and drive the INT
+  JST-SH connector, keyed, in the Arduino ESLOV pin order at 3.3 V (3V3, INT, SCL, SDA,
+  GND; *author, Dec 20*), and drive the INT
   pin whenever it has new input. The 5-pin connector is optional but encouraged, proposed
   for full or future compliance: a Qwiic-only device complies, and a host MAY ignore INT
   and poll over Qwiic ([HID-BASIS.md](HID-BASIS.md) §6).
