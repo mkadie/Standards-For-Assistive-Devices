@@ -198,6 +198,10 @@ To settle:
   the board to ask for water, and then holds it again to resume the game. There is a lot
   to think about and discuss here, and we have no concrete design yet. It would be a
   second configuration of the device (HID-BASIS.md §1 rule 9).
+* **The hold time.** The 30 seconds above was a starting number pulled out of the air.
+  It is probably too long for an emergency, especially for someone with limited
+  strength. A shorter hold, or one key that always breaks out at once, may be better.
+  Whatever the default is, the user should be able to configure it.
 
 ## 7. Open points
 
