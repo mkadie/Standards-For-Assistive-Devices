@@ -10,7 +10,7 @@ Dec 19, 2026 · Michael “T-Rex” Kadie, TSSFAA (T-Rex Successful, Slightly Fa
 
 ## Our goal
 
-Our goal is to give the user as much power as possible, with as little frustration and as little outside help as possible. So a device should be as easy to configure and customize as it can be, and we strive to make it so that no configuration is required for interoperability. We aim for a device to be set up at the earliest of these layers that can do it, in this order (our victory layers):
+Our goal is to give the user as much power as possible, with as little frustration and as little outside help as possible. So a device should be as easy to configure and customize as it can be, and we strive to make it so that no configuration is required for interoperability. We aim for a device to be set up at the earliest of these layers that can do it, in this order (our victory layers, Figure 1):
 
 1. **The device itself.** It is encompassing enough, or fits a niche so perfectly, that it does not really need configuration. Example: a button labelled “Emergency” that says “I have an emergency”.
 2. **The user**, who can reconfigure the device within their own abilities.
@@ -18,7 +18,15 @@ Our goal is to give the user as much power as possible, with as little frustrati
 4. **A mildly tech-savvy friend:** someone who can program a little in Python, or who understands enough XML to configure something.
 5. **A professional.**
 
-A device that produces full keyboard output, such as a chord keyboard or a Sip-N-Puff used as the interface to a computer, presents as a standard keyboard. A device with a few fixed keys, such as an extra-large button pad that sends only up, down, left, right, space and enter, lists exactly those keys (Design criteria, Discussion).
+![Five stacked steps numbered 1 to 5, each with a pile of gold coins. The piles shrink from 15 coins at step 1, the device itself, to one coin at step 5, a professional.](figures/fig-victory-layers.png)
+
+Figure 1. The victory layers. The earlier a device can be set up, the bigger the win; each later layer needs more outside help.
+
+A device that produces full keyboard output, such as a chord keyboard or a Sip-N-Puff used as the interface to a computer, presents as a standard keyboard. A device with a few fixed keys, such as an extra-large button pad that sends only up, down, left, right, space and enter, lists exactly those keys (Figure 2; Design criteria, Discussion).
+
+![Two rows. A full keyboard declares the standard keyboard definition, and the host’s keyboard picture has every key filled. A button pad with four arrows, Space and Enter declares only those six, and the host’s keyboard picture has only those six keys filled.](figures/fig-key-lists.png)
+
+Figure 2. Key lists (proposed). A device that produces full keyboard output presents the standard keyboard definition. A device with a few fixed keys lists exactly those keys, so a host knows them from the descriptor alone.
 
 ## Introduction and background
 
@@ -54,7 +62,11 @@ We will attempt to comply with existing standards wherever possible, so that our
 
 ## The standard in the USB realm
 
-A USB assistive device is a HID device. Its report descriptor announces every input and output: which standard collections it has, their usages, ranges and report IDs. The host reads it at enumeration and needs nothing else to use the device.
+A USB assistive device is a HID device. Its report descriptor announces every input and output: which standard collections it has, their usages, ranges and report IDs. The host reads it at enumeration and needs nothing else to use the device. Figure 3 shows the three tiers: what crosses the interface and what the host learns at each.
+
+![Three rows. Tier 0: a contact closes and opens, and the host learns nothing. Tier 1: a standard report, and the host learns the eight standard actions, the pointer and typed keys. Tier 2: the HID report descriptor and the description records, and the host learns the unique ID, configuration ID, labels and layout.](figures/fig-tiers.png)
+
+Figure 3. Tiers. What crosses the interface, and what the host learns, at each tier. A host gets as much as the interface can carry, and never less than Tier 0.
 
 - **Standard collections first:** each function appears as the standard collection a host already knows (see Standard HID devices we look like). A boot keyboard or boot mouse interface keeps it working in a BIOS or on a minimal host.
 - **Records only for what HID cannot say:** the unique ID (also the USB serial number), labels, keyboard layout (where HID’s own layout usages do not fit; see Discussion) and settings travel as feature reports, as in DESCRIPTOR.md (Appendix A).
@@ -65,18 +77,26 @@ A USB assistive device is a HID device. Its report descriptor announces every in
 
 ## Carrying it to other transports
 
-Every other transport carries the same thing: the HID report descriptor, then input, output and feature reports with the same bytes. A receiver that parses HID from USB parses it from every transport; only the wrapper changes.
+Every other transport carries the same thing: the HID report descriptor, then input, output and feature reports with the same bytes. A receiver that parses HID from USB parses it from every transport; only the wrapper changes (Figure 4).
+
+![A device on the left sends the same five things through one of seven wrappers, USB, Bluetooth LE, I2C, SPI, UART or USB serial, Ethernet and Wi-Fi, and CAN, to a host on the right. A separate lane carries contact closures from a 3.5 mm jack.](figures/fig-transports.png)
+
+Figure 4. One device, many transports. The same HID report descriptor and reports travel on every transport; only the wrapper changes. Contact closures carry no identity (Tier 0).
 
 - **Where a HID transport exists, use it:** HID over GATT on Bluetooth LE, and HID over I2C, which uses an interrupt line (below). HID over SPI is covered by a pledge (Discussion: HID data on I2C and SPI).
-- **I2C interrupt, optional but encouraged:** an I2C device should have an interrupt pin that it drives whenever it has new input, so the host does not have to poll every device on the bus. The pin sits on a second connector on the same bus: beside the 4-pin Qwiic connector[^10], on which the device works by polling alone, it adds a 5-pin JST-SH connector, 1.0 mm pitch, with the interrupt, on the pinout of [Arduino’s ESLOV](https://blog.arduino.cc/2016/09/28/eslov-is-the-amazing-new-iot-invention-kit-from-arduino/) connector (5 V, INT, SCL, SDA, GND)[^11]. A Qwiic-only device complies, and so does a host that only polls, such as our Tufty 2350 badge. The 5-pin connector is optional but encouraged, and is proposed for full or future compliance (HID-BASIS §6). Full compliance on I2C would then mean Microsoft’s HID over I2C, which needs this interrupt line (Discussion: HID data on I2C and SPI).
-- **I2C at 3.3 V (proposed):** a compliant device uses 3.3 V logic on I2C. Modern electronics is 3.3 V, and carrying 5 V logic costs more than it is worth. Where it can, a device should also be 5 V tolerant, so that a 5 V host cannot destroy it[^12] (HID-BASIS §6).
+- **I2C interrupt, optional but encouraged:** an I2C device should have an interrupt pin that it drives whenever it has new input, so the host does not have to poll every device on the bus. The pin sits on a second connector on the same bus: beside the 4-pin Qwiic connector[^10], on which the device works by polling alone, it adds a 5-pin JST-SH connector, 1.0 mm pitch, with the interrupt, in the pin order of [Arduino’s ESLOV](https://blog.arduino.cc/2016/09/28/eslov-is-the-amazing-new-iot-invention-kit-from-arduino/) connector, but with 3.3 V on pin 1 where ESLOV has 5 V (3.3 V, INT, SCL, SDA, GND)[^11]. The 5-pin connector must be keyed: its 3.3 V and ground are the two end pins, so a reversed plug swaps them and could do significant damage, unlike Qwiic, where the two sit side by side (Figure 5). A Qwiic-only device complies, and so does a host that only polls, such as our Tufty 2350 badge. The 5-pin connector is optional but encouraged, and is proposed for full or future compliance (HID-BASIS §6). Full compliance on I2C would then mean Microsoft’s HID over I2C, which needs this interrupt line (Discussion: HID data on I2C and SPI).
+- **I2C at 3.3 V (proposed):** a compliant device uses 3.3 V logic on I2C, and the system is purely 3.3 V: neither connector carries 5 V. Modern electronics is 3.3 V, and carrying 5 V logic costs more than it is worth. Where it can, a device should also be 5 V tolerant, so that a 5 V host cannot destroy it[^12] (HID-BASIS §6).
 - **I2C discovery (proposed):** HID over I2C does not discover itself. An operating-system host has to be told a device’s address, its descriptor register and its interrupt line, in a devicetree or an ACPI table, so it suits devices built into a host. For the I2C devices in this standard the host scans the address block, starts discovery on every device it finds, and scans again on every wake from sleep and whenever a device drops off the bus. What happens when a device drops off, is added or comes back needs analysis and testing (HID-BASIS §6, open point 19).
 - **I2C addresses are scarce:** I2C has only 128 seven-bit addresses, some of them reserved, and address conflicts between parts are common. That is part of why this standard brings in the J1939 idea of a unique ID with an address that can change (Appendix F; I2C-ADDRESSES.md).
-- **5 V power (proposed, open for discussion):** 5 V tolerance is there to keep a device from being damaged, not to power other parts. A device that needs 5 V from its host may need a different connector, and for it USB is strongly recommended. If you have a device that needs 5 V and cannot be attached by USB, contact us: we will devise a USB adapter that carries what this standard needs and talks to the existing device (HID-BASIS §6, open point 25).
+- **5 V power (proposed, open for discussion):** 5 V tolerance is there to keep a device from being damaged, not to power other parts. A device that needs 5 V from its host may need a different connector, and for it USB is strongly recommended. If you have a device that needs 5 V and cannot be attached by USB, contact us: we will devise a USB adapter that carries what this standard needs and talks to the existing device (HID-BASIS §6, open point 25). An Arduino ESLOV port carries 5 V on pin 1, where our 5-pin connector has 3.3 V; what a device must do when it is plugged into one is still to settle (HID-BASIS open point 30).
 - **USB where feasible (open for discussion):** I2C may prove less robust than assistive devices need; it has no hot-plug signal of its own. So we propose USB wherever it is feasible, and I2C where it is not. This needs discussion (open point 19).
 - **Where none exists, or the host is small:** a byte stream (UART, TCP over Ethernet or Wi-Fi, CAN multi-frame) carries a framed stream: the device sends its descriptor when asked (H?), then each report as a frame with length, report ID and CRC-8. On I2C, draft 0.2 does this with the OIR commands H, G and O for hosts without a HID-over-I2C stack (Appendix C); we now propose Microsoft’s HID over I2C in their place (Discussion: HID data on I2C and SPI).
 - **Self-description in an arbitrary stream:** because the descriptor comes first, a receiver learns any device’s inputs and outputs from the stream itself, whatever carries it.
 - Per-transport details are under Implementation by transport.
+
+![A device with two connectors. Qwiic: 1 GND, 2 3V3, 3 SDA, 4 SCL. A 5-pin connector in the ESLOV pin order: 1 3V3, 2 INT, 3 SCL, 4 SDA, 5 GND. SDA, SCL and GND are joined. A note says the 5-pin connector must be keyed, because its 3.3 V and ground are the two end pins and a reversed plug would swap them.](figures/fig-i2c-connectors.png)
+
+Figure 5. Two connectors on one 3.3 V I2C bus (proposed). The 4-pin Qwiic connector works by polling; the 5-pin connector, in the ESLOV pin order with 3.3 V on pin 1, adds the interrupt and must be keyed.
 
 ## Standard HID devices we look like
 
@@ -149,12 +169,16 @@ How each transport wraps it:
 |---|---|---|---|---|
 | USB | HID class | Enumeration; serial number = unique ID | Interrupt endpoint | Adopt |
 | Bluetooth LE | HID over GATT | Bonding; unique ID in the Device Information service | Notifications | Adopt; off by default (Appendix C) |
-| I2C | Microsoft’s HID over I2C for HID descriptors and reports (proposed); the 8-byte OIR core report for small hosts that poll; OIR H, G and O under review | The host scans the address block 0x64 to 0x67, and again on wake and when a device drops off (proposed); unique ID record | Optional interrupt pin on a 5-pin ESLOV connector beside the Qwiic port; polling over Qwiic is compliant | OIR draft; HID over I2C for built-in devices, since its host needs a devicetree or ACPI entry |
+| I2C | Microsoft’s HID over I2C for HID descriptors and reports (proposed); the 8-byte OIR core report for small hosts that poll (Figure 6); OIR H, G and O under review | The host scans the address block 0x64 to 0x67, and again on wake and when a device drops off (proposed); unique ID record | Optional interrupt pin on a keyed 5-pin connector, in the ESLOV pin order at 3.3 V, beside the Qwiic port; polling over Qwiic is compliant | OIR draft; HID over I2C for built-in devices, since its host needs a devicetree or ACPI entry |
 | SPI | To define; if an IP problem turns up, an interface board takes SPI to USB or I2C (our pledge, Discussion) | Chip select | Interrupt line | To define |
 | UART or USB serial | Framed stream: H? for the descriptor, then reports with length, report ID and CRC-8; text ? and ?? lines | Point to point | The device sends unprompted | To define |
 | Ethernet and Wi-Fi | The same framed stream over TCP (proposed); USB/IP as a way to carry a USB HID device whole | Discovery by mDNS (proposed); unique ID in the stream | The device pushes reports | To define |
 | CAN | 8-byte frames, multi-frame for the descriptor | J1939-81 style address claim with the 64-bit unique ID in place of the NAME | Broadcast frames | To define |
 | 3.5 mm jack and digital lines | Contact closure or quadrature | None (Tier 0) | The line itself | Adopted |
+
+![Eight byte cells: byte 0 version and counter, byte 1 actions held, byte 2 actions pressed, bytes 3 and 4 X, bytes 5 and 6 Y, byte 7 flags. Below, the eight action bits and the eight flag bits.](figures/fig-core-report.png)
+
+Figure 6. The OIR core report. Every I2C device answers a plain read of 8 bytes: version and counter, actions held, actions pressed, X, Y and flags.
 
 **One device, many transports.** A device such as Chordasaurus has USB, I2C, SPI, Ethernet, Bluetooth and Wi-Fi. Whichever interface is selected, it wraps the same descriptor and reports, and the receiving library hands the application the same objects, so the receiver works the same on every transport.
 
@@ -545,7 +569,7 @@ Every page in Sources was opened again on Dec 18, 2026, and each checkable claim
 
 ## Appendix I: Proposed default mappings (for discussion)
 
-Our goal is to give the user as much power as possible, with as little frustration and as little outside help as possible (Our goal). Default mappings serve the first victory layer and our aim that no configuration is required for interoperability. We propose, for discussion, that each common device shape has a default mapping, so that a device and a host can each assume what the other does, with no configuration on either side. The rows below are first stones to start the discussion; nothing here is decided.
+Our goal is to give the user as much power as possible, with as little frustration and as little outside help as possible (Our goal). Default mappings serve the first victory layer and our aim that no configuration is required for interoperability. We propose, for discussion, that each common device shape has a default mapping, so that a device and a host can each assume what the other does, with no configuration on either side. The rows below are first stones to start the discussion (Figure 7); nothing here is decided.
 
 | Device shape | Control | Proposed default |
 |---|---|---|
@@ -553,9 +577,13 @@ Our goal is to give the user as much power as possible, with as little frustrati
 | D-pad-like device | Second D-pad | W, A, S and D (up, left, down, right) |
 | D-pad-like device | First two buttons | Space and Enter |
 | D-pad-like device | Further buttons | To settle: probably the number keys, starting with 1. Past two buttons the device has gone beyond the familiar gamepad |
-| General button array (3×2 or 4×2, as on our AAC devices) | Each button | The number keys in order, starting with 1: 1 to 6, or 1 to 8 |
+| General button array (3×2 or 4×2, three or four across and two down, as on our AAC devices) | Each button | The number keys in order, starting with 1, across each row with the top row first: 1 2 3 over 4 5 6, or 1 2 3 4 over 5 6 7 8 |
 | General button array | Past a certain count | It is probably a keyboard. The count is to settle |
 | Fixed-mapping button array (a needs board) | Each button | The device identifies as a keyboard and sends the text that belongs to the button |
+
+![Three pictures. A D-pad-like device: arrow keys on the first D-pad, W, A, S and D on the second, Space and Enter on two buttons, further buttons to settle. Button arrays numbered across each row: 1 2 3 over 4 5 6, and 1 2 3 4 over 5 6 7 8. A five-button needs board that types “I am thirsty”.](figures/fig-default-mappings.png)
+
+Figure 7. Proposed default mappings for common device shapes (for discussion): a D-pad-like device, a general button array and a needs board.
 
 Still to settle:
 
@@ -564,8 +592,12 @@ Still to settle:
 - **Row and column names.** {1,1}, {1,2} … {3,2} describe the device itself best and are the least useful in general, so they are not proposed.
 - **Key lists.** Under the key-list proposal (Discussion), a D-pad device or a button array lists its few keys, and a needs board that types text is a full keyboard.
 - **Keyboard layout.** A needs board types its text as key positions, so the text depends on the host’s keyboard layout (Appendix F, “HID keyboards send key positions”).
-- **A needs board that changes with its context.** On its own a needs board has a simple function: it says “I am thirsty”, “hungry” or “tired”. Plugged into another device, such as a game console, wouldn’t it be nice if it worked as a game controller automatically? There are issues. The user must still be able to break out of the game to communicate a need or an emergency. One idea: if any key is held for 30 seconds or more, the device “disconnects” and reverts to its default needs-board function. A friendly example: a user is playing Ms. Pac-Man and gets thirsty, holds a button, uses the board to ask for water, and then holds it again to resume the game. There is a lot to think about and discuss here, and we have no concrete design yet. Under this standard it would be a second configuration of the device (Design criteria, expansion by configuration).
-- **The hold time.** The 30 seconds above was a starting number pulled out of the air. It is probably too long for an emergency, especially for someone with limited strength. A shorter hold, or one key that always breaks out at once, may be better. Whatever the default is, the user should be able to configure it.
+- **A needs board that changes with its context.** On its own a needs board has a simple function: it says “I am thirsty”, “hungry” or “tired”. Plugged into another device, such as a game console, wouldn’t it be nice if it worked as a game controller automatically? There are issues. The user must still be able to break out of the game to communicate a need or an emergency. One idea: if any key is held for 5 seconds or more, the device “disconnects” and reverts to its default needs-board function. A friendly example: a user is playing Ms. Pac-Man and gets thirsty, holds a button, uses the board to ask for water, and then holds it again to resume the game. There is a lot to think about and discuss here, and the design is not settled. A first example has five buttons in a plus: Thirsty, Hungry, Tired, Yes and No. On its own each button speaks its phrase: “I am thirsty”, “I am hungry”, “I am tired”, “Yes, please” and “No, thank you”. Plugged into a game, the middle button is SELECT and each of the others is its direction (Figure 8). Under this standard it would be a second configuration of the device (Design criteria, expansion by configuration).
+- **The hold time.** The 5 seconds above is a starting number. It began as 30 seconds, pulled out of the air, which was probably too long for an emergency, especially for someone with limited strength. One key that always breaks out at once may be better. Whatever the default is, the user should be able to configure it.
+
+![The same five-button board drawn twice. On its own, lines run from the buttons to the phrases I am thirsty, Yes please, I am tired, I am hungry and No thank you, and on to a speaker. Plugged into a game, the lines run to UP, SELECT, RIGHT, LEFT and DOWN, and on to a game cabinet. Arrows between the two show plugging in, holding any key 5 seconds to go back, and holding again to return.](figures/fig-needs-board.png)
+
+Figure 8. One needs board, two jobs (an idea for discussion). On its own each button speaks its phrase; plugged into a game it is the controller. Any key held 5 seconds goes back to the needs board.
 
 **Where we will take these questions.** We will take them to [Abilities Expo Los Angeles](https://www.abilities.com/los-angeles) on Jan 14 to 16, 2027. It will be our second year there. We learn a lot at these events, as we do at Open Sauce and at Maker Faires. It is so important to talk with the people who live the problems we are trying to help with; we will not say solve. Explaining what we are trying to do gets us some of the best information we have. It is rewarding, and sometimes overwhelming.
 
@@ -730,6 +762,7 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 | Dec 20, 2026 | Discussion: SPI and CAN framing, open for discussion (CAN XL, a start and stop scheme, or the data length with “message x of N”). Source added | The author’s ruling on HID-BASIS rule 4 in the review walk-through |
 | Dec 20, 2026 | Discussion: “Group pizza toppings” (working name) added. A host and a device each list the mappings they accept, in order of preference, and settle on the highest-ranking one both have; the choice stays consistent, and the user can switch interfaces off on the device | The author’s proposal of Dec 20, for discussion; probably its own standard |
 | Dec 20, 2026 | Discussion, “Group pizza toppings”: the author’s additions (each side can work with more than one standard; the pizza comparison). When the two lists rank differently the assistive input device’s order wins, so the example now selects gamepad. A note that the lists may need to be weighted. Wording fixes | The author’s edits and rulings of Dec 20: the assistive input device is the key interface point of the user experience |
+| Dec 20, 2026 | Rulings from the author’s review of the figures written into the text: the system is purely 3.3 V, with 3.3 V on pin 1 of the 5-pin connector, which keeps the ESLOV pin order and must be keyed; button arrays are numbered across each row, top row first; the needs board’s hold is 5 seconds, and it has a first example design. Eight figures added, each with a caption and a reference in the text | The author’s review of the draft figures, Dec 20. The figures are informative and the text is normative, so the text had to say these things first |
 
 [^1]: The Feather and the Fruit Jam are Adafruit boards, and the Raspberry Pi 400 is a Raspberry Pi computer built into a keyboard. We name them only to say what our devices were developed on.
 
@@ -751,7 +784,7 @@ Each revision of this document, oldest first: what changed and why. Add a row wi
 
 [^10]: Qwiic is SparkFun’s name for its I2C connector system on a 4-pin JST-SH connector ([SparkFun, Qwiic Connect System](https://www.sparkfun.com/qwiic)). Adafruit’s [STEMMA QT](https://learn.adafruit.com/introducing-adafruit-stemma-qt) and Pimoroni’s [Qw/ST](https://learn.pimoroni.com/article/what-is-qwst) use the same connector and pin order. The names belong to their makers; we use them to say what a device plugs into.
 
-[^11]: ESLOV is Arduino’s name for its 5-pin connector system. The pinout is from Arduino’s announcement, linked in the text.
+[^11]: ESLOV is Arduino’s name for its 5-pin connector system. The pin order is from Arduino’s announcement, linked in the text. ESLOV itself carries 5 V on pin 1, which this standard does not.
 
 [^12]: The cheapest generally accepted way to make a 3.3 V I2C device 5 V tolerant is the bidirectional level shifter of application note AN10441 ([NXP, now Nexperia, Rev. 2, 2020](https://www.mouser.com/pdfDocs/AN10441.pdf)): one N-channel enhancement MOSFET per bus line, with its gate on the 3.3 V supply, its source on the device’s 3.3 V side and its drain on the host’s side, and pull-ups on each side to that side’s own supply. It works in Standard and Fast mode (to 400 kbit/s) and isolates a side that is powered down. A BSS138 is the usual part; [Adafruit’s 4-channel level shifter (product 757)](https://www.adafruit.com/product/757) is this circuit with four BSS138s and 10 kΩ pull-ups.
 
