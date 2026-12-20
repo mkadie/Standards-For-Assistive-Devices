@@ -181,6 +181,8 @@ waiting. The host then reads **16 bytes**: the 8-byte core, then this block.
 
 The host MAY write a command: one byte, followed by the arguments listed for `A`, `D`, `H`, `G` and `O`. The device MUST ignore commands it does not know.
 
+*Under review (owner, Dec 19):* `H`, `G` and `O` carry HID descriptors and reports in our own framing. It is proposed to use Microsoft's HID over I2C 1.0 for that job instead and to withdraw these three commands ([HID-BASIS.md](HID-BASIS.md) §8, open point 26). The core report and the other commands are not affected.
+
 | byte | effect |
 |---|---|
 | `I` 0x49 | the next read returns the **info block** below instead of the report |
@@ -190,9 +192,9 @@ The host MAY write a command: one byte, followed by the arguments listed for `A`
 | `A` 0x41 | set the device's I2C address (6 bytes, with an unlock key and a CRC; [I2C-ADDRESSES.md](I2C-ADDRESSES.md) §5) |
 | `D` 0x44 | followed by an offset byte: the next read returns up to 32 bytes of the **full description** from that offset ([DESCRIPTOR.md](DESCRIPTOR.md) §2.2, §5) |
 | `U` 0x55 | *(reserved, optional)* the next read returns an 8-byte unique ID ([I2C-ADDRESSES.md](I2C-ADDRESSES.md) §6) |
-| `H` 0x48 | followed by a 2-byte offset (little-endian): the next read returns up to 32 bytes of the device's **HID report descriptor** from that offset, then a CRC-8 seeded with `H` ([HID-BASIS.md](HID-BASIS.md)) *(draft 0.2)* |
-| `G` 0x47 | followed by a report ID: the next read returns that HID input report, then a CRC-8 seeded with `G`. Presses stay latched until read (HID-BASIS.md §8, open point 2) *(draft 0.2)* |
-| `O` 0x4F | followed by a report ID and the report bytes: writes a HID output report (for example braille cells or LEDs) *(draft 0.2)* |
+| `H` 0x48 | followed by a 2-byte offset (little-endian): the next read returns up to 32 bytes of the device's **HID report descriptor** from that offset, then a CRC-8 seeded with `H` ([HID-BASIS.md](HID-BASIS.md)) *(draft 0.2; under review, HID-BASIS.md §8 open point 26)* |
+| `G` 0x47 | followed by a report ID: the next read returns that HID input report, then a CRC-8 seeded with `G`. Presses stay latched until read (HID-BASIS.md §8, open point 2) *(draft 0.2; under review, HID-BASIS.md §8 open point 26)* |
+| `O` 0x4F | followed by a report ID and the report bytes: writes a HID output report (for example braille cells or LEDs) *(draft 0.2; under review, HID-BASIS.md §8 open point 26)* |
 | `T` 0x54 | *(optional)* followed by a start cell, a length and UTF-8 text: a text terminal that translates text itself writes it (DESCRIPTOR.md record 0x0E flags bit 0; HID-BASIS.md §4) *(draft 0.2)* |
 
 **Info block** (16 bytes, read once after `I`). This is the **core description** of [DESCRIPTOR.md](DESCRIPTOR.md): a host can match any device from it alone (DESCRIPTOR.md §4).
@@ -255,7 +257,8 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
      merges of every repository that adopts it;
    * the text under **CC BY-SA 4.0**.
 
-   Decided later the same day: the contributor patent pledge ([PATENTS.md](../PATENTS.md)).
+   Decided later the same day: the contributor patent pledge. *Changed 2026-12-19: no
+   patent pledge is made in this draft ([PATENTS.md](../PATENTS.md)).*
    Code: **MPL-2.0** ([LICENSE.md](../LICENSE.md)).
 3. **Default address.** Decided 2026-12-04: the block **0x64–0x67**, default 0x64,
    adjustable by hardware and soft-coded by command, with automatic assignment reserved

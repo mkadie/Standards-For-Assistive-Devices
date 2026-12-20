@@ -1,7 +1,8 @@
 # HID as the basis of every interface — draft 0.2
 
 *Part of the [Open Input Electronic Signaling Standards](../README.md). Status: **draft for
-owner review**, 2026-12-15. Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
+owner review**, 2026-12-15. Licence: CC BY-SA 4.0
+([LICENSE.md](../LICENSE.md)).*
 
 **Unreviewed ADHD Brain Dump post AI assistant pass** (2026-12-15)
 
@@ -37,10 +38,10 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
    |---|---|---|---|
    | USB | USB HID | existing | adopted |
    | Bluetooth | HID over GATT (BLE), or classic HID | existing | when a device goes wireless |
-   | I2C, host with an OS | HID over I2C (Microsoft; Linux `i2c-hid`); needs an interrupt line | existing | option |
-   | I2C, small host | OIR: `H` reads the descriptor, `G` reads a report by ID, `O` writes an output report; the 8-byte core report stays | ours | draft 0.2 |
+   | I2C, HID descriptors and reports | HID over I2C 1.0 (Microsoft; Linux `i2c-hid`); needs an interrupt line, so the 5-pin connector (§6). *Proposed Dec 19 as the one way to carry HID data on I2C (open point 26)* | existing | proposed |
+   | I2C, small host | OIR: the 8-byte core report, by polling. `H`, `G` and `O` (descriptor and reports in our own framing) are **under review**: proposed to be withdrawn in favor of HID over I2C (open point 26) | ours | draft 0.2; `H`, `G`, `O` under review |
    | Serial (UART) | text lines: `?`, `??`, `H?`, `G <id>`, `O <id> <hex>`, unsolicited `R <id> <hex>` (§5) | ours | draft 0.2 |
-   | SPI | the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts *(from the Dec 11 review)* | ours | to define |
+   | SPI | the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts *(from the Dec 11 review)*. *See our pledge in open point 26* | ours | to define |
    | CAN | classic CAN, HID reports and description split into 8-byte pages, 29-bit identifiers; address claim as SAE J1939-81 with the unique ID as the NAME *(from the Dec 11 review)* | ours | to define |
    | 3.5 mm, XAC | none: one switch, one action (Tier 0) | existing | adopted |
 
@@ -430,3 +431,21 @@ feasible, implement USB; use I2C where it is not (open point 19).
 25. Devices that need 5 V *(owner, Dec 19)*. USB is strongly recommended (§6). Open: a
     different connector for 5 V-powered I2C devices, and a USB adapter that implements
     this standard in front of an existing 5 V device.
+26. HID data on I2C and SPI *(owner, Dec 19; open for discussion)*. These standards use
+    existing standards wherever possible. One exists for HID on I2C: Microsoft's HID over
+    I2C 1.0, which Microsoft has made free to implement under its Community Promise.
+    **Proposed:** HID descriptors and reports on I2C use HID over I2C 1.0; the OIR
+    commands `H`, `G` and `O` are withdrawn if this is adopted; the 8-byte core report
+    stays for hosts that poll. To settle:
+    * the protocol expects an interrupt line (its ACPI description requires a GPIO
+      interrupt), though a host can poll in practice: may a device without the interrupt
+      line use it?
+    * whether one device can answer both protocols at one address;
+    * where a host learns the HID descriptor register (proposed: the OIR info block); an
+      OS host is told it by ACPI or a devicetree;
+    * hot-plug and several devices on one bus, which the protocol does not describe.
+
+    Sources: [Microsoft Learn, Plug and Play support for I2C](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/plug-and-play-support-and-power-management);
+    [Voronova, Human-Interfacing Devices: HID over I2C (Hackaday, 2024)](https://hackaday.com/2024/04/17/human-interfacing-devices-hid-over-i2c/).
+    **SPI, our pledge:** if an intellectual-property problem turns up with HID over SPI,
+    we will solve it with an interface board that takes SPI to USB or I2C.

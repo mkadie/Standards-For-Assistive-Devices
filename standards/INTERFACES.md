@@ -3,7 +3,8 @@
 # The interfaces — draft 0.2
 
 *How assistive devices **connect**. Part of the [Open Input Electronic Signaling Standards](../README.md).
-Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
+Licence: CC BY-SA 4.0
+([LICENSE.md](../LICENSE.md)).*
 
 **Companion documents:**
 
@@ -67,6 +68,7 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 | timing | a momentary closure of 30–100 ms for a press (SipNPuff default 50 ms); held for as long as a held action lasts |
 | mapping | **one action per switch**, chosen in configuration (MAPPING.md §5 defaults: switch 1 = SELECT, switch 2 = BACK or RIGHT). On the **XAC**, each jack is one gamepad input (A, B, X, Y, d-pad, …), so the jack follows the gamepad column of MAPPING.md §5 |
 | status | **existing de facto standard, adopted.** The SipNPuff has two opto outputs |
+| notes | A switch output SHOULD be opto-isolated where possible. A switch on a 3.5 mm jack is an established way to connect assistive switches. A device meant to plug into an XAC or a similar hub should have that connection reviewed separately; that is outside this standard |
 
 ## 5. I2C — the Open Input Report (OIR)
 
@@ -110,13 +112,13 @@ Licence: CC BY-SA 4.0 with the [patent pledge](../PATENTS.md).*
 |---|---|
 | what | Microsoft's HID over I2C 1.0 (Linux `i2c-hid`): the same HID descriptor and reports as USB, on I2C |
 | needs | an interrupt line, which Qwiic / STEMMA QT lacks; our devices may carry it on an optional 5-pin ESLOV connector (HID-BASIS.md §6). The host also has to be told the device's address, HID descriptor register and interrupt in a devicetree or ACPI table, so it does not discover a plugged-in device by itself |
-| status | **existing standard, option** for OS hosts (UNO Q Linux side, braille display kit). Small hosts use OIR (§5) |
+| status | **existing standard.** An option for OS hosts in draft 0.2 (UNO Q Linux side, braille display kit). *Proposed Dec 19 as the one way to carry HID descriptors and reports on I2C; Microsoft has put version 1.0 under its Community Promise (HID-BASIS.md §8, open point 26).* Small hosts that poll use the OIR core report (§5) |
 
 ## 7c. SPI and CAN (to define)
 
 | | |
 |---|---|
-| SPI | the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts |
+| SPI | the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts. *Our pledge: if an intellectual-property problem turns up with HID over SPI, an interface board takes SPI to USB or I2C (HID-BASIS.md §8, open point 26)* |
 | CAN | classic CAN, HID reports and the description in 8-byte pages, 29-bit identifiers; address claim as SAE J1939-81 with the unique ID as the NAME; the frame's own CRC stands in for CRC-8 |
 | status | **to define** (HID-BASIS.md §1 rule 4, from the Dec 11 review) |
 
@@ -136,8 +138,7 @@ through open routes:
 * **USB HID** on platforms that accept it;
 * or a **licensed** adapter.
 
-Re-implementing a closed protocol is outside these standards. Anyone who does so needs
-their own legal check (docs/ip-notes.md).
+Re-implementing a closed protocol is outside these standards.
 
 ## 9. Status summary
 
@@ -147,7 +148,7 @@ their own legal check (docs/ip-notes.md).
 | Bluetooth HID | Bluetooth SIG | to adopt |
 | 3.5 mm switch / XAC | de facto / Microsoft (host) | adopted |
 | I2C OIR | **ours** | draft 0.2 |
-| I2C HID over I2C | Microsoft | option for OS hosts |
+| I2C HID over I2C | Microsoft | option for OS hosts; proposed for all HID data on I2C |
 | I2C Seesaw | Adafruit | candidate |
 | I2C Qw/ST Pad (TCA9555) | Pimoroni | candidate |
 | Serial / UART | **ours** | draft 0.2 |

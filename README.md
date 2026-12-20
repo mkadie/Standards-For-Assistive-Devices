@@ -18,6 +18,10 @@ main@tssfaa.com. The paper that explains the proposal is
 record behind it is [docs/communication-standards-review.md](docs/communication-standards-review.md).
 The files under `standards/` are the normative text.
 
+**A note on the history.** After many continuous hours of work, the author put some
+things into this repository that did not belong here or were inapposite. Those were moved
+or removed before public release.
+
 ## The two core documents
 
 | document | question it answers | contents |
@@ -68,20 +72,42 @@ missing pieces and tie every interface to one mapping. The worked example is in
   revision history. Both are generated from one working document with
   [tools/doc2md.py](tools/doc2md.py); change the standards files by pull request, and
   the paper by issue or comment.
-* [docs/ip-notes.md](docs/ip-notes.md): patents, copyright and trademarks. Why USB HID is
-  open enough to be the baseline, why restricted systems' mappings are still listed, and
-  questions for a lawyer.
+* [docs/ip-notes.md](docs/ip-notes.md): licences, copyright and trademarks. Why USB HID is
+  open enough to be the baseline, the other existing standards we use, and why restricted
+  systems' mappings are still listed.
 
 ## Licence, patents, contributing
 
 * **Text: CC BY-SA 4.0** (share-alike). Adapt and expand it, and keep adaptations open.
   See [LICENSE.md](LICENSE.md).
-* **Patents: a royalty-free pledge** from every contributor, with a note on external and
-  international law we cannot foresee. See [PATENTS.md](PATENTS.md).
+* **Patents: no pledge in this draft.** The author intends to add one when this work is
+  set up as a business. See [PATENTS.md](PATENTS.md).
 * **Code: MPL-2.0** (share-alike per file, embeddable in any firmware). See
   [LICENSE.md](LICENSE.md).
 * **Contributing** (an issue, a pull request, a comment taken into the text) means
-  accepting both LICENSE.md and PATENTS.md for your contribution.
+  accepting LICENSE.md for your contribution.
+
+## Names and acknowledgments
+
+Other makers' names are used here only to say what a device works with or where an idea
+came from. They belong to their owners, and no endorsement is implied.
+
+| name | whose it is | used here for |
+|---|---|---|
+| [Qwiic](https://www.sparkfun.com/qwiic) | SparkFun | the 4-pin JST-SH I2C connector system |
+| [STEMMA QT](https://learn.adafruit.com/introducing-adafruit-stemma-qt) | Adafruit | the same connector and pin order |
+| [Qw/ST](https://learn.pimoroni.com/article/what-is-qwst) | Pimoroni | the same connector and pin order |
+| ESLOV | Arduino | the pinout of the 5-pin connector with the interrupt |
+| [Seesaw](https://learn.adafruit.com/adafruit-seesaw-atsamd09-breakout) | Adafruit | an I2C helper protocol we stay compatible with |
+| [Xbox, Xbox Adaptive Controller](https://www.xbox.com/en-us/accessories/controllers/xbox-adaptive-controller) | Microsoft | a host with 3.5 mm switch jacks; console labels in compatibility tables |
+| PlayStation | Sony Interactive Entertainment | console labels in compatibility tables |
+| HID over I2C | Microsoft | the protocol proposed for HID data on I2C |
+| USB, HID | USB Implementers Forum | the basis of the standards |
+| Bluetooth | Bluetooth SIG | HID over GATT |
+| I2C | developed by Philips Semiconductors, now NXP | a bus our devices use through ICs that implement it |
+
+The standards are written by Michael "T-Rex" Kadie and drafted with an AI system (Claude,
+Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
 
 ## Work plan (issues)
 
@@ -89,10 +115,9 @@ missing pieces and tie every interface to one mapping. The worked example is in
 2. Gather what our repositories already propose and use (the list is in
    [docs/device-inventory.md](docs/device-inventory.md)).
 3. Review it all and fold it into the standards (draft 0.2).
-4. Update every repository to comply, each with a short compliance document. Go public at
-   the same time.
+4. Update every repository to comply, each with a short compliance document.
 5. Owner decisions.
 6. Reference drivers, device libraries and a conformance tester.
-7. Gamepad mappings and the IP check before going public.
+7. Gamepad mappings.
 8. Research items (low priority): BACK / AUX on hosts without those buttons, and who owns
    long-puff HOME.

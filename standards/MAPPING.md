@@ -3,8 +3,8 @@
 # The common mapping — draft 0.1
 
 *What each input **means**, and how it is written on every interface. Part of
-the [Open Input Electronic Signaling Standards](../README.md). Licence: CC BY-SA 4.0 with the
-[patent pledge](../PATENTS.md). Codes marked *(verify)* are still to be checked against
+the [Open Input Electronic Signaling Standards](../README.md). Licence: CC BY-SA 4.0
+([LICENSE.md](../LICENSE.md)). Codes marked *(verify)* are still to be checked against
 their primary source.*
 
 **Companion documents:**

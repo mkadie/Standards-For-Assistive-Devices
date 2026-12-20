@@ -128,7 +128,7 @@ if __name__ == '__main__':
     blocks = [e for e in root if e.tag != 'gap'] + list(tail)
     seen = set(); uniq = []
     for e in blocks:
-        k = e.get('id')
+        k = (e.get('id') or '').split('.')[-1]
         if k in seen: continue
         seen.add(k); uniq.append(e)
     blocks = uniq
