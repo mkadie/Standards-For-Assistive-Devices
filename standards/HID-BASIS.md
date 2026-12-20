@@ -501,3 +501,30 @@ feasible, implement USB; use I2C where it is not (open point 19).
     device and a host can each assume what the other does, with no configuration on
     either side. The first proposals and what is still to settle are in
     [MAPPING.md](MAPPING.md) §6.
+29. Group pizza toppings *(working name; proposed Dec 20; open for discussion)*. A host
+    and a device agree on how the device presents itself. Each side gives a list of the
+    mappings it accepts or knows, in its order of preference, and the two settle on the
+    highest-ranking one that both have. Example: a host says it understands mouse,
+    trackpad, gamepad, joystick and keyboard; a connected device can present as gamepad,
+    mouse, trackpad and keyboard; so mouse is selected. Two things are important
+    *(author)*:
+    * the choice is consistent, so that the user's experience does not change;
+    * the device can be configured not to present certain interfaces, because some are not
+      comfortable for the user (the author loves flight-stick controls; all his kids
+      prefer gamepad controls).
+
+    This probably should be its own standard, and its usefulness extends well past
+    assistive devices. The name: on game nights in college, collecting everyone's "please"
+    and "heck no" toppings first got a pizza ordered in ten minutes; before that, the
+    pizza place closed while we were still deciding what to order.
+
+    To settle:
+    * whose order wins when the two lists rank differently. In the example the host's
+      order, and the two orders added together, both give mouse; the device's order alone
+      would give gamepad;
+    * how a host's list reaches a device. A USB host does not say what it understands, and
+      a device declares its interfaces before it knows the host;
+    * what a device presents to a host that does not take part: its default mapping
+      (point 28);
+    * how this fits rules 6 and 9, where a device setting decides how the device presents
+      itself.
