@@ -2,8 +2,8 @@
 
 # The device description and capability matching — draft 0.2 (proposal)
 
-*Part of the [Open Input Electronic Signaling Standards](../README.md). Status:
-**proposal for owner review**, 2026-12-04. Licence: CC BY-SA 4.0
+*Part of the [Assistive Device Communication Standards](../README.md). Status:
+**proposal for author review**, 2026-12-04. Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)).*
 
 **The goal:** any compliant host, or any compliant device that acts as a host (a hub, a

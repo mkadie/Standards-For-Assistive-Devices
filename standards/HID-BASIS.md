@@ -1,7 +1,7 @@
 # HID as the basis of every interface — draft 0.2
 
-*Part of the [Open Input Electronic Signaling Standards](../README.md). Status: **draft for
-owner review**, 2026-12-15. Licence: CC BY-SA 4.0
+*Part of the [Assistive Device Communication Standards](../README.md). Status: **draft for
+author review**, 2026-12-15. Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)).*
 
 **Unreviewed ADHD Brain Dump post AI assistant pass** (2026-12-15)
@@ -12,11 +12,11 @@ description, and **every interface carries the same descriptor and the same repo
 bytes**. Our own wire formats (OIR, serial) become thin framings of HID reports, plus the
 small 8-byte core report for hosts too small to parse HID.
 
-Triggered by the braille display (owner, 2026-12-15: "use the USB-IF HID Braille page
+Triggered by the braille display (author, 2026-12-15: "use the USB-IF HID Braille page
 (0x41) as the basis of the other interfaces … wherever possible"). The braille display's
 profile under this rule is in `open_braille_display_pcb/docs/standard_text_terminal.md`.
 
-**Draft 0.2 and the Dec 11 review.** The owner decided on 2026-12-15 that this document
+**Draft 0.2 and the Dec 11 review.** The author decided on 2026-12-15 that this document
 supersedes the review of Dec 11 ([../docs/communication-standards-review.md](../docs/communication-standards-review.md),
 draft 2). The review's decisions that add to the HID basis are carried in here (§2 to §6,
 each marked *from the Dec 11 review*). The rest are listed in the review under
@@ -63,7 +63,7 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
    Bluetooth. USB is the primary link; BLE HID is a three-state setting, off by default
    (the rule chord_braille already follows, docs/device-inventory.md §3). *(braille display
    work, Dec 15)*
-9. **Expansion by configuration** *(owner, Dec 19)*. A device with more than one use
+9. **Expansion by configuration** *(author, Dec 19)*. A device with more than one use
    presents the class its configuration selects: the Sip-N-Puff configured to send keyboard
    equivalents is a HID keyboard, and with its configuration file set to mouse mode it is a
    HID mouse. When a device gains a function, especially one that changes how it presents,
@@ -74,7 +74,7 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
    configuration ID and is signalled as in §3 (Configuration change) and rule 6. Where this
    does not make sense for a device, its variants are separate devices (separate part
    numbers in effect), each identifying itself as what it is.
-10. **Configuration in human-readable text files** *(owner, Dec 19)*. A device's
+10. **Configuration in human-readable text files** *(author, Dec 19)*. A device's
     configuration lives in a human-readable text file. Some devices need external software
     or an interface to reach and change it; a [CircuitPython](https://circuitpython.org/)
     device shows up as a USB drive named CIRCUITPY
@@ -82,13 +82,13 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
     reads its settings from `settings.toml`, a UTF-8 text file at the root of that drive
     ([CircuitPython documentation](https://docs.circuitpython.org/en/latest/docs/environment.html)),
     so the file opens in any text editor.
-11. **Not for safety-critical control** *(owner, Dec 19)*. By default every device under
+11. **Not for safety-critical control** *(author, Dec 19)*. By default every device under
     this standard is not for safety-critical control. The standard was first aimed at
     open-source developers and makers, who do not have the resources to build such devices
     reasonably. An extension for devices that are intended for safety-critical control is
     proposed for later: it would require every part of the chain to meet FDA or other
     regulatory requirements, and it is outside this document (open point 24).
-12. **Logs are opt-in or disclosed, and human-readable** *(proposed, owner Dec 19; open for
+12. **Logs are opt-in or disclosed, and human-readable** *(proposed, author Dec 19; open for
     discussion)*. Where a device keeps logs, logging that relates to how the device is
     used MUST be opt-in, or disclosed every time. Logs SHOULD be human-readable text,
     probably CSV. A device without the onboard storage for that SHOULD add an EEPROM so
@@ -137,7 +137,7 @@ say *how much a host can learn*.
   Registration Authority followed by a 40-bit maker part, and a microcontroller's unique ID
   has no OUI. A device that needs 11073 conformance carries a registered EUI-64 in this
   field instead (IEEE 11073-20601-2026, Table 3).
-  *Privacy (owner, Dec 19; open for discussion):* the ID is the microcontroller's own,
+  *Privacy (author, Dec 19; open for discussion):* the ID is the microcontroller's own,
   unchanged. It is permanent and every host can read it, so it can be used to recognize a
   device, and through it a person, from one host to the next. Implementers and users
   should know this; a derived or resettable ID is open point 20.
@@ -211,7 +211,7 @@ follows the same rules: one HID descriptor, black box, optional parts absent.
   `T` (start, length, UTF-8 text) lets a device that translates text itself take text.
 * **Character displays** use the Auxiliary Display page (0x14). **Speech units** have no HID
   output usage: they take serial text lines and `T` (Esp32_p4_TTS is the first).
-  *Proposed (owner, Dec 19):* a speech unit identifies itself as a **serial text device**.
+  *Proposed (author, Dec 19):* a speech unit identifies itself as a **serial text device**.
   Over USB it is a CDC-ACM serial port that speaks each UTF-8 line it receives; on a UART
   the same text lines; on I2C the OIR `T` command. Its `?` and `??` replies and record 0x0E
   (kind 3, speech) say that it is a speech unit, so a host knows what it is talking to
@@ -255,7 +255,7 @@ Detroit Electric (docs/device-inventory.md).
 
 * **Little-endian** for every multi-byte integer, locked, with no flag, except messages
   sent for compliance with IEEE 11073-20601, which use its MDER encoding and so are
-  big-endian *(owner, Dec 19)*. Bit 0 is the least
+  big-endian *(author, Dec 19)*. Bit 0 is the least
   significant bit; bitmaps start at bit 0 of the first byte. This matches USB HID.
 * **CRC-8** (polynomial 0x07, initial 0, the SMBus PEC; check value 0xF4 for `123456789`)
   on every description record stream and on every OIR or serial reply that carries a HID
@@ -279,7 +279,7 @@ no more than 1 ms. Details in OIR-I2C.md §3. Addressing, collisions and automat
 assignment stay in I2C-ADDRESSES.md (automatic assignment deferred; one scheme shared with
 CAN).
 
-**Connectors and interrupt** *(owner, Dec 19)*. An I2C device SHOULD have an interrupt
+**Connectors and interrupt** *(author, Dec 19)*. An I2C device SHOULD have an interrupt
 pin that it drives whenever it has new input, so a host need not poll every device on the
 bus. The interrupt and its connector are **optional but encouraged**, proposed for full or
 future compliance: a Qwiic-only device complies, and so does a host that only polls, such
@@ -294,7 +294,7 @@ the same bus:
 The ESLOV pinout is from Arduino's Nicla Sense ME datasheet (ABX00050, §6.6, J5). Its pin 1
 is a 5 V rail and its pin order differs from Qwiic's, so a device takes power from either
 connector without feeding one into the other, and never joins the ESLOV 5 V to the Qwiic
-3V3. **I2C logic is 3.3 V** *(proposed, owner Dec 19)*: a compliant device uses 3.3 V logic on
+3V3. **I2C logic is 3.3 V** *(proposed, author Dec 19)*: a compliant device uses 3.3 V logic on
 I2C, because modern parts are 3.3 V and carrying 5 V logic costs more than it is worth. A
 device SHOULD be 5 V tolerant where it can be, so that a 5 V host cannot destroy it. The
 cheapest generally accepted circuit is the bidirectional MOSFET level shifter of NXP / Nexperia
@@ -307,14 +307,14 @@ line can use a third MOSFET. Adafruit's 4-channel BSS138 level-shifter breakout 
 settled our own devices move to the two-connector layout in their next revision (none is in
 mass production). A device that cannot is still usable over Qwiic by polling, or at Tier 0.
 
-**5 V power** *(proposed, owner Dec 19; open for discussion)*. 5 V tolerance is there to
+**5 V power** *(proposed, author Dec 19; open for discussion)*. 5 V tolerance is there to
 keep a device from being damaged, not to power other parts. A device that needs 5 V from
 its host may need a different connector, and for it USB is STRONGLY recommended. Anyone
 with a device that needs 5 V and cannot be attached by USB is invited to contact us
 (<https://tssfaa.com/contact.html>, main@tssfaa.com): we will devise a USB adapter that
 carries what this standard needs and talks to the existing device (open point 25).
 
-**Discovery and rescan** *(proposed, owner Dec 19)*. HID over I2C does not discover itself:
+**Discovery and rescan** *(proposed, author Dec 19)*. HID over I2C does not discover itself:
 an operating-system host has to be told a device's address, its HID descriptor register
 and its interrupt line, in a devicetree or an ACPI table, so HID over I2C suits devices
 built into a host. For the I2C devices in this standard a host therefore scans the address
@@ -323,7 +323,7 @@ OIR-I2C.md §8), and SHOULD scan again on every wake from sleep and whenever a d
 off the bus. What happens when a device drops off, is added or comes back needs analysis
 and testing (open point 19).
 
-**USB where feasible** *(proposed, owner Dec 19; open for discussion)*. I2C may prove less
+**USB where feasible** *(proposed, author Dec 19; open for discussion)*. I2C may prove less
 robust than assistive devices need: it has no hot-plug signal of its own, and only 128
 seven-bit addresses, so address conflicts are common (I2C-ADDRESSES.md). Where USB is
 feasible, implement USB; use I2C where it is not (open point 19).
@@ -396,7 +396,7 @@ feasible, implement USB; use I2C where it is not (open point 19).
 17. Composition: whether the host library defines a standard way to bind parts from
     several devices into one control, keyed by unique ID, and how the binding is shown to
     the user. *(slider work, Dec 17)*
-18. A HID identity for speech units *(owner, Dec 19)*. Speech units are serial text devices
+18. A HID identity for speech units *(author, Dec 19)*. Speech units are serial text devices
     for now (§4). A screen reader is host software, not a USB device, so it cannot be the
     class a speech unit names; the model to study is the Braille Display page (0x41),
     which screen readers have been adopting one at a time (NVDA, Narrator and TalkBack
@@ -405,33 +405,33 @@ feasible, implement USB; use I2C where it is not (open point 19).
     would need a HID Usage Table review request to the USB-IF. To understand before
     committing: how screen readers use the braille page and what they expect of a speech
     synthesizer.
-19. I2C discovery and robustness *(owner, Dec 19)*. Proposed: the host scans the block,
+19. I2C discovery and robustness *(author, Dec 19)*. Proposed: the host scans the block,
     starts discovery on every device it finds, and rescans on every wake from sleep and
     whenever a device drops off (§6). To analyze and test: devices dropping off, being
     added and coming back. I2C may not be robust enough for assistive devices; proposed:
     USB where feasible. Needs discussion.
-20. Privacy of the unique ID *(owner, Dec 19)*. Proposed: the raw microcontroller ID, with
+20. Privacy of the unique ID *(author, Dec 19)*. Proposed: the raw microcontroller ID, with
     a privacy note (§3). Open: a derived or resettable ID.
-21. Locked-down systems *(owner, Dec 19)*. Schools, clinics and workplaces often block USB
+21. Locked-down systems *(author, Dec 19)*. Schools, clinics and workplaces often block USB
     drives and unknown devices. The choices are dedicated, isolated devices, or custom
     devices that work with several configuration channels: for example an assistive-device
     configuration device with USB, I2C, SPI, Ethernet and other ports that retrieves, backs
     up and updates a device's configuration and downloads any logs within the standard.
-22. Log files *(owner, Dec 19)*. Rule 12 proposes opt-in or disclosed, human-readable
+22. Log files *(author, Dec 19)*. Rule 12 proposes opt-in or disclosed, human-readable
     logs. To define: what is logged, the CSV columns, where the file lives and how it is
     retrieved.
-23. Standard profiles *(owner, Dec 19)*. Configuration IDs 0x4000–0x40FF are reserved and
+23. Standard profiles *(author, Dec 19)*. Configuration IDs 0x4000–0x40FF are reserved and
     none is defined. To discuss before any device adopts one, so that devices are not
     built to profiles that then change with each revision of the standard.
-24. Safety-critical extension *(owner, Dec 19)*. Rule 11 sets the default: not for
+24. Safety-critical extension *(author, Dec 19)*. Rule 11 sets the default: not for
     safety-critical control. An extension that requires every part of the chain to meet
     FDA or other regulatory requirements, as a subset or superset of this standard, is to
     be investigated when it becomes meaningful. A compliance-grade standards document is
     to follow this one's review, as resources and priorities allow.
-25. Devices that need 5 V *(owner, Dec 19)*. USB is strongly recommended (§6). Open: a
+25. Devices that need 5 V *(author, Dec 19)*. USB is strongly recommended (§6). Open: a
     different connector for 5 V-powered I2C devices, and a USB adapter that implements
     this standard in front of an existing 5 V device.
-26. HID data on I2C and SPI *(owner, Dec 19; open for discussion)*. These standards use
+26. HID data on I2C and SPI *(author, Dec 19; open for discussion)*. These standards use
     existing standards wherever possible. One exists for HID on I2C: Microsoft's HID over
     I2C 1.0, which Microsoft has made free to implement under its Community Promise.
     **Proposed:** HID descriptors and reports on I2C use HID over I2C 1.0; the OIR

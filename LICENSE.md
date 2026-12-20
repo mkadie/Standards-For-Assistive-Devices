@@ -7,7 +7,7 @@ The standards and documentation in this repository are licensed under the
 (full legal code: <https://creativecommons.org/licenses/by-sa/4.0/legalcode>)
 
 You may share, adapt and expand these standards for any purpose, including commercially,
-as long as you **give credit** ("Open Input Electronic Signaling Standards", with a link to this
+as long as you **give credit** ("Assistive Device Communication Standards", with a link to this
 repository) and **share your adaptations under the same licence**. We want these standards
 adopted and extended.
 

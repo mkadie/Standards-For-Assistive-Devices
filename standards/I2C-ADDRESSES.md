@@ -2,13 +2,13 @@
 
 # I2C addresses — draft 0.1
 
-*Part of the [Open Input Electronic Signaling Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
-([OIR-I2C.md](OIR-I2C.md)). Status: the **block 0x64–0x67, default 0x64, is decided** (owner, 2026-12-04); the details of the set-address command (§5) and automatic assignment (§6) are still draft for review.
+*Part of the [Assistive Device Communication Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
+([OIR-I2C.md](OIR-I2C.md)). Status: the **block 0x64–0x67, default 0x64, is decided** (author, 2026-12-04); the details of the set-address command (§5) and automatic assignment (§6) are still draft for review.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
 ## 1. Summary
 
-* **Standard block: 0x64, 0x65, 0x66, 0x67.** Default **0x64**. *Decided by the owner, 2026-12-04.* It is the quietest group
+* **Standard block: 0x64, 0x65, 0x66, 0x67.** Default **0x64**. *Decided by the author, 2026-12-04.* It is the quietest group
   of addresses on hobby I2C buses: there are no defaults there from Pimoroni, SparkFun,
   Arduino Modulino or Seeed, and it holds no SMBus or I3C reservation (§3).
 * **Adjustable, so devices do not collide.** Up to four devices on one bus can pick
@@ -22,7 +22,7 @@ Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 * **Addresses are scarce, and conflicts are common.** I2C has only 128 seven-bit
   addresses, some of them reserved (§2), and many parts share the same few. That is part
   of why this standard brings in the SAE J1939 idea of a unique ID with an address that
-  can change, which gives a way to resolve such conflicts (§5, §6). *(owner, Dec 19)*
+  can change, which gives a way to resolve such conflicts (§5, §6). *(author, Dec 19)*
 * **Replaces the draft's 0x42–0x45.** That range is far busier than we thought (§3.3).
   0x42 stays only for the Sip-N-Puff's version 1 report (§7).
 

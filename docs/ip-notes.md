@@ -118,7 +118,7 @@ system including the restricted ones). This file keeps the IP reasoning behind i
   made in this draft** (changed 2026-12-19). The author intends to add a royalty-free
   pledge when this work is set up as a business, for new patents that grants or similar
   terms may require him to obtain ([PATENTS.md](../PATENTS.md)).
-* **Decided:** code is **MPL-2.0**. The owner chose embeddable share-alike, and MPL-2.0 was
+* **Decided:** code is **MPL-2.0**. The author chose embeddable share-alike, and MPL-2.0 was
   picked over LGPL-3.0 for these reasons:
   * it is copyleft per file, with no re-linking duty, which LGPL places on statically
     linked microcontroller firmware;

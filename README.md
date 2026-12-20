@@ -1,8 +1,10 @@
-> **Unreviewed ADHD Brain Dump post AI assistant pass**
+> **Reviewed by the author on 2026-12-20**, in a walk-through of its decisions
+> ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
-# Open Input Electronic Signaling Standards
+# Assistive Device Communication Standards
 
-*Repository: Standards For Assistive Devices. Name chosen by the owner 2026-12-04.*
+*Repository: Standards For Assistive Devices (name chosen by the author, 2026-12-04).
+Earlier working title: Open Input Electronic Signaling Standards.*
 
 Open, small communication standards so that **assistive input devices** work with the
 things people want to control, with the **least integration work** on both sides.
@@ -37,7 +39,15 @@ The files under `standards/` are the normative text.
 things into this repository that did not belong here or were inapposite. Those were moved
 or removed before public release.
 
-## The two core documents
+## The documents
+
+**The basis:**
+
+* [standards/HID-BASIS.md](standards/HID-BASIS.md): **HID as the basis of every interface**
+  (draft 0.2, Dec 15): the HID report descriptor is a device's main description, and every
+  interface carries the same descriptor and reports. It supersedes the Dec 11 review.
+
+**Built on it:**
 
 | document | question it answers | contents |
 |---|---|---|
@@ -48,14 +58,11 @@ Every interface carries the same mapping. A device turns the user's body into
 **actions**: UP, DOWN, LEFT, RIGHT, SELECT, BACK, HOME, AUX. A host turns actions into its
 own controls. Neither needs to know about the other.
 
-**Wire formats** for the interfaces we define ourselves:
+**Wire formats and the device description**, for the interfaces we define ourselves:
 
 * [standards/OIR-I2C.md](standards/OIR-I2C.md): the **Open Input Report** over I2C
   (Qwiic). One plain 8-byte read; the action bits; an optional pointer and HID key
   events.
-* [standards/HID-BASIS.md](standards/HID-BASIS.md): **HID as the basis of every interface**
-  (draft 0.2, Dec 15): the HID report descriptor is a device's main description, and every
-  interface carries the same descriptor and reports. It supersedes the Dec 11 review.
 * [standards/DESCRIPTOR.md](standards/DESCRIPTOR.md): how any device **describes itself**
   (short name, capability profiles, gesture labels), the same on every interface, and
   how a host matches a device it has never seen, so new devices just work (proposed).
@@ -131,8 +138,19 @@ Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
    [docs/device-inventory.md](docs/device-inventory.md)).
 3. Review it all and fold it into the standards (draft 0.2).
 4. Update every repository to comply, each with a short compliance document.
-5. Owner decisions.
+5. Author decisions.
 6. Reference drivers, device libraries and a conformance tester.
 7. Gamepad mappings.
 8. Research items (low priority): BACK / AUX on hosts without those buttons, and who owns
    long-puff HOME.
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author in a walk-through. The lead name is "Assistive Device Communication Standards" (was "Open Input Electronic Signaling Standards"); HID-BASIS leads the list of documents; "the owner" is now "the author" | The author's rulings in the review |
+| 2026-12-20 | Goal and victory layers added; the goal says we strive to make it so that no configuration is required for interoperability | The author's direction |
+| 2026-12-20 | Public release: status, a note on the history, names and acknowledgments, no patent pledge in this draft | Public release |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.

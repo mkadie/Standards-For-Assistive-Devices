@@ -2,7 +2,7 @@
 
 # The interfaces — draft 0.2
 
-*How assistive devices **connect**. Part of the [Open Input Electronic Signaling Standards](../README.md).
+*How assistive devices **connect**. Part of the [Assistive Device Communication Standards](../README.md).
 Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)).*
 
@@ -103,7 +103,7 @@ Licence: CC BY-SA 4.0
 |---|---|
 | what | text or binary messages on a UART. Examples: the SipNPuff's serial command relay, and the UART speech interface of Esp32_p4_TTS (an *output* to an AAC voice) |
 | lines (draft 0.2) | `?` core description, `??` description records, `H?` HID descriptor, `G <id>` input report, `O <id> <hex>` output report, unsolicited `R <id> <hex>`; every reply ends with its CRC-8 in hex ([HID-BASIS.md](HID-BASIS.md) §5) |
-| speech units | *proposed (owner, Dec 19):* a speech unit identifies as a serial text device (USB CDC-ACM or UART) that speaks each UTF-8 line it receives; `?` / `??` say it is a speech unit ([HID-BASIS.md](HID-BASIS.md) §4) |
+| speech units | *proposed (author, Dec 19):* a speech unit identifies as a serial text device (USB CDC-ACM or UART) that speaks each UTF-8 line it receives; `?` / `??` say it is a speech unit ([HID-BASIS.md](HID-BASIS.md) §4) |
 | status | **draft 0.2**; a binary option (COBS framing) is still open |
 
 ## 7b. I2C — HID over I2C (hosts with an operating system)

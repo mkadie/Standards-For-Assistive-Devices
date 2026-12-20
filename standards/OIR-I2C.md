@@ -2,7 +2,7 @@
 
 # Open Input Report (OIR) over I2C — draft 0.2
 
-*Part of the [Open Input Electronic Signaling Standards](../README.md). The draft number is open (see §11). Status: **draft for review**, not
+*Part of the [Assistive Device Communication Standards](../README.md). The draft number is open (see §11). Status: **draft for review**, not
 yet implemented. Started 2026-12-04 in Badgeware_Tufty; lives here since.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
@@ -51,12 +51,12 @@ Level 1 works with every device.
 ## 3. Electrical and bus
 
 * **Connector.** The device SHOULD use Qwiic / STEMMA QT / Qw/ST: 4-pin JST-SH,
-  pins GND, 3V3, SDA, SCL. *Draft 0.2 (owner, Dec 19):* it SHOULD also carry a 5-pin
+  pins GND, 3V3, SDA, SCL. *Draft 0.2 (author, Dec 19):* it SHOULD also carry a 5-pin
   JST-SH connector on the Arduino ESLOV pinout (5 V, INT, SCL, SDA, GND) and drive the INT
   pin whenever it has new input. The 5-pin connector is optional but encouraged, proposed
   for full or future compliance: a Qwiic-only device complies, and a host MAY ignore INT
   and poll over Qwiic ([HID-BASIS.md](HID-BASIS.md) §6).
-* **Logic and pull-ups.** Logic is 3.3 V. *Proposed (owner, Dec 19):* a compliant device
+* **Logic and pull-ups.** Logic is 3.3 V. *Proposed (author, Dec 19):* a compliant device
   MUST use 3.3 V logic and SHOULD be 5 V tolerant, for example with the AN10441 MOSFET
   level shifter ([HID-BASIS.md](HID-BASIS.md) §6). *Changed in draft 0.2 (Dec 11 review):* every
   device installs its pull-ups as-is, as Qwiic and STEMMA QT boards do (typically
@@ -181,7 +181,7 @@ waiting. The host then reads **16 bytes**: the 8-byte core, then this block.
 
 The host MAY write a command: one byte, followed by the arguments listed for `A`, `D`, `H`, `G` and `O`. The device MUST ignore commands it does not know.
 
-*Under review (owner, Dec 19):* `H`, `G` and `O` carry HID descriptors and reports in our own framing. It is proposed to use Microsoft's HID over I2C 1.0 for that job instead and to withdraw these three commands ([HID-BASIS.md](HID-BASIS.md) §8, open point 26). The core report and the other commands are not affected.
+*Under review (author, Dec 19):* `H`, `G` and `O` carry HID descriptors and reports in our own framing. It is proposed to use Microsoft's HID over I2C 1.0 for that job instead and to withdraw these three commands ([HID-BASIS.md](HID-BASIS.md) §8, open point 26). The core report and the other commands are not affected.
 
 | byte | effect |
 |---|---|
@@ -220,7 +220,7 @@ if r[0] >> 4 == 2:                        # 2. an OIR report
         set_held(button, r[1] & (1 << bit))
 ```
 
-**Finding devices** *(proposed, owner Dec 19)*. A host scans the block 0x64–0x67, reads
+**Finding devices** *(proposed, author Dec 19)*. A host scans the block 0x64–0x67, reads
 the info block (§8) of every device that answers, and SHOULD scan again on every wake from
 sleep and whenever a device stops answering ([HID-BASIS.md](HID-BASIS.md) §6, open point
 19).
@@ -247,11 +247,13 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 * Moving the cap to version 2 is a firmware option (`i2c_target_protocol = 1 | 2`). It
   changes the contract in both repositories at once.
 
-## 11. Open decisions (owner)
+## 11. Open decisions (author)
 
-1. **Name and number.** Decided 2026-12-04: the family is the **Open Input Electronic Signaling Standards**
-   (chosen over "… Electronic Communication Standards"). "Open Input Report" stays the
-   name of this I2C wire format inside the family. "draft 0.1" is still a placeholder.
+1. **Name and number.** Decided 2026-12-04: the family was named the Open Input
+   Electronic Signaling Standards (chosen over "… Electronic Communication Standards").
+   *Changed 2026-12-20 (author):* the lead name is **Assistive Device Communication
+   Standards**, the name the paper uses. "Open Input Report" stays the name of this I2C
+   wire format inside the family. "draft 0.1" is still a placeholder.
 2. **Publishing and licence.** Decided:
    * this repository, private until a quick review, then public together with the
      merges of every repository that adopts it;
@@ -264,10 +266,10 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
    adjustable by hardware and soft-coded by command, with automatic assignment reserved
    for later ([I2C-ADDRESSES.md](I2C-ADDRESSES.md)). The command details are still draft.
 4. **BACK and AUX on hosts without those buttons.** On the Tufty, should BACK be HOME,
-   or nothing? *Research item, low priority (owner, 2026-12-04).* Badgeware's docs give
+   or nothing? *Research item, low priority (author, 2026-12-04).* Badgeware's docs give
    no answer; the Qw/ST Pad has + and − that could carry them (MAPPING.md §5.1).
 5. **Long puff = HOME.** Should the device own this gesture (as in §5), or the host (as
-   `capkit` does today)? *Research item, low priority (owner, 2026-12-04).*
+   `capkit` does today)? *Research item, low priority (author, 2026-12-04).*
 
 6. **What to adopt from existing standards.** The candidates are in
    [../docs/related-standards.md](../docs/related-standards.md), notably the Adafruit Seesaw
