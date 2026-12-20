@@ -41,8 +41,8 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
    | I2C, HID descriptors and reports | HID over I2C 1.0 (Microsoft; Linux `i2c-hid`); needs an interrupt line, so the 5-pin connector (§6). *Proposed Dec 19 as the one way to carry HID data on I2C (open point 26)* | existing | proposed |
    | I2C, small host | OIR: the 8-byte core report, by polling. `H`, `G` and `O` (descriptor and reports in our own framing) are **under review**: proposed to be withdrawn in favor of HID over I2C (open point 26) | ours | draft 0.2; `H`, `G`, `O` under review |
    | Serial (UART) | text lines: `?`, `??`, `H?`, `G <id>`, `O <id> <hex>`, unsolicited `R <id> <hex>` (§5) | ours | draft 0.2 |
-   | SPI | the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts *(from the Dec 11 review)*. *See our pledge in open point 26* | ours | to define |
-   | CAN | classic CAN, HID reports and description split into 8-byte pages, 29-bit identifiers; address claim as SAE J1939-81 with the unique ID as the NAME *(from the Dec 11 review)* | ours | to define |
+   | SPI | *Open for discussion (author, Dec 20):* in principle the same ways as I2C. Earlier sketch: the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts *(from the Dec 11 review)*. *See our pledge in open point 26* | ours | to define |
+   | CAN | *Open for discussion (author, Dec 20):* in principle the same way as I2C. Options: **CAN XL**, whose frames carry 1 to 2,048 bytes ([CAN in Automation](https://www.can-cia.org/can-knowledge/can-xl); ISO 11898-1:2024), so a report or a whole description fits in one frame; a **start and stop** scheme over several frames; or an enhanced scheme that sends the **data length and "message x of N"**. Earlier sketch: classic CAN, HID reports and description split into 8-byte pages, 29-bit identifiers; address claim as SAE J1939-81 with the unique ID as the NAME *(from the Dec 11 review)* | ours | to define |
    | 3.5 mm, XAC | none: one switch, one action (Tier 0) | existing | adopted |
 
 5. **The description travels as HID feature reports** on HID interfaces (vendor page,
@@ -374,7 +374,13 @@ feasible, implement USB; use I2C where it is not (open point 19).
    tag index
    ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/ntddkbd/ns-ntddkbd-keyboard_extended_attributes));
    under rule 1, use them where they fit before defining a record. To check against HUT 1.7.
-8. Serial binary option (COBS); SPI and CAN framing details.
+8. Serial binary option (COBS); SPI and CAN framing details. *(author, Dec 20; open for
+   discussion)* SPI and CAN can in principle be done the same ways as I2C (rule 4). For CAN,
+   to settle: CAN XL in one frame, a start and stop scheme, or the data length with
+   "message x of N"; which CAN generation a device may assume (classic CAN with 8-byte
+   frames, CAN FD with 64, CAN XL with 2,048; CAN XL parts are still new); and whether an
+   existing transport protocol fits the last option, such as SAE J1939-21 or ISO 15765-2
+   *(may require further review)*.
 9. Braille: the keys-only VoiceOver test; NVDA and BRLTTY.
 10. Raw analog values with no HID usage (for example breath pressure): a vendor usage or
     the Sensors page (0x20), to check.

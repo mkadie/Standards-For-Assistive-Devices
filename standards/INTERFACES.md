@@ -118,8 +118,8 @@ Licence: CC BY-SA 4.0
 
 | | |
 |---|---|
-| SPI | the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts. *Our pledge: if an intellectual-property problem turns up with HID over SPI, an interface board takes SPI to USB or I2C (HID-BASIS.md §8, open point 26)* |
-| CAN | classic CAN, HID reports and the description in 8-byte pages, 29-bit identifiers; address claim as SAE J1939-81 with the unique ID as the NAME; the frame's own CRC stands in for CRC-8 |
+| SPI | *open for discussion (author, Dec 20):* in principle the same ways as I2C. Earlier sketch: the OIR command set as a select transaction, then a read transaction; mode 0, 1 MHz default. HID over SPI (Microsoft, Windows 11) is the reference for OS hosts. *Our pledge: if an intellectual-property problem turns up with HID over SPI, an interface board takes SPI to USB or I2C (HID-BASIS.md §8, open point 26)* |
+| CAN | *open for discussion (author, Dec 20):* in principle the same way as I2C; options are CAN XL (frames of up to 2,048 bytes), a start and stop scheme over several frames, or the data length with "message x of N" (HID-BASIS.md §1 rule 4 and §8 point 8). Earlier sketch: classic CAN, HID reports and the description in 8-byte pages, 29-bit identifiers; address claim as SAE J1939-81 with the unique ID as the NAME; the frame's own CRC stands in for CRC-8 |
 | status | **to define** (HID-BASIS.md §1 rule 4, from the Dec 11 review) |
 
 ## 8. Restricted interfaces — mapping listed, protocol not ours to implement
