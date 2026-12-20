@@ -157,7 +157,8 @@ snake example; `capkit` follows it) and the Qw/ST Pad give this mapping. Source:
 
 **Our goal** is to give the user as much power as possible, with as little frustration
 and as little outside help as possible ([../README.md](../README.md), Goal). Default
-mappings serve the first victory layer, a device that needs no configuration. Proposed,
+mappings serve the first victory layer and our aim that no configuration is required for
+interoperability. Proposed,
 for discussion: each common device shape has a default mapping, so that a device and a
 host can each assume what the other does, with no configuration on either side. These
 rows are first stones to start the discussion; nothing here is decided.

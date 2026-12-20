@@ -12,8 +12,9 @@ toys, communication (AAC) devices.
 
 **Goal.** To give the user as much power as possible, with as little frustration and
 as little outside help as possible. A device should be as easy to configure and customize
-as it can be. We aim for a device to be set up at the earliest of these layers that can
-do it, in this order (our victory layers):
+as it can be, and we strive to make it so that no configuration is required for
+interoperability. We aim for a device to be set up at the earliest of these layers that
+can do it, in this order (our victory layers):
 
 1. **The device itself.** It is encompassing enough, or fits a niche so perfectly, that
    it does not really need configuration. Example: a button labelled "Emergency" that
