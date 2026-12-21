@@ -2,7 +2,7 @@
 
 *Generated from the author’s working document; this is the lean paper. Appendices F to H (the Dec 11 review, the history and the source check) and the revision history are in the full record, [communication-standards-review.md](communication-standards-review.md).*
 
-Dec 19, 2026 · Michael “T-Rex” Kadie, TSSFAA (T-Rex Successful, Slightly Famous, Autistic Adult) · draft 4, Dec 19, 2026 (draft 3: Dec 17; draft 2: Dec 11; draft 1: Dec 6)
+Dec 20, 2026 · Michael “T-Rex” Kadie, TSSFAA (T-Rex Successful, Slightly Famous, Autistic Adult) · draft 5, Dec 20, 2026 (draft 4: Dec 19; draft 3: Dec 17; draft 2: Dec 11; draft 1: Dec 6)
 
 **Reviewed** by the author on Dec 20, 2026 (Revision history). A review may or may not have been sufficient.
 
@@ -412,6 +412,7 @@ Pages opened Dec 6 and Dec 11, 2026, and all opened again on Dec 18, when the se
 - [AbleGamers: HORI Flex](https://ablegamers.org/knowledge-base/hori-flex/): sixteen 3.5 mm ports plus two
 - [AbleNet: connecting a switch](https://support.ablenetinc.com/?p=1781): 3.5 mm mono plug
 - [Adafruit: Using the TRRS Trinkey as an assistive technology device](https://learn.adafruit.com/using-the-trrs-trinkey-as-an-assistive-technology-device?view=all): 3.5 mm mono switch plugs; splitters for two or three switches
+- [Adafruit: DIY adaptive game controllers](https://learn.adafruit.com/diy-adaptive-game-controllers?view=all): on the Xbox Adaptive Controller’s 3.5 mm ports only tip and sleeve are used, a press connects tip to sleeve (normally open), and the pin is read at 1.8 V with an internal pull-up (John Park; published Jan 11, 2019, edited Aug 20, 2025; opened Dec 20, 2026)
 - [Linux kernel: USB/IP protocol](https://docs.kernel.org/usb/usbip_protocol.html): USB devices exported over TCP/IP
 - [IETF: RFC 6762, Multicast DNS](https://www.rfc-editor.org/rfc/rfc6762): local discovery
 - [Raspberry Pi: HAT+ specification (PDF)](https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf): ID EEPROM on the ID pins
