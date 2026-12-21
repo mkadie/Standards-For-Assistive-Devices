@@ -2,7 +2,7 @@
 
 # I2C addresses — draft 0.2
 
-*Part of the [Assistive Device Communication Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
+*Part of the [Assistive Device Communication Standards for Interoperability](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
 ([OIR-I2C.md](OIR-I2C.md)). Status: the **block 0x64–0x67, default 0x64, is decided** (author, 2026-12-04); the details of the set-address command (§5) and automatic assignment (§6) are still draft for review.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
@@ -225,6 +225,7 @@ Reserved now so that later versions need no breaking change:
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author. Draft number 0.2. The block stays as decided; the text now names the one default known in it, the ATSHA204A at 0x64, checked against its data sheet. A device SHOULD answer `U`. Section 10 added: the address pool, and I2C devices that do not comply. Addresses that came from memory are tagged | The author's rulings in the review |
 | 2026-12-19 | The ATSHA204A added to the survey; the note on scarce addresses and the SAE J1939 idea | The author's review answers of Dec 19 |
 | 2026-12-04 | The block 0x64 to 0x67, default 0x64 | Decided by the author |

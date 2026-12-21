@@ -2,7 +2,7 @@
 
 # The interfaces — draft 0.2
 
-*How assistive devices **connect**. Part of the [Assistive Device Communication Standards](../README.md).
+*How assistive devices **connect**. Part of the [Assistive Device Communication Standards for Interoperability](../README.md).
 Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)).*
 
@@ -165,6 +165,7 @@ consider licensing.
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Section 4: the tip-to-sleeve, normally-open wiring is cited to Adafruit's guide to DIY adaptive game controllers, with a link | The author accepted the guide as the source (Dec 20) |
 | 2026-12-20 | Reviewed by the author. Bluetooth HID is "adopted; off by default" (was "to adopt"). The Seesaw gamepad stays a compatibility candidate. Sources pointed to for the XAC's 1.8 V pin (confirmed in Adafruit's guide) and for the Xbox change of late 2023. The author's note on the Xbox Adaptive Controller's ports and on licensing for USB. Section numbers left as they are. Four unchecked items tagged | The author's rulings in the review |
 | 2026-12-20 | Section 5: the keyed 5-pin connector at 3.3 V. Section 7c: SPI and CAN open for discussion | The author's rulings of Dec 20 |

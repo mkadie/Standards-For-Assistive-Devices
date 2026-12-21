@@ -1,7 +1,7 @@
 > **Reviewed by the author on 2026-12-20**, in a walk-through of its decisions
 > ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
-# Assistive Device Communication Standards
+# Assistive Device Communication Standards for Interoperability
 
 *Repository: Standards For Assistive Devices (name chosen by the author, 2026-12-04).
 Earlier working title: Open Input Electronic Signaling Standards.*
@@ -148,6 +148,7 @@ Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author in a walk-through. The lead name is "Assistive Device Communication Standards" (was "Open Input Electronic Signaling Standards"); HID-BASIS leads the list of documents; "the owner" is now "the author" | The author's rulings in the review |
 | 2026-12-20 | Goal and victory layers added; the goal says we strive to make it so that no configuration is required for interoperability | The author's direction |
 | 2026-12-20 | Public release: status, a note on the history, names and acknowledgments, no patent pledge in this draft | Public release |

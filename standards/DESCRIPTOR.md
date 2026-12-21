@@ -2,7 +2,7 @@
 
 # The device description and capability matching — draft 0.2 (proposal)
 
-*Part of the [Assistive Device Communication Standards](../README.md). Status:
+*Part of the [Assistive Device Communication Standards for Interoperability](../README.md). Status:
 **proposal, reviewed by the author on 2026-12-20**. Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)).*
 
@@ -153,6 +153,7 @@ Input Electronic Signaling, and it stays as it is, as `OIR` does *(author, Dec 2
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author. Section 3: "7–15 reserved" (was "6–15", an error). Record 0x08, interfaces: the bitmask is 2 bytes at least, with bits 8 to 12 for HID over I2C, SPI, CAN, Ethernet and Wi-Fi; a 4-byte bitmask is for discussion. Section 4: the choice of profile should come from weighted lists, with the assistive input device's weights the greater by default; the unique ID never decides whether a device is accepted. `OIES` kept as a fixed token. Levels and tiers told apart. Two unchecked items tagged | The author's rulings in the review |
 | 2026-12-19 | Draft 0.2: unique ID mandatory; configuration ID in the IEEE 11073 ranges; records 0x0C to 0x0F; feature report IDs and serial lines | The author's review answers of Dec 19 |
 

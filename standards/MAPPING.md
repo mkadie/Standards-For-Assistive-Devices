@@ -3,7 +3,7 @@
 # The common mapping — draft 0.2
 
 *What each input **means**, and how it is written on every interface. Part of
-the [Assistive Device Communication Standards](../README.md). Licence: CC BY-SA 4.0
+the [Assistive Device Communication Standards for Interoperability](../README.md). Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)). The codes checked against their primary sources on Dec 20, 2026 are named in the
 Revision history; what is still unchecked is marked *(may require further review)*.*
 
@@ -241,6 +241,7 @@ To settle:
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author. Draft number 0.2. Principle 6 added: the user's configuration wins, and a remapping stays in force across the user's devices. Codes checked against primary sources: Consumer page 0x40 to 0x46, 0x223 and 0x224, and Generic Desktop 0x84, 0x85, 0x88, 0x89 and 0x90 to 0x93, against HUT 1.7; the W3C button numbers against the Working Draft of 19 November 2026. A warning added on Linux and Xbox pads, from the kernel's `input-event-codes.h` and `xpad.c`. The default USB output stays keyboard; the open point now points to HID-BASIS points 28 and 29. Five unchecked items tagged | The author's rulings in the review |
 | 2026-12-20 | Section 6, default mappings for common device shapes: proposed, with the numbering order, the 5-second hold and a first example needs board | The author's proposal and rulings of Dec 20 |
 
