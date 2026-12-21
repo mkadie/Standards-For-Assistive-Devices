@@ -1,16 +1,19 @@
-> **Unreviewed ADHD Brain Dump post AI assistant pass**
+> **Reviewed by the author on 2026-12-20** ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
-# I2C addresses — draft 0.1
+# I2C addresses — draft 0.2
 
-*Part of the [Open Input Electronic Signaling Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
-([OIR-I2C.md](OIR-I2C.md)). Status: the **block 0x64–0x67, default 0x64, is decided** (owner, 2026-12-04); the details of the set-address command (§5) and automatic assignment (§6) are still draft for review.
+*Part of the [Assistive Device Communication Standards](../README.md), under the interfaces ([INTERFACES.md](INTERFACES.md)); used by the Open Input Report
+([OIR-I2C.md](OIR-I2C.md)). Status: the **block 0x64–0x67, default 0x64, is decided** (author, 2026-12-04); the details of the set-address command (§5) and automatic assignment (§6) are still draft for review.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
 ## 1. Summary
 
-* **Standard block: 0x64, 0x65, 0x66, 0x67.** Default **0x64**. *Decided by the owner, 2026-12-04.* It is the quietest group
+* **Standard block: 0x64, 0x65, 0x66, 0x67.** Default **0x64**. *Decided by the author, 2026-12-04.* It is the quietest group
   of addresses on hobby I2C buses: there are no defaults there from Pimoroni, SparkFun,
-  Arduino Modulino or Seeed, and it holds no SMBus or I3C reservation (§3).
+  Arduino Modulino or Seeed, and it holds no SMBus or I3C reservation (§3). One default is
+  known there: the ATSHA204A authentication chip, found on some boards, answers at 0x64
+  (§3.2). A device that meets one moves by jumper or by command (§4, §5) *(corrected
+  Dec 20)*.
 * **Adjustable, so devices do not collide.** Up to four devices on one bus can pick
   addresses in the block by hardware (two jumpers or a setting), with no software (§4).
 * **Soft-coded too.** A safe "set address" command stores any legal address in the
@@ -22,7 +25,7 @@ Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 * **Addresses are scarce, and conflicts are common.** I2C has only 128 seven-bit
   addresses, some of them reserved (§2), and many parts share the same few. That is part
   of why this standard brings in the SAE J1939 idea of a unique ID with an address that
-  can change, which gives a way to resolve such conflicts (§5, §6). *(owner, Dec 19)*
+  can change, which gives a way to resolve such conflicts (§5, §6). *(author, Dec 19)*
 * **Replaces the draft's 0x42–0x45.** That range is far busier than we thought (§3.3).
   0x42 stays only for the Sip-N-Puff's version 1 report (§7).
 
@@ -49,14 +52,14 @@ Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 ### 3.1 Map
 
 Sources: the Adafruit address list, SparkFun, Pimoroni, Arduino Modulino (library 0.7.0
-as installed on the UNO Q), M5Stack and Seeed tables. Entries marked *(verify)* came from
+as installed on the UNO Q), M5Stack and Seeed tables. Entries marked *(may require further review)* came from
 memory, not a primary source.
 
 | range | how common | main occupants |
 |---|---|---|
 | 0x08–0x0F | common | SMBus reservations; Pimoroni trackball 0x0A/0x0B; RGB potentiometer 0x0E; RGB encoder 0x0F; LC709203F 0x0B; MLX90393 |
 | 0x10–0x14 | common | VEML7700, PA1010D, BMM150 0x10; Pimoroni encoder wheel 0x13; Modulino OptoRelay 0x14 |
-| 0x15–0x17 | rare | Grove BMA400 0x15; SparkFun OTOS 0x17 *(verify)* |
+| 0x15–0x17 | rare | Grove BMA400 0x15; SparkFun OTOS 0x17 *(may require further review)* |
 | 0x18–0x1F | very common | accelerometers, MCP9808, Pimoroni IO expander 0x18, Modulino Buzzer 0x1E |
 | 0x20–0x27 | very common | MCP23017 / PCF8574; **Pimoroni Qw/ST Pad 0x21/0x23/0x25/0x27**; BH1750 0x23; SparkFun Qwiic Joystick 0x20 |
 | 0x28–0x2B | very common | VL53 time-of-flight 0x29, BNO055, NAU7802 0x2A |
@@ -78,19 +81,19 @@ memory, not a primary source.
 
 | block | everything known there | verdict |
 |---|---|---|
-| **0x64–0x67** | ATSHA204 / ATSHA204A crypto-authentication chip (default 0x64; found on some boards) *(added Dec 19; verify against the datasheet)*; MCP4725A2/A3 DAC variants (uncommon); MCP9600 thermocouple amplifier (anywhere in 0x60–0x67 by jumpers); M5 BLDC and KMeter units (software-programmable) *(verify)*; SparkFun Qwiic Button jumper settings | **Proposed.** Nothing there by default on an ordinary hobby bus |
+| **0x64–0x67** | ATSHA204 / ATSHA204A crypto-authentication chip (default 0x64; found on some boards) *(added Dec 19; checked Dec 20 against the ATSHA204A data sheet: the default I2C_Address byte is 0xC8, which is 0x64 as a 7-bit address)*; MCP4725A2/A3 DAC variants (uncommon); MCP9600 thermocouple amplifier (anywhere in 0x60–0x67 by jumpers); M5 BLDC and KMeter units (software-programmable) *(may require further review)*; SparkFun Qwiic Button jumper settings | **Decided (Dec 4).** One known default, the ATSHA204A; nothing else by default on an ordinary hobby bus |
 | 0x2C–0x2F | Modulino Joystick 0x2C (by default, and it is an input device we may share a bus with); old SMBus reservations 0x2C/0x2D; CAP1188 / PCT2075 alternates | second choice |
-| 0x14–0x17 | Modulino OptoRelay 0x14; Grove TB6612 0x14; BMA400 / CST816 touch 0x15 *(verify)*; SparkFun OTOS 0x17 *(verify)* | third choice |
+| 0x14–0x17 | Modulino OptoRelay 0x14; Grove TB6612 0x14; BMA400 / CST816 touch 0x15 *(may require further review)*; SparkFun OTOS 0x17 *(may require further review)* | third choice |
 | 0x08–0x0F | SMBus reservations, several Pimoroni input breakouts | rejected |
 
 ### 3.3 Why not 0x42–0x45 (the first draft)
 
 | address | also used by |
 |---|---|
-| 0x42 | u-blox GNSS (default); some M5 units *(verify)*; old SMBus PCMCIA reservation |
-| 0x43 | M5 8Angle *(verify)*; HDC1008 alternate; old SMBus reservation |
+| 0x42 | u-blox GNSS (default); some M5 units *(may require further review)*; old SMBus PCMCIA reservation |
+| 0x43 | M5 8Angle *(may require further review)*; HDC1008 alternate; old SMBus reservation |
 | 0x44 | **SHT40 / SHT45 / SHT31 humidity sensors (default)**, **Modulino Thermo (fixed)**, ISL29125, STMPE610/811; old SMBus VGA reservation |
-| 0x45 | SHT31 alternate; some M5 and Grove units *(verify)* |
+| 0x45 | SHT31 alternate; some M5 and Grove units *(may require further review)* |
 | all four | INA219 / INA260 / TMP006 / TMP007 alternates |
 
 0x44 alone rules the range out: a humidity sensor is one of the most likely things to
@@ -170,12 +173,13 @@ Info block byte 9 (spare until now) becomes **address source**:
 Reserved now so that later versions need no breaking change:
 
 * **Unique ID.** Command `U` 0x55: the next read returns 8 bytes of unique ID (for
-  example the microcontroller's serial number). It is optional in this draft.
+  example the microcontroller's serial number). A device SHOULD answer it *(author, Dec 20;
+  OIR-I2C.md §8)*.
 * **Identify by pressing.** The armed-by-input rule (§5.1) already lets a host say
   "press the device you want to move", without any IDs.
 * **Models to follow:** SMBus ARP (a 128-bit UDID, arbitration, assignment through 0x61)
   and I3C dynamic address assignment (`ENTDAA`). An OIR version 3 could do the same over
-  plain I2C, using the unique ID. This is not in draft 0.1.
+  plain I2C, using the unique ID. This is not in draft 0.2.
 
 ## 7. Migration from 0x42
 
@@ -203,4 +207,27 @@ Reserved now so that later versions need no breaking change:
 * Adafruit [I2C address list](https://learn.adafruit.com/i2c-addresses/the-list) ([data](https://github.com/adafruit/I2C_Addresses)).
 * [M5Stack I2C addresses](https://docs.m5stack.com/en/product_i2c_addr); [Seeed I2C addresses](https://wiki.seeedstudio.com/I2C_And_I2C_Address_of_Seeed_Product); Pimoroni [pimoroni-pico](https://github.com/pimoroni/pimoroni-pico) breakout drivers and [tufty2350 qwstpad.py](https://github.com/pimoroni/tufty2350/blob/main/modules/common/qwstpad.py).
 * SparkFun [Qwiic Button hookup guide](https://learn.sparkfun.com/tutorials/sparkfun-qwiic-button-hookup-guide/all); Adafruit [ATtiny817 Seesaw](https://learn.adafruit.com/adafruit-attiny817-seesaw); Arduino Modulino library 0.7.0 (`Modulino.h`, `AddressChanger.ino`).
+* Microchip [ATSHA204A data sheet](https://www.microchip.com/content/dam/mchp/documents/OTH/ProductDocuments/DataSheets/ATSHA204A-Data-Sheet-40002025A.pdf) (configuration zone, I2C_Address).
 * Linux [`drivers/i3c/master.c`](https://github.com/torvalds/linux/blob/master/drivers/i3c/master.c); [`i2cdetect.c`](https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git/plain/tools/i2cdetect.c).
+
+## 10. Open points
+
+* **The address pool** *(open; item 13 of the Dec 11 review; author, Dec 20)*. The block has
+  four addresses, up to ten devices may share a bus (OIR-I2C.md §3), and a host must not
+  probe outside the block (§4). A fifth device therefore needs an address that the user
+  has given the host (§5). Whether the standard should name a fixed list of further
+  addresses is open (HID-BASIS.md §8 point 31).
+* **I2C devices that do not comply** *(author, Dec 20)*. We may still want to support some
+  of them. That leads either to a specific exception or to an intermediate board. Up for
+  discussion.
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author. Draft number 0.2. The block stays as decided; the text now names the one default known in it, the ATSHA204A at 0x64, checked against its data sheet. A device SHOULD answer `U`. Section 10 added: the address pool, and I2C devices that do not comply. Addresses that came from memory are tagged | The author's rulings in the review |
+| 2026-12-19 | The ATSHA204A added to the survey; the note on scarce addresses and the SAE J1939 idea | The author's review answers of Dec 19 |
+| 2026-12-04 | The block 0x64 to 0x67, default 0x64 | Decided by the author |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.

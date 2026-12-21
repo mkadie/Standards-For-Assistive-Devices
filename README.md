@@ -1,14 +1,31 @@
-> **Unreviewed ADHD Brain Dump post AI assistant pass**
+> **Reviewed by the author on 2026-12-20**, in a walk-through of its decisions
+> ([Revision history](#revision-history)). A review may or may not have been sufficient.
 
-# Open Input Electronic Signaling Standards
+# Assistive Device Communication Standards
 
-*Repository: Standards For Assistive Devices. Name chosen by the owner 2026-12-04.*
+*Repository: Standards For Assistive Devices (name chosen by the author, 2026-12-04).
+Earlier working title: Open Input Electronic Signaling Standards.*
 
 Open, small communication standards so that **assistive input devices** work with the
 things people want to control, with the **least integration work** on both sides.
 Examples of input devices: sip-and-puff, switches, head pointers, joysticks, chord
 keyboards. Examples of things to control: computers, phones, game controllers, badges,
 toys, communication (AAC) devices.
+
+**Goal.** To give the user as much power as possible, with as little frustration and
+as little outside help as possible. A device should be as easy to configure and customize
+as it can be, and we strive to make it so that no configuration is required for
+interoperability. We aim for a device to be set up at the earliest of these layers that
+can do it, in this order (our victory layers):
+
+1. **The device itself.** It is encompassing enough, or fits a niche so perfectly, that
+   it does not really need configuration. Example: a button labelled "Emergency" that
+   says "I have an emergency".
+2. **The user**, who can reconfigure the device within their own abilities.
+3. **The user's caregiver, teacher or parent.**
+4. **A mildly tech-savvy friend:** someone who can program a little in Python, or who
+   understands enough XML to configure something.
+5. **A professional.**
 
 **Status: draft, open for review.** Nothing here is final. It is a
 proposal, and input is welcome from everyone, especially USB, HID and protocol experts:
@@ -22,7 +39,15 @@ The files under `standards/` are the normative text.
 things into this repository that did not belong here or were inapposite. Those were moved
 or removed before public release.
 
-## The two core documents
+## The documents
+
+**The basis:**
+
+* [standards/HID-BASIS.md](standards/HID-BASIS.md): **HID as the basis of every interface**
+  (draft 0.2, Dec 15): the HID report descriptor is a device's main description, and every
+  interface carries the same descriptor and reports. It supersedes the Dec 11 review.
+
+**Built on it:**
 
 | document | question it answers | contents |
 |---|---|---|
@@ -33,14 +58,11 @@ Every interface carries the same mapping. A device turns the user's body into
 **actions**: UP, DOWN, LEFT, RIGHT, SELECT, BACK, HOME, AUX. A host turns actions into its
 own controls. Neither needs to know about the other.
 
-**Wire formats** for the interfaces we define ourselves:
+**Wire formats and the device description**, for the interfaces we define ourselves:
 
 * [standards/OIR-I2C.md](standards/OIR-I2C.md): the **Open Input Report** over I2C
   (Qwiic). One plain 8-byte read; the action bits; an optional pointer and HID key
   events.
-* [standards/HID-BASIS.md](standards/HID-BASIS.md): **HID as the basis of every interface**
-  (draft 0.2, Dec 15): the HID report descriptor is a device's main description, and every
-  interface carries the same descriptor and reports. It supersedes the Dec 11 review.
 * [standards/DESCRIPTOR.md](standards/DESCRIPTOR.md): how any device **describes itself**
   (short name, capability profiles, gesture labels), the same on every interface, and
   how a host matches a device it has never seen, so new devices just work (proposed).
@@ -97,7 +119,7 @@ came from. They belong to their owners, and no endorsement is implied.
 | [Qwiic](https://www.sparkfun.com/qwiic) | SparkFun | the 4-pin JST-SH I2C connector system |
 | [STEMMA QT](https://learn.adafruit.com/introducing-adafruit-stemma-qt) | Adafruit | the same connector and pin order |
 | [Qw/ST](https://learn.pimoroni.com/article/what-is-qwst) | Pimoroni | the same connector and pin order |
-| ESLOV | Arduino | the pinout of the 5-pin connector with the interrupt |
+| ESLOV | Arduino | the pin order of the 5-pin connector with the interrupt (ours carries 3.3 V on pin 1, where ESLOV has 5 V) |
 | [Seesaw](https://learn.adafruit.com/adafruit-seesaw-atsamd09-breakout) | Adafruit | an I2C helper protocol we stay compatible with |
 | [Xbox, Xbox Adaptive Controller](https://www.xbox.com/en-us/accessories/controllers/xbox-adaptive-controller) | Microsoft | a host with 3.5 mm switch jacks; console labels in compatibility tables |
 | PlayStation | Sony Interactive Entertainment | console labels in compatibility tables |
@@ -116,8 +138,20 @@ Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
    [docs/device-inventory.md](docs/device-inventory.md)).
 3. Review it all and fold it into the standards (draft 0.2).
 4. Update every repository to comply, each with a short compliance document.
-5. Owner decisions.
+5. Author decisions.
 6. Reference drivers, device libraries and a conformance tester.
 7. Gamepad mappings.
 8. Research items (low priority): BACK / AUX on hosts without those buttons, and who owns
    long-puff HOME.
+
+## Revision history
+
+| date | what changed | why |
+|---|---|---|
+| 2026-12-20 | Reviewed by the author in a walk-through. The lead name is "Assistive Device Communication Standards" (was "Open Input Electronic Signaling Standards"); HID-BASIS leads the list of documents; "the owner" is now "the author" | The author's rulings in the review |
+| 2026-12-20 | Goal and victory layers added; the goal says we strive to make it so that no configuration is required for interoperability | The author's direction |
+| 2026-12-20 | Public release: status, a note on the history, names and acknowledgments, no patent pledge in this draft | Public release |
+| 2026-12-20 | Names: the ESLOV entry says our 5-pin connector uses its pin order, with 3.3 V on pin 1 where ESLOV has 5 V | The author's ruling of Dec 20: a purely 3.3 V system |
+
+A review may or may not have been sufficient. Parts that may require further review are
+marked where they stand.
