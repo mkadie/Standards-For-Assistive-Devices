@@ -2,7 +2,7 @@
 
 # Open Input Report (OIR) over I2C — draft 0.2
 
-*Part of the [Assistive Device Communication Standards](../README.md). Status: **draft 0.2, reviewed by the author on 2026-12-20**. Version 2 is not yet implemented; version 1 runs on the
+*Part of the [Assistive Device Communication Standards for Interoperability](../README.md). Status: **draft 0.2, reviewed by the author on 2026-12-20**. Version 2 is not yet implemented; version 1 runs on the
 Sip-N-Puff cap and the Tufty badge (§10). Started 2026-12-04 in Badgeware_Tufty; lives here since.
 Licence: CC BY-SA 4.0 ([LICENSE.md](../LICENSE.md)).*
 
@@ -306,6 +306,7 @@ are device bits (bit 0 SIP, bit 1 PUFF, then double / hold), and it clock-stretc
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author. Status line: version 2 is not yet implemented, version 1 runs on the Sip-N-Puff cap and the Tufty badge. Section 11 brought up to date (draft 0.2; the repository is public). A device SHOULD answer `U` with its unique ID (was reserved and optional). Chordasaurus named as a first device. The two research items stay open. Levels and tiers told apart. `G` and `H` marked under review where the flags name them. Design numbers and the bench figure tagged | The author's rulings in the review |
 | 2026-12-20 | Section 3: the keyed 5-pin connector at 3.3 V | The author's rulings of Dec 20 |
 | 2026-12-19 | Draft 0.2: the interrupt connector, 3.3 V logic, commands `H`, `G`, `O` and `T`; `H`, `G` and `O` then put under review in favour of HID over I2C | The author's review answers of Dec 19 |

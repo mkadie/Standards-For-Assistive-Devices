@@ -1,6 +1,6 @@
 # HID as the basis of every interface — draft 0.2
 
-*Part of the [Assistive Device Communication Standards](../README.md). Status: **draft 0.2, reviewed by the author on 2026-12-20**; proposals and open points are marked where they stand. Licence: CC BY-SA 4.0
+*Part of the [Assistive Device Communication Standards for Interoperability](../README.md). Status: **draft 0.2, reviewed by the author on 2026-12-20**; proposals and open points are marked where they stand. Licence: CC BY-SA 4.0
 ([LICENSE.md](../LICENSE.md)).*
 
 **Reviewed by the author on 2026-12-20** ([Revision history](#revision-history)). A review may or may not have been sufficient.
@@ -566,6 +566,7 @@ feasible, implement USB; use I2C where it is not (open point 19).
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author in a walk-through. Sections 1 to 4: rule 4 changed (SPI and CAN can be done the same ways as I2C; for CAN: CAN XL, a start and stop scheme, or the data length with "message x of N"); sections 2 and 3 as written; section 4 as written, with three tags. Sections 5 to 8: `H`, `G` and `O` marked under review on I2C; "On CAN the frame's own CRC stands in"; 3.3 V carried and 5 V survived, said in one sentence; the section 6 heading; the Braille column of MAPPING.md left out until the screen-reader tests; open point 3 wording; the ESLOV conflict stated as needing discussion, and chaining encouraged (section 6, point 30); the open points accepted as the list, with points 7, 9, 11, 12 and 18 tagged; point 29 revised to weighted lists; point 31 added (the address pool; devices that do not comply) | The author's rulings in the review |
 | 2026-12-20 | Open points 27 to 30 added. Section 6: 3.3 V on pin 1 of the 5-pin connector, which must be keyed. Section 2: Open Board Format defined | The author's rulings of Dec 20 |
 | 2026-12-19 | Draft 0.2 merged; little-endian locked except for IEEE 11073 messages; section 6 additions (the interrupt connector, 3.3 V logic, 5 V power, discovery, USB where feasible); open points 18 to 26 | The author's review answers of Dec 19 |
