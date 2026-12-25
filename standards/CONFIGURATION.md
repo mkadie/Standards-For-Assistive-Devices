@@ -213,7 +213,71 @@ expert help: a chip that anyone can rewrite is not enough there.
 Soft, air-filled or foam keys for people who cannot use a hard one are simple input devices:
 **no lock**. If they share a Sip-N-Puff's electronics, they share its choice, off when shipped.
 
-## 8. Open points
+## 8. Adapting to the user
+
+*(The author, Dec 25: an adaptive option in which the device learns from the user, perhaps with an
+interactive first calibration, and then adapts to changes in the surroundings, in the user's condition,
+or even in their mood. Proposed; not built.)*
+
+An option for any device that turns something continuous (breath, a squeeze, a lean, a gaze) into an
+action. The first use is the arm that rests on a soft key.
+
+```
+# --- ADAPTING ---
+# off       : the numbers in this file are used as they are.
+# calibrate : learn once, when asked. Then stay put.
+# on        : learn once, then keep following slowly, inside the limits below.
+adaptive = off
+adapt_least_kpa = 0.3      # never react to less than this
+adapt_most_kpa  = 5.0      # never ask for more than this
+```
+
+### 8.1 The first calibration
+
+Ten to thirty seconds, led by the device with sound, light or a screen, in the user's own time:
+
+| it asks | it learns |
+|---|---|
+| "Rest, as you normally would" | the weight of a resting arm, and how much it shakes: the new zero |
+| "Press gently, a few times" | the threshold, set between rest and a gentle press |
+| "Press as hard as is comfortable" | the range, for controls that use more than on and off |
+| "Hold ... and let go" | whether holding and letting go are easy, and how long is a hold |
+
+The user may stop at any point, and what was learned so far is offered. Then they **try it, and say yes or
+no**. Without a yes, nothing changes.
+
+### 8.2 Following along
+
+| what changes | how fast it follows |
+|---|---|
+| the surroundings: warmth, air pressure, a slow leak, a shifted cushion | **zero** moves over seconds to a minute, and only while the signal is steady |
+| the user: tired, a bad day, a new medicine, excited or low | **the threshold** moves over many presses, a little at a time |
+| the user's ability over months | it stays inside the limits, and the device suggests a new calibration |
+
+**It follows how the user presses, not how they feel.** It MUST NOT name a mood or a condition, or tell
+anyone else about one. A user may keep named sets of their own, such as "tired day", and pick one.
+
+### 8.3 The rules
+
+1. **Off when shipped**, unless the device cannot work without it.
+2. **It MUST NOT take away control.** The limits in the file hold, always. If presses stop arriving, it
+   goes back to the last calibration the user said yes to.
+3. **It never overwrites what a person wrote.** Learned numbers go in a file of their own, `learned.txt`,
+   just as readable, with the date. Delete it, and the device is as before.
+4. **One step back is always possible**, by the user's own means.
+5. **It does not learn from a storm.** A long, hard or very fast burst, such as a spasm or seizure, is left
+   out.
+6. **Easier is not always better.** Following a tired hand down makes accidental presses likelier. When both
+   cannot be had, the user chooses which matters more.
+7. A locked device still adapts, inside its limits: that is use, not a change (§1).
+8. **Learned numbers say something about a person's health.** They stay on the device unless the user
+   agrees otherwise. Collecting them for research needs its own consent: see the
+   [Squeeze First](https://github.com/mkadie/Assistive_Device_Studies/blob/main/studies/squeeze-first/README.md) proposal.
+
+**A slow decline is worth knowing.** A device that quietly makes up for it also hides it. It SHOULD let the
+user see how the numbers have moved, and leave to them whom to tell.
+
+## 9. Open points
 
 1. Encrypting the settings (§4.1). The author suggested it might be; this draft proposes not, for
    the reason given. To decide.
@@ -227,7 +291,11 @@ Soft, air-filled or foam keys for people who cannot use a hard one are simple in
 8. Several devices, one box? Or one per device?
 9. Repeated writing wears an EEPROM out: write only on a change.
 
-## 9. Sources
+10. How fast is slow, for §8.2? To be learned from the first squeeze study.
+11. How a device with no screen leads a calibration for someone who cannot hear.
+12. Whether `learned.txt` goes into the lock box copy.
+
+## 10. Sources
 
 Opened Dec 25, 2026.
 
@@ -243,4 +311,5 @@ Opened Dec 25, 2026.
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | Section 8, adapting to the user, added; later sections renumbered. *Not yet reviewed by the author* | The author: put the resting arm under an adaptive option that learns from the user |
 | 2026-12-25 | First draft | The author: security belongs in the configuration standard, as part of the human-readable text file; describe it for the Sip-N-Puff; a separate EEPROM that a repairer can read; keyboards need none |

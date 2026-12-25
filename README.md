@@ -115,6 +115,9 @@ missing pieces and tie every interface to one mapping. The worked example is in
   open enough to be the baseline, the other existing standards we use, and why restricted
   systems' mappings are still listed.
 
+* **Studies with people** are proposed, listed and reported in
+  [Assistive_Device_Studies](https://github.com/mkadie/Assistive_Device_Studies).
+
 ## Licence, patents, contributing
 
 * **Text: CC BY-SA 4.0** (share-alike). Adapt and expand it, and keep adaptations open.
