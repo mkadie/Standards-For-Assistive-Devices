@@ -114,6 +114,7 @@ Licence: CC BY-SA 4.0
 | what | Microsoft's HID over I2C 1.0 (Linux `i2c-hid`): the same HID descriptor and reports as USB, on I2C |
 | needs | an interrupt line, which Qwiic / STEMMA QT lacks; our devices may carry it on an optional 5-pin connector in the ESLOV pin order (HID-BASIS.md §6). The host also has to be told the device's address, HID descriptor register and interrupt in a devicetree or ACPI table, so it does not discover a plugged-in device by itself |
 | status | **existing standard.** An option for OS hosts in draft 0.2 (UNO Q Linux side, braille display kit). *Proposed Dec 19 as the one way to carry HID descriptors and reports on I2C; Microsoft has put version 1.0 under its Community Promise (HID-BASIS.md §8, open point 26).* Small hosts that poll use the OIR core report (§5) |
+| library | [USB_All_Transports](https://github.com/mkadie/USB_All_Transports), host and device, for Python, MicroPython and CircuitPython; alpha version of its first transport layer, untested on real hardware; hardware testing will happen in early January 2027 |
 
 ## 7c. SPI and CAN (to define)
 
@@ -165,6 +166,7 @@ consider licensing.
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | §7b links to the USB_All_Transports library. *Not yet reviewed by the author* | The author asked for links both ways |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Section 4: the tip-to-sleeve, normally-open wiring is cited to Adafruit's guide to DIY adaptive game controllers, with a link | The author accepted the guide as the source (Dec 20) |
 | 2026-12-20 | Reviewed by the author. Bluetooth HID is "adopted; off by default" (was "to adopt"). The Seesaw gamepad stays a compatibility candidate. Sources pointed to for the XAC's 1.8 V pin (confirmed in Adafruit's guide) and for the Xbox change of late 2023. The author's note on the Xbox Adaptive Controller's ports and on licensing for USB. Section numbers left as they are. Four unchecked items tagged | The author's rulings in the review |
