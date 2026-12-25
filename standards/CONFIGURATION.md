@@ -204,9 +204,62 @@ same wires go to the display, the sensor and the outside expansion socket, so a 
 outside could also read or change the box. A board made with this in mind should give the box its
 own pair of pins.
 
+*(The author's proposal in §6.4 would change this: discuss there.)*
+
 **The strength of all this is the case.** For a Sip-N-Puff that is right. For a device that can hurt
 someone, add the 24-hour wait and signed software of [SECURITY.md](SECURITY.md) level S3, and get
 expert help: a chip that anyone can rewrite is not enough there.
+
+### 6.4 For discussion: the chip holds the key, and is easy to read from outside
+
+> **Proposed by the author, Dec 25, for discussion. Not decided.** Comments are welcome as an issue or on
+> the pull request.
+
+**The proposal.** The memory chip holds the **key** to the device's settings, and a repairer can read it
+with an ordinary external reader, easily, without taking the device apart.
+
+**Why it is attractive.** Louis needs no trick and no waiting. A family can keep a copy of the key in a
+drawer. If the board dies, the key and the encrypted settings can both be moved. And there is one method for
+every device.
+
+**What it costs.** *Easy for Louis is easy for anyone holding the device.* A $3 reader and a minute are
+enough. So it keeps out networks, borrowed computers and casual hands, and not someone alone with the device.
+For a Sip-N-Puff that is probably the right bargain. For a robot on Wi-Fi it is not enough by itself.
+
+**Where the chip could be:**
+
+| | reading it | who else can | if it is lost or fails |
+|---|---|---|---|
+| **A. Inside the case**, unplugs (§6 as written) | open the case | someone with a screwdriver and time | the lock comes off after a wait |
+| **B. At a small service socket**, under a cover, on its own pins | lift the cover, plug in the reader | anyone who has the device for a minute | as A |
+| **C. It *is* the key**: a small plug kept apart from the device, like a house key | plug it into any reader | nobody, unless they have the plug | another copy, or the locksmith's way |
+
+**A way to get both: read outside, write inside.** These chips have a *write protect* pin. If the
+outside socket can only read, Louis or the family can read the key there and unlock in the normal way.
+Changing or removing it still means opening the case. A stranger can then learn the key but cannot quietly
+replace it.
+
+**What C cannot do.** The device must start by itself, with the plug in a drawer. So the key to its own
+settings has to be in the device as well, and C can control *changing* the settings but not encrypt them
+against someone who has the board (§4.1).
+
+**A starting point for the discussion** (drafted by Claude, not the author's decision): B, read-only from
+outside, for devices like the Sip-N-Puff; A for anything that moves by itself; C as an extra for whoever
+wants a key they can hold.
+
+**Questions**
+
+1. Is "anyone holding it for a minute can read the key" acceptable for a Sip-N-Puff? For which devices not?
+2. Should the outside socket be read-only?
+3. The key itself, readable? Or only a scrambled password, so that Louis can replace it but not learn it?
+4. If the chip holds a key, are the settings then encrypted (§4.1)? What rescues them if chip and copies are
+   all gone?
+5. One socket for all devices: which connector, which pins, 3.3 V only? What happens when the reader powers
+   the chip while the device is on? *(Two things driving the same wires can upset both. Its own pins, and a
+   device that lets go of them when the cover is off, are one answer.)*
+6. Should the device tell its user that the key was read? It can notice a cover opening, not a reading while
+   it is off.
+7. Does a school, clinic or shared home need more than this?
 
 ## 7. Soft keys and other simple devices
 
@@ -279,8 +332,8 @@ user see how the numbers have moved, and leave to them whom to tell.
 
 ## 9. Open points
 
-1. Encrypting the settings (§4.1). The author suggested it might be; this draft proposes not, for
-   the reason given. To decide.
+1. **Where the key lives and who can read it (§6.4), and whether the settings are encrypted (§4.1).** The
+   author proposes a chip that holds the key and is easily read from outside. For discussion.
 2. How a password is typed over USB with no program to install. A web page that talks to serial
    ports works in some browsers only.
 3. Whether giving a breath password can be told reliably from ordinary use.
@@ -290,7 +343,6 @@ user see how the numbers have moved, and leave to them whom to tell.
 7. Copying a person's setup is also copying a person's data. Should moving a box ask first?
 8. Several devices, one box? Or one per device?
 9. Repeated writing wears an EEPROM out: write only on a change.
-
 10. How fast is slow, for §8.2? To be learned from the first squeeze study.
 11. How a device with no screen leads a calibration for someone who cannot hear.
 12. Whether `learned.txt` goes into the lock box copy.
@@ -311,5 +363,6 @@ Opened Dec 25, 2026.
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | §6.4: a chip that holds the key and is easily read from outside, put forward for discussion | The author's proposal |
 | 2026-12-25 | Section 8, adapting to the user, added; later sections renumbered. *Not yet reviewed by the author* | The author: put the resting arm under an adaptive option that learns from the user |
 | 2026-12-25 | First draft | The author: security belongs in the configuration standard, as part of the human-readable text file; describe it for the Sip-N-Puff; a separate EEPROM that a repairer can read; keyboards need none |
