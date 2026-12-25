@@ -70,6 +70,23 @@ own controls. Neither needs to know about the other.
   devices use (the block 0x64–0x67, default 0x64), how they are made adjustable and set by command,
   and room for automatic assignment later.
 
+**For every device:**
+
+* **[standards/CONFIGURATION.md](standards/CONFIGURATION.md)**: **settings in a text file, and
+  the optional lock on it** (first draft, proposed), described for the Sip-N-Puff.
+* **[standards/SECURITY.md](standards/SECURITY.md)**: **security and recovery** (first draft,
+  proposed). How to keep bad actors out without locking the user out. Optional and
+  recommended: a sip-and-puff ships open, a household robot ships guarded, and anything with
+  a lock has a published way back in for a good repairer.
+
+**Code that implements them:**
+
+* [USB_All_Transports](https://github.com/mkadie/USB_All_Transports): a library for Python, MicroPython and CircuitPython that
+  carries HID descriptors and reports over other connections, as host and as device. It
+  starts with HID over I2C (INTERFACES.md §7b); this is the alpha version
+  of that first transport layer, untested on real hardware. Hardware testing will happen in
+  early January 2027.
+
 ## Why
 
 An assistive device is only as useful as the number of things it can drive. Where an
@@ -97,6 +114,9 @@ missing pieces and tie every interface to one mapping. The worked example is in
 * [docs/ip-notes.md](docs/ip-notes.md): licences, copyright and trademarks. Why USB HID is
   open enough to be the baseline, the other existing standards we use, and why restricted
   systems' mappings are still listed.
+
+* **Studies with people** are proposed, listed and reported in
+  [Assistive_Device_Studies](https://github.com/mkadie/Assistive_Device_Studies).
 
 ## Licence, patents, contributing
 
@@ -148,6 +168,8 @@ Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | Security and recovery: SECURITY.md and CONFIGURATION.md, with changes in HID-BASIS (rule 13, point 32), DESCRIPTOR (record 0x10), INTERFACES and I2C-ADDRESSES. *Not yet reviewed by the author* | The author asked for optional, recommended security through the whole chain, with a way back in |
+| 2026-12-25 | Link to the USB_All_Transports library, here and in INTERFACES.md §7b. *Not yet reviewed by the author* | The author asked for links both ways |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author in a walk-through. The lead name is "Assistive Device Communication Standards" (was "Open Input Electronic Signaling Standards"); HID-BASIS leads the list of documents; "the owner" is now "the author" | The author's rulings in the review |
 | 2026-12-20 | Goal and victory layers added; the goal says we strive to make it so that no configuration is required for interoperability | The author's direction |

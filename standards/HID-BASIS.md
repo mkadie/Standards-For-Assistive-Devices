@@ -80,7 +80,8 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
     ([Adafruit](https://learn.adafruit.com/welcome-to-circuitpython/the-circuitpy-drive)) and
     reads its settings from `settings.toml`, a UTF-8 text file at the root of that drive
     ([CircuitPython documentation](https://docs.circuitpython.org/en/latest/docs/environment.html)),
-    so the file opens in any text editor.
+    so the file opens in any text editor. The file, and an optional lock on it, are described in
+    [CONFIGURATION.md](CONFIGURATION.md) *(proposed, Dec 25)*.
 11. **Not for safety-critical control** *(author, Dec 19)*. By default every device under
     this standard is not for safety-critical control. The standard was first aimed at
     open-source developers and makers, who do not have the resources to build such devices
@@ -92,6 +93,10 @@ each marked *from the Dec 11 review*). The rest are listed in the review under
     used MUST be opt-in, or disclosed every time. Logs SHOULD be human-readable text,
     probably CSV. A device without the onboard storage for that SHOULD add an EEPROM so
     that its logs can be human-readable (open point 22).
+13. **Security is optional and recommended, and never locks the user out** *(proposed, Dec 25)*.
+    [SECURITY.md](SECURITY.md) gives the levels. A lock guards changes, never use, and a
+    device that offers a lock MUST offer a published way to recover it with the device in
+    hand.
 
 ## 2. Tiers and roles *(from the Dec 11 review)*
 
@@ -561,11 +566,15 @@ feasible, implement USB; use I2C where it is not (open point 19).
     address that the user has given the host. We may also still want to support some I2C
     devices that do not comply; that leads either to a specific exception or to an
     intermediate board. Up for discussion (I2C-ADDRESSES.md §10).
+32. Security and recovery *(proposed, Dec 25)*. The levels, waits, locksmith's way and
+    description record of [SECURITY.md](SECURITY.md); its own open points are in its §10.
+    It bears on points 16 (settings), 20 (unique ID), 21 (locked-down systems) and 22 (logs).
 
 ## Revision history
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | Rule 13 and open point 32: security and recovery (SECURITY.md). Rule 10 points to CONFIGURATION.md. *Not yet reviewed by the author* | The author asked for optional, recommended security through the whole chain, with a way back in |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author in a walk-through. Sections 1 to 4: rule 4 changed (SPI and CAN can be done the same ways as I2C; for CAN: CAN XL, a start and stop scheme, or the data length with "message x of N"); sections 2 and 3 as written; section 4 as written, with three tags. Sections 5 to 8: `H`, `G` and `O` marked under review on I2C; "On CAN the frame's own CRC stands in"; 3.3 V carried and 5 V survived, said in one sentence; the section 6 heading; the Braille column of MAPPING.md left out until the screen-reader tests; open point 3 wording; the ESLOV conflict stated as needing discussion, and chaining encouraged (section 6, point 30); the open points accepted as the list, with points 7, 9, 11, 12 and 18 tagged; point 29 revised to weighted lists; point 31 added (the address pool; devices that do not comply) | The author's rulings in the review |
 | 2026-12-20 | Open points 27 to 30 added. Section 6: 3.3 V on pin 1 of the 5-pin connector, which must be keyed. Section 2: Open Board Format defined | The author's rulings of Dec 20 |
