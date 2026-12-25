@@ -31,6 +31,9 @@ Licence: CC BY-SA 4.0
   auto-repeat.
 * **Power isolation.** A device with its own supply never connects that supply to the
   host's. Switch outputs are dry contacts: opto-isolated or open-drain.
+* **Security** *(proposed, Dec 25)*. Optional and recommended ([SECURITY.md](SECURITY.md)).
+  Wired interfaces need none of their own. A radio or network interface MUST pair and
+  encrypt, or not carry commands or changes.
 * **Describe yourself.** Every interface that can answer (I2C, USB / Bluetooth HID,
   serial) carries the device description: its HID report descriptor (the main
   description, [HID-BASIS.md](HID-BASIS.md)), the 16-byte core, and SHOULD carry the full
@@ -59,6 +62,7 @@ Licence: CC BY-SA 4.0
 | mapping | the same as USB HID |
 | status | **existing standard, adopted; off by default** on our devices (Chordasaurus has it) *(author, Dec 20)* |
 | restrictions | selling a product that uses Bluetooth needs Bluetooth SIG qualification and membership *(current terms and fees: may require further review)* |
+| security | level S2 ([SECURITY.md](SECURITY.md) §3): pair with a code where the device can, and encrypt *(proposed, Dec 25)* |
 
 ## 4. 3.5 mm switch jack (and the Xbox Adaptive Controller)
 
@@ -166,6 +170,7 @@ consider licensing.
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | Security: a rule for every interface, and a row for Bluetooth. *Not yet reviewed by the author* | The author asked for optional, recommended security through the whole chain, with a way back in |
 | 2026-12-25 | §7b links to the USB_All_Transports library. *Not yet reviewed by the author* | The author asked for links both ways |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Section 4: the tip-to-sleeve, normally-open wiring is cited to Adafruit's guide to DIY adaptive game controllers, with a link | The author accepted the guide as the source (Dec 20) |

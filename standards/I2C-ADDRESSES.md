@@ -132,7 +132,7 @@ The host writes one transaction to the device's current address:
 | byte | content |
 |---|---|
 | 0 | `A` 0x41: set address |
-| 1, 2 | unlock key `O` `I` (0x4F 0x49) |
+| 1, 2 | unlock key `O` `I` (0x4F 0x49): against accidents, not attackers ([SECURITY.md](SECURITY.md) §4) |
 | 3 | new 7-bit address, or **0x00 = back to the default (0x64)** |
 | 4 | the new address inverted (byte 3 XOR 0xFF) |
 | 5 | CRC-8 of bytes 0–4, polynomial 0x07 (the SMBus PEC), initial value 0 |
@@ -225,6 +225,7 @@ Reserved now so that later versions need no breaking change:
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | Note that the unlock key is not security. *Not yet reviewed by the author* | The author asked for optional, recommended security through the whole chain, with a way back in |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author. Draft number 0.2. The block stays as decided; the text now names the one default known in it, the ATSHA204A at 0x64, checked against its data sheet. A device SHOULD answer `U`. Section 10 added: the address pool, and I2C devices that do not comply. Addresses that came from memory are tagged | The author's rulings in the review |
 | 2026-12-19 | The ATSHA204A added to the survey; the note on scarce addresses and the SAE J1939 idea | The author's review answers of Dec 19 |

@@ -66,7 +66,8 @@ types never break old hosts.
 | 0x0D | **keyboard layout** | layout and key labels of an assistive keyboard *(format to define; HID-BASIS.md §4 and §8 points 7 and 27)* |
 | 0x0E | **display** | text terminals (HID-BASIS.md §4), 9 bytes: kind (1 refreshable braille, 2 character display, 3 speech), cells per row, rows, dots per cell (6 or 8; 0 if not braille), segments fitted (0 = not modular), cells per segment, routing keys per cell (0 or 1), full refresh time in 10 ms units, flags (bit 0 the device translates text, `T`; bit 1 cells can be written from an offset). Everything a host needs is also in the HID descriptor; this is the readable summary *(draft 0.2, braille display work)* |
 | 0x0F | **positions** | 3 bytes: number of position keys (uint16 LE), meaning (1 = cell routing, 2 = free positions) *(draft 0.2, braille display work)* |
-| 0x10–0x7F | reserved for this standard | |
+| 0x10 | **security** | 4 bytes: level now, highest level offered, ways back in, state ([SECURITY.md](SECURITY.md) §8). Readable while the device is locked; holds no secrets *(proposed, Dec 25)* |
+| 0x11–0x7F | reserved for this standard | |
 | 0x80–0xFE | vendor-specific | free; hosts that do not know the vendor skip them |
 | 0xFF | reserved | |
 
@@ -153,6 +154,7 @@ Input Electronic Signaling, and it stays as it is, as `OIR` does *(author, Dec 2
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | Record 0x10, security, proposed; the reserved range now starts at 0x11. *Not yet reviewed by the author* | The author asked for optional, recommended security through the whole chain, with a way back in |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author. Section 3: "7–15 reserved" (was "6–15", an error). Record 0x08, interfaces: the bitmask is 2 bytes at least, with bits 8 to 12 for HID over I2C, SPI, CAN, Ethernet and Wi-Fi; a 4-byte bitmask is for discussion. Section 4: the choice of profile should come from weighted lists, with the assistive input device's weights the greater by default; the unique ID never decides whether a device is accepted. `OIES` kept as a fixed token. Levels and tiers told apart. Two unchecked items tagged | The author's rulings in the review |
 | 2026-12-19 | Draft 0.2: unique ID mandatory; configuration ID in the IEEE 11073 ranges; records 0x0C to 0x0F; feature report IDs and serial lines | The author's review answers of Dec 19 |
