@@ -33,10 +33,8 @@ who wrote it down is gone. *They must be able to get that sensor.*
 household robot from a sibling project not yet public, is on the Wi-Fi. *Nobody next door may tell it to put
 salt in the lemonade.*
 
-**Louis.** The good actor: a repairer with skill, patience and no connection to the maker.
-Named with respect for [Louis Rossmann](https://en.wikipedia.org/wiki/Louis_Rossmann), the
-repair technician and right-to-repair advocate, who has no part in this work and has not
-endorsed it. *Louis must be able to help both of them.*
+**Louis.**[^louis] The good actor: a repairer with skill, patience and no connection to the
+maker. *Louis must be able to help both of them.*
 
 **The person who should not have access.** A stranger on the network, a thief, a prankster,
 or, uncomfortably, sometimes a person in the home. A rule that says "whoever holds it, owns
@@ -340,6 +338,11 @@ Opened Dec 25, 2026.
 
 The levels, the table in §3.2, the wait times and the locksmith's practice are our own
 reasoning.
+
+[^louis]: Named after [Louis Rossmann](https://en.wikipedia.org/wiki/Louis_Rossmann), repair
+    technician and right-to-repair advocate. We are big fans of his right-to-repair work, and
+    we are using some of what he has ranted about to help codify our standards. He is not
+    involved in this work and has not endorsed it.
 
 ## Revision history
 
