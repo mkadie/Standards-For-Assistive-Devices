@@ -70,6 +70,14 @@ own controls. Neither needs to know about the other.
   devices use (the block 0x64–0x67, default 0x64), how they are made adjustable and set by command,
   and room for automatic assignment later.
 
+**Code that implements them:**
+
+* [USB_All_Transports](https://github.com/mkadie/USB_All_Transports): a library for Python, MicroPython and CircuitPython that
+  carries HID descriptors and reports over other connections, as host and as device. It
+  starts with HID over I2C (INTERFACES.md §7b); this is the alpha version
+  of that first transport layer, untested on real hardware. Hardware testing will happen in
+  early January 2027.
+
 ## Why
 
 An assistive device is only as useful as the number of things it can drive. Where an
@@ -148,6 +156,7 @@ Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
 
 | date | what changed | why |
 |---|---|---|
+| 2026-12-25 | Link to the USB_All_Transports library, here and in INTERFACES.md §7b. *Not yet reviewed by the author* | The author asked for links both ways |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author in a walk-through. The lead name is "Assistive Device Communication Standards" (was "Open Input Electronic Signaling Standards"); HID-BASIS leads the list of documents; "the owner" is now "the author" | The author's rulings in the review |
 | 2026-12-20 | Goal and victory layers added; the goal says we strive to make it so that no configuration is required for interoperability | The author's direction |
