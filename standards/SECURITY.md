@@ -9,6 +9,9 @@ How an assistive device keeps bad actors out **without ever locking its user out
 no lock at all. But the parts belong together: **a device that offers a lock MUST offer the
 way back in** (§5). MUST, SHOULD and MAY have their usual standards meaning.
 
+**How a lock is set and stored** is part of the settings file: [CONFIGURATION.md](CONFIGURATION.md).
+This document says why, how much, and how a repairer gets in.
+
 ## 1. In short
 
 1. **Two things can go wrong**: a stranger gets in, or the user is shut out. For most
@@ -72,7 +75,8 @@ up or down. Turning it down to S0 or S1 also turns off changes and commands by r
 
 | device | reach | recommended when shipped |
 |---|---|---|
-| Sip-N-Puff, switches, wired joysticks | USB cable | **S0**. Offer S1 |
+| Keyboards, plain switches, joysticks, soft keys, on a wire | USB cable | **S0, and no lock need ever be offered** ([CONFIGURATION.md](CONFIGURATION.md) §3) |
+| Sip-N-Puff | USB cable | **S0**. Offer S1 ([how](CONFIGURATION.md#5-the-sip-n-puff)) |
 | The same with Bluetooth on | nearby | **S2**: Bluetooth's own pairing and encryption, with a code to compare or type where the device can. Pairing with no code cannot tell who is pairing, so allow it only for a short time after a button press |
 | Robot Helper Monkey | Wi-Fi | **S3** |
 | Neurally controlled arm set up only with a special programmer, by touch | hands and special hardware | **S0**, and the programmer must stay available (§5.4) |
@@ -165,6 +169,9 @@ code. Keep the card away from the device, not taped to it.
 | keep the device working while it runs | §4, rule 1 |
 | **announce itself** by light, sound or screen while it runs, and show "the lock was removed on ..." afterwards until the user dismisses it; tell other keyholders where it can | this is what protects the user from someone in the home |
 | never reveal the old password | people use them elsewhere |
+
+A separate, removable memory chip, the [lock box](CONFIGURATION.md#6-the-lock-box-standard), is
+proposed as the common way to do this on small devices.
 
 It MUST NOT be a secret password or a master key. Those leak, and then every device is open.
 
@@ -309,7 +316,8 @@ A missing record means "not stated", which a host shows as S0.
 3. Should a user be able to turn off physical recovery altogether? *Proposed: no.* They will be
    a different person in ten years, with a different body.
 4. A voluntary directory or training for locksmiths, with no power to exclude?
-5. The commands to unlock, set a password and start recovery, on USB, serial and Bluetooth.
+5. The commands to unlock and start recovery, on USB, serial and Bluetooth. Setting a password
+   is done in the settings file ([CONFIGURATION.md](CONFIGURATION.md) §4).
 6. Whether S3 needs a tamper-evident seal.
 7. What a person does when a device has been recovered without their agreement.
 8. Law outside the United States. In the EU, the

@@ -72,6 +72,8 @@ own controls. Neither needs to know about the other.
 
 **For every device:**
 
+* **[standards/CONFIGURATION.md](standards/CONFIGURATION.md)**: **settings in a text file, and
+  the optional lock on it** (first draft, proposed), described for the Sip-N-Puff.
 * **[standards/SECURITY.md](standards/SECURITY.md)**: **security and recovery** (first draft,
   proposed). How to keep bad actors out without locking the user out. Optional and
   recommended: a sip-and-puff ships open, a household robot ships guarded, and anything with
@@ -163,7 +165,7 @@ Anthropic) under his direction ([LICENSE.md](LICENSE.md)).
 
 | date | what changed | why |
 |---|---|---|
-| 2026-12-25 | Security and recovery: SECURITY.md, with changes in HID-BASIS (rule 13, point 32), DESCRIPTOR (record 0x10), INTERFACES and I2C-ADDRESSES. *Not yet reviewed by the author* | The author asked for optional, recommended security through the whole chain, with a way back in |
+| 2026-12-25 | Security and recovery: SECURITY.md and CONFIGURATION.md, with changes in HID-BASIS (rule 13, point 32), DESCRIPTOR (record 0x10), INTERFACES and I2C-ADDRESSES. *Not yet reviewed by the author* | The author asked for optional, recommended security through the whole chain, with a way back in |
 | 2026-12-25 | Link to the USB_All_Transports library, here and in INTERFACES.md §7b. *Not yet reviewed by the author* | The author asked for links both ways |
 | 2026-12-20 | The name of the standards is now "Assistive Device Communication Standards for Interoperability" (was "Assistive Device Communication Standards") | The author, Dec 20 |
 | 2026-12-20 | Reviewed by the author in a walk-through. The lead name is "Assistive Device Communication Standards" (was "Open Input Electronic Signaling Standards"); HID-BASIS leads the list of documents; "the owner" is now "the author" | The author's rulings in the review |
